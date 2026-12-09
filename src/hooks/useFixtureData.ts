@@ -75,7 +75,7 @@ export function useFixtureData() {
         setMainGenres(relevantGenres)
         setSubGenres(subs)
         setCostIndex(buildCostIndex(materials, blueprints, materialCosts))
-      } catch (err) {
+      } catch {
         if (controller.signal.aborted) return
         setError('家具数据加载失败，请刷新页面重试')
       } finally {

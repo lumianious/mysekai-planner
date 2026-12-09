@@ -2,8 +2,8 @@
 
 Spatial layout editor for Project Sekai's MySekai outdoor area (React 19, TypeScript, Vite 8, Three.js active canvas, Zustand + zundo, Tailwind v4). Static site deployed to GitHub Pages.
 
-- Active canvas is Three.js (`src/spatial/`, `src/components/canvas/SpatialCanvas.tsx`); legacy Konva modules remain for test coverage only and are not mounted.
-- UI supports Chinese (`zh`) and Japanese (`ja`); game fixture and material names stay in Japanese (from game data).
+- Active canvas is Three.js (`src/spatial/`, `src/components/canvas/SpatialCanvas.tsx`).
+- UI is in Chinese (`zh`); game fixture and material names stay in Japanese (from game data).
 - See `README.md` for architecture behavior, data baselines, and deployment details; see `package.json` for scripts (`pnpm dev`, `pnpm test`, `pnpm build`, `pnpm lint`).
 
 ## Agent skills

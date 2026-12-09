@@ -38,23 +38,22 @@ export function FloatbarDragHandle({
   onDragEnd,
 }: FloatbarDragHandleProps) {
   const [dragging, setDragging] = useState(false)
-  const [showHint, setShowHint] = useState(false)
+  const [showHint, setShowHint] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return !sessionStorage.getItem('floatDragSeen')
+  })
   const startXRef = useRef(0)
 
   useEffect(() => {
     ensureKeyframes()
     // 首次加载提示：sessionStorage 门控两个 1.4s 周期
-    if (typeof window === 'undefined') return
-    const seen = sessionStorage.getItem('floatDragSeen')
-    if (!seen) {
-      setShowHint(true)
-      const t = window.setTimeout(() => {
-        setShowHint(false)
-        sessionStorage.setItem('floatDragSeen', '1')
-      }, 1400 * 2)
-      return () => window.clearTimeout(t)
-    }
-  }, [])
+    if (typeof window === 'undefined' || !showHint) return
+    const t = window.setTimeout(() => {
+      setShowHint(false)
+      sessionStorage.setItem('floatDragSeen', '1')
+    }, 1400 * 2)
+    return () => window.clearTimeout(t)
+  }, [showHint])
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault()
