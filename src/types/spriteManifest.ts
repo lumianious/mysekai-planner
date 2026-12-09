@@ -5,7 +5,6 @@
 
 export interface SpriteManifestEntry {
   mode: '2d' | '3d'
-  sprite: string         // e.g. "sprites/<assetbundleName>.png", BASE_URL-relative
   size_px: [number, number]
   // 45-degree iso catalog thumbnails extracted from `mysekai/thumbnail/fixture/<name>_<variant>`
   // Index aligns with mysekaiFixtureAnotherColors ordering (variant 1 first).

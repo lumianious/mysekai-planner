@@ -47,7 +47,7 @@ export function FloatbarDragHandle({
   useEffect(() => {
     ensureKeyframes()
     // 首次加载提示：sessionStorage 门控两个 1.4s 周期
-    if (typeof window === 'undefined' || !showHint) return
+    if (!showHint) return
     const t = window.setTimeout(() => {
       setShowHint(false)
       sessionStorage.setItem('floatDragSeen', '1')

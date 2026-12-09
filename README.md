@@ -8,7 +8,7 @@ A spatial layout editor for Project Sekai's MySekai outdoor area, with overhead 
 
 ## Stack
 
-React 19 + TypeScript + Vite 8 + Three.js (active canvas) + Zustand persist / zundo (state and history) + Tailwind v4. The old Konva modules remain for existing coverage but are no longer mounted by the editor.
+React 19 + TypeScript + Vite 8 + Three.js (active canvas) + Zustand persist / zundo (state and history) + Tailwind v4.
 
 ## Local Development
 
@@ -97,10 +97,11 @@ The site is hosted on GitHub Pages and re-deploys automatically on every push to
 
 **Build pipeline:**
 1. `pnpm install --frozen-lockfile`
-2. `pnpm test --run` — must pass
-3. `pnpm build` — `tsc -b` typecheck then `vite build` to `dist/`
-4. Upload `dist/` as Pages artifact
-5. Deploy artifact to `github-pages` environment
+2. `pnpm lint` — must pass
+3. `pnpm test` — must pass
+4. `pnpm build` — `tsc -b` typecheck then `vite build` to `dist/`
+5. Upload `dist/` as Pages artifact
+6. Deploy artifact to `github-pages` environment
 
 A failing test, type error, or build error blocks the deploy step entirely; the previous successful deployment continues serving until a green build replaces it.
 
@@ -122,7 +123,7 @@ After a successful Actions run, the public URL must serve:
 - `index.html` (HTTP 200)
 - Code-split JS/CSS chunks under `/mysekai-planner/assets/...` (HTTP 200, no 404s)
 - Static data under `/mysekai-planner/sprites/manifest.json` (HTTP 200)
-- Sprite PNGs referenced by the manifest (HTTP 200)
+- Thumbnail PNGs referenced by the manifest (HTTP 200)
 
 Quick smoke test:
 ```bash
