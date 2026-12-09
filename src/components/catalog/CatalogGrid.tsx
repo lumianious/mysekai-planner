@@ -1,6 +1,6 @@
 // ======== 虚拟化缩略图网格 ========
 // INPUT: filteredFixtures, activeFixtureId, mainGenres?（仅搜索激活时传入，用于渲染面包屑）
-// OUTPUT: 使用 TanStack Virtual 的 3 列虚拟化网格；mainGenres 存在时每 tile 渲染 mainGenre 面包屑
+// OUTPUT: 使用 TanStack Virtual 的 2 列虚拟化网格；搜索时显示主分类面包屑
 // POS: src/components/catalog/CatalogGrid.tsx — 家具缩略图虚拟滚动列表
 
 import { useMemo, useRef } from 'react'
@@ -8,25 +8,28 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import type { Fixture, FixtureMainGenre } from '../../types/editor'
 import { CatalogItem } from './CatalogItem'
+import { getCategoryDisplayName } from './genreLabels'
 
 interface CatalogGridProps {
   fixtures: Fixture[]
   activeFixtureId: number | null
   mainGenres?: FixtureMainGenre[]
+  onFixtureChoose?: () => void
 }
 
-const COLUMNS = 3
+const COLUMNS = 2
 
 export function CatalogGrid({
   fixtures,
   activeFixtureId,
   mainGenres,
+  onFixtureChoose,
 }: CatalogGridProps) {
   // mainGenreId → name 索引（仅搜索激活时构建，避免 idle 路径开销）
   const mainGenreNameById = useMemo(() => {
     if (!mainGenres) return null
     const m = new Map<number, string>()
-    for (const g of mainGenres) m.set(g.id, g.name)
+    for (const g of mainGenres) m.set(g.id, getCategoryDisplayName(g.name))
     return m
   }, [mainGenres])
   const parentRef = useRef<HTMLDivElement>(null)
@@ -42,13 +45,13 @@ export function CatalogGrid({
   const virtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 96,
+    estimateSize: () => 174,
     overscan: 5,
     initialRect: { width: 248, height: 740 },
     ...(isTestEnv
       ? {
           observeElementRect: (_instance, cb) => {
-            cb({ width: 248, height: 740 })
+            cb({ width: 240, height: 680 })
             return () => {}
           },
         }
@@ -59,7 +62,7 @@ export function CatalogGrid({
     <Tooltip.Provider delayDuration={400}>
       <div
         ref={parentRef}
-        className="h-full overflow-auto px-2 pt-2"
+        className="workspace-catalog-scroll h-full overflow-auto px-2 pt-2"
         style={{ scrollbarWidth: 'thin', scrollbarColor: '#3a3a56 transparent' }}
       >
         <div
@@ -83,7 +86,7 @@ export function CatalogGrid({
                   height: virtualRow.size,
                 }}
               >
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="workspace-catalog-grid-row">
                   {rowFixtures.map((fixture) => (
                     <CatalogItem
                       key={fixture.id}
@@ -94,6 +97,7 @@ export function CatalogGrid({
                           fixture.mysekaiFixtureMainGenreId,
                         ) ?? null
                       }
+                      onChoose={onFixtureChoose}
                     />
                   ))}
                 </div>
@@ -102,8 +106,8 @@ export function CatalogGrid({
           })}
         </div>
 
-        <p className="text-[10px] text-muted/50 text-center py-2">
-          {fixtures.length} 件
+        <p className="workspace-grid-count">
+          共 {fixtures.length} 件家具
         </p>
       </div>
     </Tooltip.Provider>

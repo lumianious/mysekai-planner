@@ -95,8 +95,9 @@ describe('temporal composition survives persist rehydrate', () => {
     const mod = await freshStoreWithLocalStorage(baseSeed())
     mod.useEditorStore.getState().placeItem({
       fixtureId: 222,
-      x: 20,
-      y: 20,
+      // The pinned seed fixture 1 occupies 12×12 cells from (10,10).
+      x: 26,
+      y: 26,
       rotation: 0,
       layer: 'furniture',
       isSystem: false,

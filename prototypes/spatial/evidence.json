@@ -1,0 +1,316 @@
+{
+  "assessedOn": "2026-10-08",
+  "masterCommit": "db430d712d9418d11977d7fa2b188b0babd30071",
+  "masterUrl": "https://github.com/Sekai-World/sekai-master-db-diff/tree/db430d712d9418d11977d7fa2b188b0babd30071",
+  "fixtures": [
+    {
+      "id": 7,
+      "name": "きらめく流星のテーブル",
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 2
+      },
+      "assetbundleName": "mdl_mis0001_fixture_table1",
+      "mysekaiFixturePutType": "put_base",
+      "mysekaiSettableLayoutType": "floor"
+    },
+    {
+      "id": 15,
+      "name": "きらめく流星のテーブルライト",
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 2
+      },
+      "assetbundleName": "mdl_mis0001_fixture_lamp1",
+      "mysekaiFixturePutType": "put_target",
+      "mysekaiSettableLayoutType": "floor"
+    },
+    {
+      "id": 111,
+      "name": "土の道",
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 1
+      },
+      "assetbundleName": "mdl_non2001_road_soil1",
+      "mysekaiFixturePutType": "none",
+      "mysekaiSettableLayoutType": "road"
+    },
+    {
+      "id": 116,
+      "name": "アイアンのガーデニングフェンス",
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 2
+      },
+      "assetbundleName": "mdl_non2002_fence_iron1",
+      "mysekaiFixturePutType": "none",
+      "mysekaiSettableLayoutType": "floor"
+    },
+    {
+      "id": 544,
+      "name": "カラータイル/レッド",
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 1
+      },
+      "assetbundleName": "mdl_non2003_road_rd1",
+      "mysekaiFixturePutType": "none",
+      "mysekaiSettableLayoutType": "road"
+    },
+    {
+      "id": 560,
+      "name": "カラータイル/ホワイト",
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 1
+      },
+      "assetbundleName": "mdl_non2003_road_wh1",
+      "mysekaiFixturePutType": "none",
+      "mysekaiSettableLayoutType": "road"
+    },
+    {
+      "id": 595,
+      "name": "カラーブロック/クリア 1x1",
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 1
+      },
+      "assetbundleName": "mdl_non3001_block_cl1",
+      "mysekaiFixturePutType": "put_either",
+      "mysekaiSettableLayoutType": "floor"
+    },
+    {
+      "id": 596,
+      "name": "カラーブロック/レッド 1x1",
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 1
+      },
+      "assetbundleName": "mdl_non3001_block_rd1",
+      "mysekaiFixturePutType": "put_either",
+      "mysekaiSettableLayoutType": "floor"
+    },
+    {
+      "id": 604,
+      "name": "カラーブロック/ブルー 1x1",
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 1
+      },
+      "assetbundleName": "mdl_non3001_block_bl1",
+      "mysekaiFixturePutType": "put_either",
+      "mysekaiSettableLayoutType": "floor"
+    },
+    {
+      "id": 612,
+      "name": "カラーブロック/ホワイト 1x1",
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 1
+      },
+      "assetbundleName": "mdl_non3001_block_wh1",
+      "mysekaiFixturePutType": "put_either",
+      "mysekaiSettableLayoutType": "floor"
+    }
+  ],
+  "metadata": {
+    "596": {
+      "m_GameObject": {
+        "m_FileID": 0,
+        "m_PathID": 0
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+        "m_FileID": 0,
+        "m_PathID": 7124178732093301864
+      },
+      "m_Name": "fixture_metadata",
+      "stackEnables": {
+        "array": [
+          {
+            "columns": [
+              1
+            ]
+          }
+        ]
+      },
+      "stackHeight": 0.25,
+      "motionArea": {
+        "array": []
+      },
+      "cutsceneArea": {
+        "array": []
+      },
+      "AddUsingGrid": {
+        "array": []
+      }
+    },
+    "595": {
+      "m_GameObject": {
+        "m_FileID": 0,
+        "m_PathID": 0
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+        "m_FileID": 0,
+        "m_PathID": 7124178732093301864
+      },
+      "m_Name": "fixture_metadata",
+      "stackEnables": {
+        "array": [
+          {
+            "columns": [
+              1
+            ]
+          }
+        ]
+      },
+      "stackHeight": 0.25,
+      "motionArea": {
+        "array": []
+      },
+      "cutsceneArea": {
+        "array": []
+      },
+      "AddUsingGrid": {
+        "array": []
+      }
+    },
+    "15": {
+      "m_GameObject": {
+        "m_FileID": 0,
+        "m_PathID": 0
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+        "m_FileID": 0,
+        "m_PathID": 7124178732093301864
+      },
+      "m_Name": "fixture_metadata",
+      "stackEnables": {
+        "array": []
+      },
+      "stackHeight": 0.0,
+      "motionArea": {
+        "array": []
+      },
+      "cutsceneArea": {
+        "array": []
+      },
+      "AddUsingGrid": {
+        "array": []
+      }
+    },
+    "7": {
+      "m_GameObject": {
+        "m_FileID": 0,
+        "m_PathID": 0
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+        "m_FileID": 0,
+        "m_PathID": 7124178732093301864
+      },
+      "m_Name": "fixture_metadata",
+      "stackEnables": {
+        "array": [
+          {
+            "columns": [
+              1,
+              1
+            ]
+          },
+          {
+            "columns": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "stackHeight": 0.35,
+      "motionArea": {
+        "array": []
+      },
+      "cutsceneArea": {
+        "array": []
+      },
+      "AddUsingGrid": {
+        "array": []
+      }
+    },
+    "604": {
+      "m_GameObject": {
+        "m_FileID": 0,
+        "m_PathID": 0
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+        "m_FileID": 0,
+        "m_PathID": 7124178732093301864
+      },
+      "m_Name": "fixture_metadata",
+      "stackEnables": {
+        "array": [
+          {
+            "columns": [
+              1
+            ]
+          }
+        ]
+      },
+      "stackHeight": 0.25,
+      "motionArea": {
+        "array": []
+      },
+      "cutsceneArea": {
+        "array": []
+      },
+      "AddUsingGrid": {
+        "array": []
+      }
+    },
+    "612": {
+      "m_GameObject": {
+        "m_FileID": 0,
+        "m_PathID": 0
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+        "m_FileID": 0,
+        "m_PathID": 7124178732093301864
+      },
+      "m_Name": "fixture_metadata",
+      "stackEnables": {
+        "array": [
+          {
+            "columns": [
+              1
+            ]
+          }
+        ]
+      },
+      "stackHeight": 0.25,
+      "motionArea": {
+        "array": []
+      },
+      "cutsceneArea": {
+        "array": []
+      },
+      "AddUsingGrid": {
+        "array": []
+      }
+    }
+  }
+}

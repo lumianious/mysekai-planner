@@ -1,0 +1,137 @@
+{
+  "checkedAt": "2026-10-08T08:58:23.290491+00:00",
+  "sourceBundle": "D:/Personal/.mysekai-model-probe-20261008/bundles/mysekai/shader",
+  "sourceBundleSha256": "0ed2f89408d46d6480d7f8b7c6049b92b19064597b6bfae6d8e9f88bc10f0ad5",
+  "unityVersion": "2022.3.21f1",
+  "assetVersion": "7.0.0.20",
+  "reader": {
+    "name": "UnityPy",
+    "version": "1.25.4",
+    "conversionLimitation": "Installed export/ShaderConverter.py reads m_SubPrograms but Unity2022 player variants live in m_PlayerSubPrograms; m_SubPrograms is empty. Header-only diagnostic export did not establish absence of readable shader bodies."
+  },
+  "shaderPathId": "-7991568628954730808",
+  "shaderName": "Mysekai/Fixture/Basic",
+  "platforms": [
+    9,
+    18
+  ],
+  "platformNames": [
+    "GLES3Plus",
+    "Vulkan"
+  ],
+  "keywordTable": [
+    "STEREO_INSTANCING_ON",
+    "UNITY_SINGLE_PASS_STEREO",
+    "STEREO_MULTIVIEW_ON",
+    "STEREO_CUBEMAP_RENDER_ON",
+    "_USE_MYSEKAI_FOG",
+    "_USE_MYSEKAI_SITE_EXTENSION",
+    "_DISABLE_DITHER",
+    "_ENABLE_MODULE_REFLECTION",
+    "_ENABLE_MODULE_FRESNEL",
+    "_ENABLE_MULTI_UV_SCROLL",
+    "_ENABLE_CRYSTAL_FIXTURE",
+    "_RECEIVE_SHADOWS_OFF",
+    "_USE_ALPHA_CLIP"
+  ],
+  "glesBlob": {
+    "offset": 0,
+    "compressedBytes": 87341,
+    "decompressedBytes": 2460468,
+    "decompressedSha256": "d83b84a48d61f95fa030be6c6dd3ff1fc63a3a584a222404023d0a287a81e3ac",
+    "subprogramCount": 136
+  },
+  "materials": [
+    {
+      "fixtureId": 7,
+      "materialPathId": "-4760548801867497989",
+      "name": "mat_mis0001_fixture_table1_base",
+      "shaderReference": {
+        "m_FileID": 1,
+        "m_PathID": -7991568628954730808
+      },
+      "sourceJsonSha256": "2f9459fcede6b48d0541411ae6b11d7016c24cf4775314fa0c93b206d293ccef",
+      "validKeywords": [
+        "_DISABLE_DITHER",
+        "_RECEIVE_SHADOWS_OFF"
+      ],
+      "mappingAndEmissionFlags": {
+        "_BaseTextureMappingMode": 0.0,
+        "_BrightPhenomenaEmission": 0.0,
+        "_DarkPhenomenaEmission": 0.0,
+        "_EmissionIntensity": 1.0,
+        "_EmissionUVSelection": 0.0,
+        "_MainTexOffsetX": 0.0,
+        "_MainTexOffsetY": 0.0,
+        "_MainTextureLocalMapping": 0.0,
+        "_MainTextureUVSelectionMode": 0.0,
+        "_MainTextureUVSelection_UVs": 0.0,
+        "_UseEmissionColorPicker": 0.0
+      }
+    },
+    {
+      "fixtureId": 15,
+      "materialPathId": "-3840540183176341102",
+      "name": "mat_mis0001_fixture_lamp1_base",
+      "shaderReference": {
+        "m_FileID": 1,
+        "m_PathID": -7991568628954730808
+      },
+      "sourceJsonSha256": "8e71545001a5e408f994d50927d73cfddca2408b5490c472e97c5e53ffa4d9b4",
+      "validKeywords": [
+        "_DISABLE_DITHER",
+        "_RECEIVE_SHADOWS_OFF"
+      ],
+      "mappingAndEmissionFlags": {
+        "_BaseTextureMappingMode": 0.0,
+        "_BrightPhenomenaEmission": 1.0,
+        "_DarkPhenomenaEmission": 1.0,
+        "_EmissionIntensity": 1.0,
+        "_EmissionUVSelection": 0.0,
+        "_MainTexOffsetX": 0.0,
+        "_MainTexOffsetY": 0.0,
+        "_MainTextureLocalMapping": 0.0,
+        "_MainTextureUVSelectionMode": 0.0,
+        "_MainTextureUVSelection_UVs": 0.0,
+        "_UseEmissionColorPicker": 0.0
+      }
+    }
+  ],
+  "exactKeywordMatchedPrograms": [
+    {
+      "passIndex": 0,
+      "passName": "Base",
+      "serializedStage": "progVertex",
+      "familyIndex": 3,
+      "gpuProgramType": 4,
+      "blobIndex": 42,
+      "keywordIndices": [
+        6,
+        11
+      ],
+      "keywords": [
+        "_DISABLE_DITHER",
+        "_RECEIVE_SHADOWS_OFF"
+      ],
+      "blobKeywords": [
+        "_DISABLE_DITHER",
+        "_RECEIVE_SHADOWS_OFF"
+      ],
+      "programSha256": "4a8f882d27c1d39fe6eaaf5a0698b0b249370c553932ec35419bfa4de8fda66c",
+      "programBytes": 18906,
+      "sourceUtf8": "#ifdef VERTEX\n#version 300 es\n\n#define HLSLCC_ENABLE_UNIFORM_BUFFERS 1\n#if HLSLCC_ENABLE_UNIFORM_BUFFERS\n#define UNITY_UNIFORM\n#else\n#define UNITY_UNIFORM uniform\n#endif\n#define UNITY_SUPPORTS_UNIFORM_LOCATION 1\n#if UNITY_SUPPORTS_UNIFORM_LOCATION\n#define UNITY_LOCATION(x) layout(location = x)\n#define UNITY_BINDING(x) layout(binding = x, std140)\n#else\n#define UNITY_LOCATION(x)\n#define UNITY_BINDING(x) layout(std140)\n#endif\nuniform \tvec4 hlslcc_mtx4x4unity_MatrixVP[4];\n#if HLSLCC_ENABLE_UNIFORM_BUFFERS\nUNITY_BINDING(1) uniform UnityPerDraw {\n#endif\n\tUNITY_UNIFORM vec4                hlslcc_mtx4x4unity_ObjectToWorld[4];\n\tUNITY_UNIFORM vec4                hlslcc_mtx4x4unity_WorldToObject[4];\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_LODFade;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_WorldTransformParams;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_RenderingLayer;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_LightData;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_LightIndices[2];\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_ProbesOcclusion;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SpecCube0_HDR;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SpecCube1_HDR;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_SpecCube0_BoxMax;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_SpecCube0_BoxMin;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_SpecCube0_ProbePosition;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_SpecCube1_BoxMax;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_SpecCube1_BoxMin;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_SpecCube1_ProbePosition;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_LightmapST;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_DynamicLightmapST;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SHAr;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SHAg;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SHAb;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SHBr;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SHBg;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SHBb;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedXunity_SHC;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_RendererBounds_Min;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_RendererBounds_Max;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXhlslcc_mtx4x4unity_MatrixPreviousM[4];\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXhlslcc_mtx4x4unity_MatrixPreviousMI[4];\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedXunity_MotionVectorsParams;\n#if HLSLCC_ENABLE_UNIFORM_BUFFERS\n};\n#endif\n#if HLSLCC_ENABLE_UNIFORM_BUFFERS\nUNITY_BINDING(0) uniform UnityPerMaterial {\n#endif\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedX_MainTex_ST;\n\tUNITY_UNIFORM float                _MainTexOffsetX;\n\tUNITY_UNIFORM float                _MainTexOffsetY;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_AlphaClip;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_DitherAlpha;\n\tUNITY_UNIFORM mediump float                _UsePhenomenaLighting;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseVertexColorBlend;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseVertexAlphaOpacity;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedX_LayerTex1_ST;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex1_UVScrollX;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex1_UVScrollY;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedX_LayerTex2_ST;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseLayerTex2;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex2_UVScrollX;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex2_UVScrollY;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedX_LayerTex3_ST;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseLayerTex3;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex3_UVScrollX;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex3_UVScrollY;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex1_ParallaxStrength;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex2_ParallaxStrength;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex3_ParallaxStrength;\n\tUNITY_UNIFORM mediump float                _OverrideShadingParameter;\n\tUNITY_UNIFORM mediump float                _LocalShadingIntensity;\n\tUNITY_UNIFORM mediump float                _LocalEdgeThreshold;\n\tUNITY_UNIFORM mediump float                _LocalEdgeSmoothness;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_ReceiveShadow;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalShadingIntensity;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_EdgeThreshold;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_EdgeSmoothness;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_ShadingNormalBlend;\n\tUNITY_UNIFORM int                _BrightPhenomenaEmission;\n\tUNITY_UNIFORM int                _DarkPhenomenaEmission;\n\tUNITY_UNIFORM int                _PhenomenaEmissionOverrideMode;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_LightInfluenceScale;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_FresnelPower;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedX_FresnelColor;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseBrightFresnelAdd;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_BrightFresnelAddIntensity;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_ReflectionFresnelPower;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_ReflectionIntensity;\n\tUNITY_UNIFORM mediump float                _BumpScale;\n\tUNITY_UNIFORM int                _UseNormalMap;\n\tUNITY_UNIFORM mediump float                _NormalExaggeration;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseNormalDrivenEmission;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalDarkToColor;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalBrightToEmission;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalDarkEmission;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseNormalParallaxShift;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalParallaxShift;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseCenterEmissionDamp;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_CenterEmissionDamp;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_CenterEmissionSuppressMin;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_CenterEmissionSuppressMax;\n\tUNITY_UNIFORM int                _EmissionUVSelection;\n#if HLSLCC_ENABLE_UNIFORM_BUFFERS\n};\n#endif\nin highp vec4 in_POSITION0;\nin mediump vec4 in_COLOR0;\nin highp vec2 in_TEXCOORD0;\nin highp vec2 in_TEXCOORD1;\nin highp vec3 in_NORMAL0;\nin highp vec4 in_TANGENT0;\nout mediump float vs_COLOR0;\nout highp vec2 vs_TEXCOORD0;\nout highp vec3 vs_TEXCOORD1;\nout highp vec3 vs_TEXCOORD2;\nout highp vec2 vs_TEXCOORD9;\nout highp vec4 vs_TEXCOORD10;\nvec3 u_xlat0;\nvec4 u_xlat1;\nfloat u_xlat6;\nvoid main()\n{\n    u_xlat0.xyz = in_POSITION0.yyy * hlslcc_mtx4x4unity_ObjectToWorld[1].xyz;\n    u_xlat0.xyz = hlslcc_mtx4x4unity_ObjectToWorld[0].xyz * in_POSITION0.xxx + u_xlat0.xyz;\n    u_xlat0.xyz = hlslcc_mtx4x4unity_ObjectToWorld[2].xyz * in_POSITION0.zzz + u_xlat0.xyz;\n    u_xlat0.xyz = u_xlat0.xyz + hlslcc_mtx4x4unity_ObjectToWorld[3].xyz;\n    u_xlat1 = u_xlat0.yyyy * hlslcc_mtx4x4unity_MatrixVP[1];\n    u_xlat1 = hlslcc_mtx4x4unity_MatrixVP[0] * u_xlat0.xxxx + u_xlat1;\n    u_xlat1 = hlslcc_mtx4x4unity_MatrixVP[2] * u_xlat0.zzzz + u_xlat1;\n    vs_TEXCOORD2.xyz = u_xlat0.xyz;\n    gl_Position = u_xlat1 + hlslcc_mtx4x4unity_MatrixVP[3];\n    vs_COLOR0 = in_COLOR0.x;\n    vs_TEXCOORD0.xy = in_TEXCOORD0.xy + vec2(_MainTexOffsetX, _MainTexOffsetY);\n    u_xlat0.x = dot(in_NORMAL0.xyz, hlslcc_mtx4x4unity_WorldToObject[0].xyz);\n    u_xlat0.y = dot(in_NORMAL0.xyz, hlslcc_mtx4x4unity_WorldToObject[1].xyz);\n    u_xlat0.z = dot(in_NORMAL0.xyz, hlslcc_mtx4x4unity_WorldToObject[2].xyz);\n    u_xlat6 = dot(u_xlat0.xyz, u_xlat0.xyz);\n    u_xlat6 = max(u_xlat6, 1.17549435e-38);\n    u_xlat6 = inversesqrt(u_xlat6);\n    vs_TEXCOORD1.xyz = vec3(u_xlat6) * u_xlat0.xyz;\n    vs_TEXCOORD9.xy = in_TEXCOORD1.xy;\n    u_xlat0.xyz = in_TANGENT0.yyy * hlslcc_mtx4x4unity_ObjectToWorld[1].xyz;\n    u_xlat0.xyz = hlslcc_mtx4x4unity_ObjectToWorld[0].xyz * in_TANGENT0.xxx + u_xlat0.xyz;\n    u_xlat0.xyz = hlslcc_mtx4x4unity_ObjectToWorld[2].xyz * in_TANGENT0.zzz + u_xlat0.xyz;\n    u_xlat6 = dot(u_xlat0.xyz, u_xlat0.xyz);\n    u_xlat6 = max(u_xlat6, 1.17549435e-38);\n    u_xlat6 = inversesqrt(u_xlat6);\n    u_xlat0.xyz = vec3(u_xlat6) * u_xlat0.xyz;\n    u_xlat6 = dot(u_xlat0.xyz, u_xlat0.xyz);\n    u_xlat6 = inversesqrt(u_xlat6);\n    vs_TEXCOORD10.xyz = vec3(u_xlat6) * u_xlat0.xyz;\n    vs_TEXCOORD10.w = in_TANGENT0.w;\n    return;\n}\n\n#endif\n#ifdef FRAGMENT\n#version 300 es\n\nprecision highp float;\nprecision highp int;\n#define HLSLCC_ENABLE_UNIFORM_BUFFERS 1\n#if HLSLCC_ENABLE_UNIFORM_BUFFERS\n#define UNITY_UNIFORM\n#else\n#define UNITY_UNIFORM uniform\n#endif\n#define UNITY_SUPPORTS_UNIFORM_LOCATION 1\n#if UNITY_SUPPORTS_UNIFORM_LOCATION\n#define UNITY_LOCATION(x) layout(location = x)\n#define UNITY_BINDING(x) layout(binding = x, std140)\n#else\n#define UNITY_LOCATION(x)\n#define UNITY_BINDING(x) layout(std140)\n#endif\nuniform \tvec2 _GlobalMipBias;\nuniform \tint _UseEmissionColorPicker;\nuniform \tmediump vec4 _EmissionColor;\nuniform \tmediump float _EmissionIntensity;\nuniform \tmediump vec3 _GlobalDirectionalLightVector;\nuniform \tmediump vec4 _GlobalPhenomenaDirectionalLightColor;\nuniform \tmediump vec4 _GlobalPhenomenaShadeColor;\nuniform \tmediump float _GlobalEdgeThreshold;\nuniform \tmediump float _GlobalEdgeSmoothness;\nuniform \tvec3 _MysekaiTreasurePositionArray[2];\nuniform \tmediump float _MysekaiTreasureShadowIntensityArray[2];\nuniform \tint _MysekaiPhenomenaEmissionType;\n#if HLSLCC_ENABLE_UNIFORM_BUFFERS\nUNITY_BINDING(0) uniform UnityPerMaterial {\n#endif\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedX_MainTex_ST;\n\tUNITY_UNIFORM float                _MainTexOffsetX;\n\tUNITY_UNIFORM float                _MainTexOffsetY;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_AlphaClip;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_DitherAlpha;\n\tUNITY_UNIFORM mediump float                _UsePhenomenaLighting;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseVertexColorBlend;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseVertexAlphaOpacity;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedX_LayerTex1_ST;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex1_UVScrollX;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex1_UVScrollY;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedX_LayerTex2_ST;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseLayerTex2;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex2_UVScrollX;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex2_UVScrollY;\n\tUNITY_UNIFORM vec4 Xhlslcc_UnusedX_LayerTex3_ST;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseLayerTex3;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex3_UVScrollX;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex3_UVScrollY;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex1_ParallaxStrength;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex2_ParallaxStrength;\n\tUNITY_UNIFORM float Xhlslcc_UnusedX_LayerTex3_ParallaxStrength;\n\tUNITY_UNIFORM mediump float                _OverrideShadingParameter;\n\tUNITY_UNIFORM mediump float                _LocalShadingIntensity;\n\tUNITY_UNIFORM mediump float                _LocalEdgeThreshold;\n\tUNITY_UNIFORM mediump float                _LocalEdgeSmoothness;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_ReceiveShadow;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalShadingIntensity;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_EdgeThreshold;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_EdgeSmoothness;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_ShadingNormalBlend;\n\tUNITY_UNIFORM int                _BrightPhenomenaEmission;\n\tUNITY_UNIFORM int                _DarkPhenomenaEmission;\n\tUNITY_UNIFORM int                _PhenomenaEmissionOverrideMode;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_LightInfluenceScale;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_FresnelPower;\n\tUNITY_UNIFORM mediump vec4 Xhlslcc_UnusedX_FresnelColor;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseBrightFresnelAdd;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_BrightFresnelAddIntensity;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_ReflectionFresnelPower;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_ReflectionIntensity;\n\tUNITY_UNIFORM mediump float                _BumpScale;\n\tUNITY_UNIFORM int                _UseNormalMap;\n\tUNITY_UNIFORM mediump float                _NormalExaggeration;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseNormalDrivenEmission;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalDarkToColor;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalBrightToEmission;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalDarkEmission;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseNormalParallaxShift;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_NormalParallaxShift;\n\tUNITY_UNIFORM int Xhlslcc_UnusedX_UseCenterEmissionDamp;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_CenterEmissionDamp;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_CenterEmissionSuppressMin;\n\tUNITY_UNIFORM mediump float Xhlslcc_UnusedX_CenterEmissionSuppressMax;\n\tUNITY_UNIFORM int                _EmissionUVSelection;\n#if HLSLCC_ENABLE_UNIFORM_BUFFERS\n};\n#endif\nUNITY_LOCATION(0) uniform mediump sampler2D _MainTex;\nUNITY_LOCATION(1) uniform mediump sampler2D _NormalMap;\nUNITY_LOCATION(2) uniform mediump sampler2D _EmissionMaskTex;\nin highp vec2 vs_TEXCOORD0;\nin highp vec3 vs_TEXCOORD1;\nin highp vec3 vs_TEXCOORD2;\nin highp vec2 vs_TEXCOORD9;\nlayout(location = 0) out mediump vec4 SV_Target0;\nlayout(location = 1) out mediump vec4 SV_Target1;\nvec2 u_xlat0;\nmediump vec4 u_xlat16_0;\nbool u_xlatb0;\nvec3 u_xlat1;\nvec4 u_xlat2;\nmediump vec3 u_xlat16_2;\nbool u_xlatb2;\nvec3 u_xlat3;\nvec3 u_xlat4;\nmediump vec3 u_xlat16_4;\nvec3 u_xlat5;\nmediump vec3 u_xlat16_6;\nmediump vec3 u_xlat16_7;\nmediump vec3 u_xlat16_8;\nfloat u_xlat10;\nvec2 u_xlat20;\nmediump float u_xlat16_25;\nfloat u_xlat28;\nbool u_xlatb28;\nfloat u_xlat29;\nfloat u_xlat33;\nmediump float u_xlat16_33;\nmediump float u_xlat16_34;\nvoid main()\n{\n    u_xlat16_0 = texture(_MainTex, vs_TEXCOORD0.xy, _GlobalMipBias.x);\n    u_xlat1.x = dot(vs_TEXCOORD1.xyz, vs_TEXCOORD1.xyz);\n    u_xlat1.x = inversesqrt(u_xlat1.x);\n    u_xlat1.xyz = u_xlat1.xxx * vs_TEXCOORD1.xyz;\n    u_xlat28 = float(_UseNormalMap);\n    u_xlatb28 = 0.5<u_xlat28;\n    if(u_xlatb28){\n        u_xlat2.xy = dFdx(vs_TEXCOORD9.xy);\n        u_xlat20.xy = dFdy(vs_TEXCOORD9.xy);\n        u_xlat3.xyz = dFdx(vs_TEXCOORD2.yzx);\n        u_xlat4.xyz = u_xlat1.zxy * u_xlat3.xyz;\n        u_xlat3.xyz = u_xlat1.yzx * u_xlat3.yzx + (-u_xlat4.xyz);\n        u_xlat4.xyz = dFdy(vs_TEXCOORD2.zxy);\n        u_xlat5.xyz = u_xlat1.yzx * u_xlat4.xyz;\n        u_xlat4.xyz = u_xlat4.zxy * u_xlat1.zxy + (-u_xlat5.xyz);\n        u_xlat5.xyz = u_xlat20.xxx * u_xlat3.xyz;\n        u_xlat5.xyz = u_xlat4.xyz * u_xlat2.xxx + u_xlat5.xyz;\n        u_xlat2.xzw = u_xlat20.yyy * u_xlat3.xyz;\n        u_xlat2.xyz = u_xlat4.xyz * u_xlat2.yyy + u_xlat2.xzw;\n        u_xlat28 = dot(u_xlat5.xyz, u_xlat5.xyz);\n        u_xlat29 = dot(u_xlat2.xyz, u_xlat2.xyz);\n        u_xlat28 = max(u_xlat28, u_xlat29);\n        u_xlat28 = inversesqrt(u_xlat28);\n        u_xlat3.xyz = vec3(u_xlat28) * u_xlat5.xyz;\n        u_xlat2.xyz = vec3(u_xlat28) * u_xlat2.xyz;\n        u_xlat16_4.xyz = texture(_NormalMap, vs_TEXCOORD9.xy, _GlobalMipBias.x).xyz;\n        u_xlat16_6.xyz = u_xlat16_4.xyz * vec3(2.0, 2.0, 2.0) + vec3(-1.0, -1.0, -1.0);\n        u_xlat16_6.xy = u_xlat16_6.xy * vec2(vec2(_BumpScale, _BumpScale));\n        u_xlat2.xyz = u_xlat2.xyz * u_xlat16_6.yyy;\n        u_xlat2.xyz = u_xlat16_6.xxx * u_xlat3.xyz + u_xlat2.xyz;\n        u_xlat2.xyz = u_xlat16_6.zzz * u_xlat1.xyz + u_xlat2.xyz;\n        u_xlat28 = dot(u_xlat2.xyz, u_xlat2.xyz);\n        u_xlat28 = inversesqrt(u_xlat28);\n        u_xlat2.xyz = u_xlat2.xyz * vec3(u_xlat28) + (-u_xlat1.xyz);\n        u_xlat2.xyz = vec3(_NormalExaggeration) * u_xlat2.xyz + u_xlat1.xyz;\n        u_xlat28 = dot(u_xlat2.xyz, u_xlat2.xyz);\n        u_xlat28 = inversesqrt(u_xlat28);\n        u_xlat1.xyz = vec3(u_xlat28) * u_xlat2.xyz;\n    }\n    u_xlat28 = float(_UseEmissionColorPicker);\n    u_xlatb28 = 0.5<u_xlat28;\n    if(u_xlatb28){\n        u_xlat16_6.xyz = _EmissionColor.xyz * vec3(_EmissionIntensity);\n    } else {\n        u_xlatb28 = _EmissionUVSelection==1;\n        u_xlat2.xy = (bool(u_xlatb28)) ? vs_TEXCOORD9.xy : vs_TEXCOORD0.xy;\n        u_xlat16_2.xyz = texture(_EmissionMaskTex, u_xlat2.xy, _GlobalMipBias.x).xyz;\n        u_xlat16_6.xyz = u_xlat16_2.xyz;\n    }\n    u_xlatb28 = 0.5<_UsePhenomenaLighting;\n    u_xlatb2 = 0.5<_OverrideShadingParameter;\n    u_xlat16_33 = (u_xlatb2) ? _LocalShadingIntensity : 1.0;\n    u_xlat16_7.xy = (bool(u_xlatb2)) ? vec2(_LocalEdgeThreshold, _LocalEdgeSmoothness) : vec2(_GlobalEdgeThreshold, _GlobalEdgeSmoothness);\n    u_xlat16_8.xyz = u_xlat16_0.xyz * _GlobalPhenomenaDirectionalLightColor.xyz + (-u_xlat16_0.xyz);\n    u_xlat16_8.xyz = _GlobalPhenomenaDirectionalLightColor.www * u_xlat16_8.xyz + u_xlat16_0.xyz;\n    u_xlat1.x = dot(_GlobalDirectionalLightVector.xyz, u_xlat1.xyz);\n    u_xlat1.x = u_xlat1.x * 0.5 + 0.5;\n    u_xlat16_25 = u_xlat16_7.y + u_xlat16_7.x;\n    u_xlat16_7.x = (-u_xlat16_7.y) + u_xlat16_7.x;\n    u_xlat1.x = u_xlat1.x + (-u_xlat16_25);\n    u_xlat10 = (-u_xlat16_25) + u_xlat16_7.x;\n    u_xlat1.x = u_xlat1.x / u_xlat10;\n    u_xlat1.x = clamp(u_xlat1.x, 0.0, 1.0);\n    u_xlat16_33 = u_xlat16_33 * u_xlat1.x;\n    u_xlat16_7.xyz = _GlobalPhenomenaShadeColor.xyz * u_xlat16_8.xyz + (-u_xlat16_8.xyz);\n    u_xlat16_7.xyz = vec3(u_xlat16_33) * u_xlat16_7.xyz + u_xlat16_8.xyz;\n    u_xlat16_7.xyz = (bool(u_xlatb28)) ? u_xlat16_7.xyz : u_xlat16_0.xyz;\n    u_xlat0.xy = vs_TEXCOORD2.xz + (-_MysekaiTreasurePositionArray[0].xz);\n    u_xlat0.x = dot(u_xlat0.xy, u_xlat0.xy);\n    u_xlat0.x = sqrt(u_xlat0.x);\n    u_xlat16_33 = u_xlat0.x + -0.959999979;\n    u_xlat16_33 = u_xlat16_33 * 24.9999866;\n    u_xlat16_33 = clamp(u_xlat16_33, 0.0, 1.0);\n    u_xlat16_34 = _MysekaiTreasureShadowIntensityArray[0] * 0.5;\n    u_xlat16_8.xyz = u_xlat16_7.xyz * vec3(u_xlat16_33) + (-u_xlat16_7.xyz);\n    u_xlat16_7.xyz = vec3(u_xlat16_34) * u_xlat16_8.xyz + u_xlat16_7.xyz;\n    u_xlat0.xy = vs_TEXCOORD2.xz + (-_MysekaiTreasurePositionArray[1].xz);\n    u_xlat0.x = dot(u_xlat0.xy, u_xlat0.xy);\n    u_xlat0.x = sqrt(u_xlat0.x);\n    u_xlat16_33 = u_xlat0.x + -0.959999979;\n    u_xlat16_33 = u_xlat16_33 * 24.9999866;\n    u_xlat16_33 = clamp(u_xlat16_33, 0.0, 1.0);\n    u_xlat16_34 = _MysekaiTreasureShadowIntensityArray[1] * 0.5;\n    u_xlat16_8.xyz = u_xlat16_7.xyz * vec3(u_xlat16_33) + (-u_xlat16_7.xyz);\n    SV_Target0.xyz = vec3(u_xlat16_34) * u_xlat16_8.xyz + u_xlat16_7.xyz;\n    switch(_MysekaiPhenomenaEmissionType){\n        case 1:\n            u_xlatb0 = _BrightPhenomenaEmission==1;\n            u_xlat33 = u_xlatb0 ? 1.0 : float(0.0);\n            u_xlat16_33 = u_xlat33;\n            break;\n        case 2:\n            u_xlatb0 = _DarkPhenomenaEmission==1;\n            u_xlat33 = u_xlatb0 ? 1.0 : float(0.0);\n            u_xlat16_33 = u_xlat33;\n            break;\n        default:\n            u_xlat16_33 = 0.0;\n            break;\n    }\n    switch(_PhenomenaEmissionOverrideMode){\n        case 1:\n            u_xlat16_33 = 1.0;\n            break;\n        case 2:\n            u_xlat16_33 = 0.0;\n            break;\n        default:\n            break;\n    }\n    SV_Target1.xyz = u_xlat16_6.xyz * vec3(u_xlat16_33);\n    SV_Target0.w = u_xlat16_0.w;\n    SV_Target1.w = u_xlat16_0.w;\n    return;\n}\n\n#endif\n"
+    }
+  ],
+  "findings": [
+    "Exact material valid-keyword combination _DISABLE_DITHER and _RECEIVE_SHADOWS_OFF maps Base pass GLES blob42. Program contains combined VERTEX/FRAGMENT GLSL300es source.",
+    "Matched vertex writes vs_TEXCOORD0.xy=in_TEXCOORD0.xy+vec2(_MainTexOffsetX,_MainTexOffsetY). Both material offsets0. Matched fragment samples _MainTex at vs_TEXCOORD0.xy. Base texture UV0 mapping is directly evidenced.",
+    "_MainTex_ST is unused in this matched program; native scale1/offset0 does not require a compensating transform.",
+    "EmissionUVSelection0 selects base UV0; lamp emission flags enabled and intensity1, table emission flags disabled. Source body retains conditional phenomenon emission behavior."
+  ],
+  "limitations": [
+    "Runtime global keyword enablement and MaterialPropertyBlock overrides have not been captured. Other keyword variants may be selected by game runtime.",
+    "Vulkan body not disassembled; GLES exact serialized material-keyword variant is directly traceable.",
+    "Shader proof alone does not certify current FBX triangulation, coordinate conversion, per-corner UV correspondence, texture orientation, or thumbnail revision equivalence.",
+    "No visual gate passed by this evidence; investigate exporter triangle/UV association and reference revisions next."
+  ]
+}

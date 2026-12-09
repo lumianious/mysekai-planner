@@ -57,7 +57,7 @@ beforeEach(() => {
 })
 
 describe('ExportButton + ExportDialog', () => {
-  it('clicking toolbar button opens the export dialog with a v1. code', () => {
+  it('clicking toolbar button opens the export dialog with a v2. code', () => {
     seedOneItem()
     render(<ExportButton />)
 
@@ -69,7 +69,7 @@ describe('ExportButton + ExportDialog', () => {
     const textarea = screen.getByRole('textbox') as HTMLTextAreaElement
     expect(textarea).toBeTruthy()
     expect(textarea.readOnly).toBe(true)
-    expect(textarea.value.startsWith('v1.')).toBe(true)
+    expect(textarea.value.startsWith('v2.')).toBe(true)
   })
 
   it('clicking 复制 writes the code to clipboard and fires success toast', async () => {
@@ -86,7 +86,7 @@ describe('ExportButton + ExportDialog', () => {
 
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
     const copied = writeText.mock.calls[0][0] as string
-    expect(copied.startsWith('v1.')).toBe(true)
+    expect(copied.startsWith('v2.')).toBe(true)
     expect(toastSuccess).toHaveBeenCalledTimes(1)
     expect(toastError).not.toHaveBeenCalled()
   })
@@ -105,6 +105,7 @@ describe('ExportButton + ExportDialog', () => {
 
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1))
     expect(toastSuccess).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert').textContent).toContain('选中下方代码')
     // Dialog still open
     expect(screen.queryByRole('textbox')).not.toBeNull()
   })

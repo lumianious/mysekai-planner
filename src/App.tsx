@@ -7,6 +7,7 @@ import { Toaster } from 'sonner'
 import { useEditorStore } from './stores/editorStore'
 import { WelcomeScreen } from './components/welcome/WelcomeScreen'
 import { EditorLayout } from './components/layout/EditorLayout'
+import { SaveRecoveryPanel } from './components/chrome/SaveRecoveryPanel'
 
 function App() {
   const isEditorReady = useEditorStore((s) => s.isEditorReady)
@@ -14,6 +15,7 @@ function App() {
   return (
     <div className="h-screen bg-surface text-primary">
       {isEditorReady ? <EditorLayout /> : <WelcomeScreen />}
+      <SaveRecoveryPanel />
       <Toaster position="bottom-center" richColors />
     </div>
   )

@@ -18,21 +18,20 @@ export function ImportConfirmDialog(props: {
           className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2
             bg-surface-raised text-primary p-6 rounded-lg shadow-xl
             border border-default z-50 max-w-md w-[90vw]"
-          aria-describedby="import-desc"
         >
           <Dialog.Title className="text-lg font-semibold mb-2">替换当前设计？</Dialog.Title>
-          <Dialog.Description id="import-desc" className="text-sm text-muted mb-4">
-            此操作将用分享链接中的蓝图覆盖你当前的布局。如需保留当前设计，请先复制其分享链接。
+          <Dialog.Description className="text-sm text-muted mb-4">
+            导入会替换当前场景的家具、围栏和区域。个人库存记录会保留；如需备份当前设计，请先导出蓝图。
           </Dialog.Description>
           <div className="flex gap-2 justify-end">
             <button
               onClick={props.onCancel}
-              className="px-4 py-2 rounded-md border border-default hover:bg-surface-hover text-sm cursor-pointer">
+              className="px-4 py-2 rounded-md border border-default hover:bg-surface-hover text-sm cursor-pointer min-h-11 min-w-11">
               取消
             </button>
             <button
               onClick={props.onConfirm}
-              className="px-4 py-2 rounded-md bg-accent text-surface hover:opacity-90 text-sm cursor-pointer">
+              className="px-4 py-2 rounded-md bg-accent text-surface hover:opacity-90 text-sm cursor-pointer min-h-11 min-w-11">
               替换
             </button>
           </div>

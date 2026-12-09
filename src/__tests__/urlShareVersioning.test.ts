@@ -17,9 +17,9 @@ describe('decodeBlueprint version gate (PERS-05)', () => {
     expect(decodeBlueprint('garbage-no-prefix')).toBeNull()
   })
 
-  it('returns null for future version v2', () => {
+  it('returns null for future version v3', () => {
     // 解码器必须在解压前就根据版本号拒绝，避免对未知版本做任何猜测
-    expect(decodeBlueprint('v2.abc')).toBeNull()
+    expect(decodeBlueprint('v3.abc')).toBeNull()
   })
 
   it('returns null for v1 with empty payload', () => {
@@ -38,17 +38,18 @@ describe('decodeBlueprint version gate (PERS-05)', () => {
     expect(decodeBlueprint(bogus)).toBeNull()
   })
 
-  it('successfully decodes an encoded v1 payload with v === 1 field', () => {
-    const encoded = encodeBlueprint({
-      placedItems: {},
-      placedEdges: {},
-      areaLevel: 1,
-    })
+  it('successfully decodes a legacy v1 payload', () => {
+    const encoded = `v1.${compressToEncodedURIComponent(JSON.stringify({ v: 1, a: 1, i: [], e: [] }))}`
     const decoded = decodeBlueprint(encoded)
     expect(decoded).not.toBeNull()
-    // 外壳返回的 DecodedBlueprint 虽然不暴露 v 字段，
-    // 但能成功解码说明内层 v === 1 校验已通过
     expect(decoded!.areaLevel).toBe(1)
+    expect(decoded!.sourceVersion).toBe(1)
+  })
+
+  it('encodes new blueprints as v2', () => {
+    const encoded = encodeBlueprint({ placedItems: {}, placedEdges: {}, areaLevel: 1 })
+    expect(encoded.startsWith('v2.')).toBe(true)
+    expect(decodeBlueprint(encoded)?.sourceVersion).toBe(2)
   })
 
   it('rejects shape violations (i or e not array)', () => {

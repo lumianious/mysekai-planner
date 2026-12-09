@@ -39,15 +39,16 @@ function makeItem(overrides: Partial<PlacedItem> = {}): PlacedItem {
 }
 
 function validCode() {
+  const item = makeItem({ fixtureId: 99, x: 5, y: 6 })
   return encodeBlueprint({
-    placedItems: { x: makeItem({ fixtureId: 99, x: 5, y: 6 }) },
+    placedItems: { [item.id]: item },
     placedEdges: {},
     areaLevel: 2,
   })
 }
 
 beforeEach(() => {
-  useEditorStore.setState({ placedItems: {}, placedEdges: {}, areaLevel: 1 })
+  useEditorStore.setState({ placedItems: {}, placedEdges: {}, areaLevel: 1, inventory: { 71: 8 } })
 })
 
 describe('ImportButton + ImportDialog', () => {
@@ -77,6 +78,7 @@ describe('ImportButton + ImportDialog', () => {
     expect(items).toHaveLength(1)
     expect(items[0].fixtureId).toBe(99)
     expect(state.areaLevel).toBe(2)
+    expect(state.inventory).toEqual({ 71: 8 })
   })
 
   it('non-empty store + valid code + 替换: overwrites', async () => {
@@ -134,7 +136,7 @@ describe('ImportButton + ImportDialog', () => {
 
     // inline error indicator present (role=alert or aria-invalid semantic)
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toBeTruthy()
+      expect(screen.getByRole('alert').textContent).toContain('当前设计未更改')
     })
     // confirm dialog NOT shown
     expect(screen.queryByText('替换当前设计？')).toBeNull()
@@ -152,5 +154,19 @@ describe('ImportButton + ImportDialog', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeTruthy()
     })
+  })
+
+  it('explains an unsupported version and keeps the current design unchanged', async () => {
+    const existing = makeItem({ fixtureId: 1 })
+    useEditorStore.setState({ placedItems: { [existing.id]: existing } })
+
+    render(<ImportButton />)
+    fireEvent.click(screen.getByLabelText('导入代码'))
+    fireEvent.change(screen.getByRole('textbox', { name: '蓝图代码' }), { target: { value: 'v9.example' } })
+    fireEvent.click(screen.getByRole('button', { name: '导入' }))
+
+    expect(screen.getByRole('alert').textContent).toContain('暂不支持 v9 蓝图')
+    expect(useEditorStore.getState().placedItems[existing.id]).toEqual(existing)
+    expect(screen.queryByText('替换当前设计？')).toBeNull()
   })
 })

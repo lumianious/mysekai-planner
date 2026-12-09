@@ -10,10 +10,8 @@ import type {
   MaterialCost,
   MaterialRow,
 } from '../types/cost'
-import type { Fixture, PlacedItem } from '../types/editor'
-
-const DATA_BASE_URL =
-  'https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/main'
+import type { Fixture, PlacedEdge, PlacedItem } from '../types/editor'
+import { DATA_BASE_URL } from './baseline'
 
 let cachedMaterials: Material[] | null = null
 let cachedBlueprints: Blueprint[] | null = null
@@ -76,12 +74,13 @@ export function buildCostIndex(
 }
 
 // ======== 放置上限累计（layout cost / 配置コスト） ========
-// INPUT: placedItems, fixtureMap
-// OUTPUT: 所有非 system 物品 firstPutCost 之和；system（gate/house）按游戏惯例计 0
+// INPUT: placedItems, fixtureMap, optional placedEdges
+// OUTPUT: non-system item and edge firstPutCost; system items count as 0
 // POS: src/data/cost.ts — 顶栏 CostPill 与设置面板共用
 export function computeLayoutCost(
   placedItems: PlacedItem[],
   fixtureMap: Map<number, Fixture>,
+  placedEdges: PlacedEdge[] = [],
 ): number {
   let total = 0
   for (const item of placedItems) {
@@ -90,27 +89,39 @@ export function computeLayoutCost(
     if (!fx) continue
     total += fx.firstPutCost ?? 0
   }
+  for (const edge of placedEdges) {
+    const fx = fixtureMap.get(edge.fixtureId)
+    if (!fx) continue
+    total += fx.firstPutCost ?? 0
+  }
   return total
 }
 
-// ======== 聚合：对所有 placedItems 求每种材料的总需求 ========
-// system 项（item.isSystem）不计入成本（玩家未消耗资源）
+// ======== 聚合：对家具和边求材料需求 ========
+// system 项（item.isSystem）不计入成本；每条围栏边分别计费
 export function computeMaterialTotals(
   placedItems: PlacedItem[],
   fixtureMap: Map<number, Fixture>,
   index: CostIndex,
   inventory: Record<number, number>,
+  placedEdges: PlacedEdge[] = [],
 ): MaterialRow[] {
   const totals = new Map<number, number>()
-  for (const item of placedItems) {
-    if (item.isSystem) continue
-    const fx = fixtureMap.get(item.fixtureId)
-    if (!fx) continue
+  const addFixtureCost = (fixtureId: number) => {
+    const fx = fixtureMap.get(fixtureId)
+    if (!fx) return
     const costs = index.byFixtureId.get(fx.id)
-    if (!costs) continue
+    if (!costs) return
     for (const c of costs) {
       totals.set(c.materialId, (totals.get(c.materialId) ?? 0) + c.quantity)
     }
+  }
+  for (const item of placedItems) {
+    if (item.isSystem) continue
+    addFixtureCost(item.fixtureId)
+  }
+  for (const edge of placedEdges) {
+    addFixtureCost(edge.fixtureId)
   }
 
   const rows: MaterialRow[] = []

@@ -1,0 +1,39 @@
+{
+  "unityRsVersion": "0.5.3",
+  "unityVersion": "2022.3.21f1",
+  "appVersion": "7.0.0",
+  "assetVersion": "7.0.0.20",
+  "fixtures": [
+    {
+      "id": 7,
+      "bundleName": "mysekai/fixture/mdl_mis0001_fixture_table1",
+      "prefab": "assets/sekai/assetbundle/resources/ondemand/mysekai/fixture/mdl_mis0001_fixture_table1/mdl_mis0001_fixture_table1.prefab",
+      "prefabPathId": "2472890039198751460",
+      "bundleSha256": {
+        "mysekai/fixture/mdl_mis0001_fixture_table1": "dab67e5d699012aa0279354baa24346444ce89bade63dbd32d1b18e69ffc1d99",
+        "mysekai/shader": "0ed2f89408d46d6480d7f8b7c6049b92b19064597b6bfae6d8e9f88bc10f0ad5"
+      },
+      "textures": [
+        "tex_mis0001_fixture_table1_1.png"
+      ],
+      "skippedTextures": [],
+      "animations": false
+    },
+    {
+      "id": 15,
+      "bundleName": "mysekai/fixture/mdl_mis0001_fixture_lamp1",
+      "prefab": "assets/sekai/assetbundle/resources/ondemand/mysekai/fixture/mdl_mis0001_fixture_lamp1/mdl_mis0001_fixture_lamp1.prefab",
+      "prefabPathId": "5862681991873528144",
+      "bundleSha256": {
+        "mysekai/fixture/mdl_mis0001_fixture_lamp1": "3f3ceb0d8485aaccc4f7251e6a7eab08beb5e70bd71d29d56f59745627e4c702",
+        "mysekai/shader": "0ed2f89408d46d6480d7f8b7c6049b92b19064597b6bfae6d8e9f88bc10f0ad5"
+      },
+      "textures": [
+        "tex_mis0001_fixture_lamp1_emi_always.png",
+        "tex_mis0001_fixture_lamp1_1.png"
+      ],
+      "skippedTextures": [],
+      "animations": false
+    }
+  ]
+}

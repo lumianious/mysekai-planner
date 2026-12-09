@@ -13,12 +13,12 @@ interface CostPanelProps {
   costIndex: CostIndex | null
 }
 
-// 材料カテゴリの日本語ラベル（in-game 表記に合わせる）
+// 材料类别标签
 const MATERIAL_TYPE_LABEL: Record<string, string> = {
   wood: '木材',
   iron: '金属',
   stone: '石材',
-  wool: '毛糸',
+  wool: '毛线',
   plant: '植物',
   tone: '音色',
   jewel: '宝石',
@@ -49,6 +49,7 @@ function MaterialIcon({ assetbundleName }: { assetbundleName: string }) {
 
 export function CostPanel({ fixtureMap, costIndex }: CostPanelProps) {
   const placedItems = useEditorStore((s) => s.placedItems)
+  const placedEdges = useEditorStore((s) => s.placedEdges)
   const inventory = useEditorStore((s) => s.inventory)
   const setInventoryQuantity = useEditorStore((s) => s.setInventoryQuantity)
   const clearInventory = useEditorStore((s) => s.clearInventory)
@@ -60,17 +61,20 @@ export function CostPanel({ fixtureMap, costIndex }: CostPanelProps) {
       fixtureMap,
       costIndex,
       inventory,
+      Object.values(placedEdges),
     )
-  }, [costIndex, placedItems, fixtureMap, inventory])
+  }, [costIndex, placedItems, placedEdges, fixtureMap, inventory])
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* 配置コスト 显示在顶栏 CostPill；这里只负责材料明细 */}
 
       {/* ======== Inventory clear (Label-tier link) ======== */}
-      <div style={{ paddingTop: 12, paddingLeft: 16, paddingRight: 16, marginBottom: 8 }}>
+      <div style={{ paddingTop: 8, paddingLeft: 16, paddingRight: 16, marginBottom: 8 }}>
         <button
+          type="button"
           onClick={clearInventory}
+          aria-label="清空个人库存记录"
           style={{
             fontFamily: '"M PLUS Rounded 1c", system-ui, sans-serif',
             fontWeight: 800,
@@ -79,16 +83,20 @@ export function CostPanel({ fixtureMap, costIndex }: CostPanelProps) {
             background: 'transparent',
             border: 'none',
             cursor: 'pointer',
+            minHeight: 44,
             padding: '4px 0',
           }}
         >
-          在庫をクリア
+          清空个人库存
         </button>
+        <p style={{ margin: 0, color: 'var(--color-muted)', fontSize: 11 }}>
+          只清除库存记录，不会更改当前设计。
+        </p>
       </div>
 
       {/* ======== Material rows ======== */}
       <div className="flex-1 overflow-y-auto" style={{ padding: '0 8px 16px' }}>
-        {rows.length === 0 ? (
+        {!costIndex || rows.length === 0 ? (
           <p
             style={{
               textAlign: 'center',
@@ -99,7 +107,7 @@ export function CostPanel({ fixtureMap, costIndex }: CostPanelProps) {
               color: 'var(--color-muted)',
             }}
           >
-            家具がありません
+            {!costIndex ? '材料数据尚未加载。设计仍可继续编辑。' : '当前设计暂无可统计的材料需求。'}
           </p>
         ) : (
           <ul>
@@ -167,7 +175,7 @@ export function CostPanel({ fixtureMap, costIndex }: CostPanelProps) {
                         color: 'var(--color-muted)',
                       }}
                     >
-                      必要 <span style={{ color: 'var(--color-ink)' }}>{row.needed}</span>
+                      需求 <span style={{ color: 'var(--color-ink)' }}>{row.needed}</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                       <span
@@ -178,18 +186,21 @@ export function CostPanel({ fixtureMap, costIndex }: CostPanelProps) {
                           color: 'var(--color-muted)',
                         }}
                       >
-                        持
+                        持有
                       </span>
                       <input
                         type="number"
                         min={0}
+                        step={1}
                         value={row.owned || ''}
                         placeholder="0"
+                        aria-label={`持有 ${row.material.name} 的数量`}
                         onChange={(e) =>
                           setInventoryQuantity(row.material.id, Number(e.target.value))
                         }
                         style={{
                           width: 56,
+                          minHeight: 44,
                           padding: '2px 4px',
                           fontFamily: 'Nunito, system-ui, sans-serif',
                           fontWeight: 700,
@@ -210,7 +221,7 @@ export function CostPanel({ fixtureMap, costIndex }: CostPanelProps) {
                         color: ok ? 'var(--color-surplus)' : 'var(--color-shortfall)',
                       }}
                     >
-                      {ok ? '✓ 足' : `差 ${row.remaining}`}
+                      {ok ? '✓ 足够' : `缺少 ${row.remaining}`}
                     </div>
                   </div>
                 </li>

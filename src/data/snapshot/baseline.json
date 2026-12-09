@@ -1,0 +1,48 @@
+{
+  "checkedOn": "2026-10-08",
+  "masterRevision": "db430d712d9418d11977d7fa2b188b0babd30071",
+  "scope": "Selected October 2 master snapshot; deliberately pinned, not a claim of latest catalogue coverage.",
+  "outdoorCatalogueCount": 1414,
+  "outdoorIncludingSystemCount": 1508,
+  "files": [
+    {
+      "name": "mysekaiFixtures.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiFixtures.json",
+      "records": 1686,
+      "sha256": "160f97f086a90cdddf3bccba11c33a10d0720447e27e72fae2561530013fe86f"
+    },
+    {
+      "name": "mysekaiMaterials.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiMaterials.json",
+      "records": 96,
+      "sha256": "fb333a686c330bd5392bca3039a2f3ab12fbb9bd1f76551afb5396706e908eac"
+    },
+    {
+      "name": "mysekaiBlueprints.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiBlueprints.json",
+      "records": 1643,
+      "sha256": "4cea5453b53e15bb62b9f3519940f38c7a8a9f30c8c8b9e3090c986fdfc0c0d0"
+    },
+    {
+      "name": "mysekaiBlueprintMysekaiMaterialCosts.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiBlueprintMysekaiMaterialCosts.json",
+      "records": 4602,
+      "sha256": "233f4e60d950e6f108ce3979c6d3ec86bbe452df5bdef1748aa15cf44143d3b6"
+    },
+    {
+      "name": "mysekaiFixtureMainGenres.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiFixtureMainGenres.json",
+      "records": 33,
+      "sha256": "764e7686d9f4b26cfef239cc96085df9fc794c7acd38796379c0a34aa4818818"
+    },
+    {
+      "name": "mysekaiFixtureSubGenres.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiFixtureSubGenres.json",
+      "records": 37,
+      "sha256": "f7c68574074c9b2429f985224241a031c097dab1d0c4f6e3f702e26e5c3a895e"
+    }
+  ],
+  "assetVersion": "7.0.0.20",
+  "assetEvidence": "prototypes/spatial/assets/provenance.json",
+  "compatibility": "IDs and bundle names match selected fixtures. Material and spatial-rule certification remain open; thumbnail URLs are unversioned public references."
+}

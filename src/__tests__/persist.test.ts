@@ -181,7 +181,7 @@ describe('PERS-02: rehydrate from localStorage', () => {
       placedItems: {
         [seedId]: {
           id: seedId,
-          fixtureId: 77,
+          fixtureId: 42,
           x: 7,
           y: 8,
           rotation: 90,
@@ -196,7 +196,7 @@ describe('PERS-02: rehydrate from localStorage', () => {
     })
     const state = mod.useEditorStore.getState()
     expect(state.placedItems[seedId]).toBeDefined()
-    expect(state.placedItems[seedId].fixtureId).toBe(77)
+    expect(state.placedItems[seedId].fixtureId).toBe(42)
     expect(state.areaLevel).toBe(2)
   })
 
@@ -230,5 +230,39 @@ describe('PERS-02: rehydrate from localStorage', () => {
     const state = mod.useEditorStore.getState()
     // 有已保存内容时 App 应跳过 WelcomeScreen
     expect(state.isEditorReady).toBe(true)
+  })
+
+  it('preserves stable ids and support relationships across a save/reload', async () => {
+    const mod = await freshStoreWithLocalStorage()
+    resetStoreToDefaults(mod)
+    mod.useEditorStore.getState().placeItem({
+      fixtureId: 7,
+      x: 4,
+      y: 4,
+      rotation: 0,
+      layer: 'furniture',
+      isSystem: false,
+    })
+    const tableId = Object.keys(mod.useEditorStore.getState().placedItems)[0]
+    mod.useEditorStore.getState().placeItem({
+      fixtureId: 15,
+      x: 4,
+      y: 4,
+      rotation: 0,
+      layer: 'furniture',
+      isSystem: false,
+    })
+    const lampId = Object.keys(mod.useEditorStore.getState().placedItems).find((id) => id !== tableId)!
+    expect(mod.useEditorStore.getState().placedItems[lampId].supportId).toBe(tableId)
+
+    vi.resetModules()
+    const reloaded = await import('../stores/editorStore')
+    const persistedStore = reloaded.useEditorStore as unknown as {
+      persist?: { rehydrate?: () => Promise<void> | void }
+    }
+    await persistedStore.persist?.rehydrate?.()
+
+    expect(reloaded.useEditorStore.getState().placedItems[tableId]).toBeDefined()
+    expect(reloaded.useEditorStore.getState().placedItems[lampId].supportId).toBe(tableId)
   })
 })

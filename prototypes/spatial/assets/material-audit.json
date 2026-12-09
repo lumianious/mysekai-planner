@@ -1,0 +1,106 @@
+{
+  "checkedOn": "2026-10-08",
+  "source": "Selected native prefab material type trees from the acquired bundle closure; hashes in provenance.json",
+  "materials": [
+    {
+      "fixture": "table1",
+      "material": "mat_mis0001_fixture_table1_base",
+      "sourceJson": "-4760548801867497989.json",
+      "shaderPathId": "-7991568628954730808",
+      "keywords": [
+        "_DISABLE_DITHER",
+        "_RECEIVE_SHADOWS_OFF"
+      ],
+      "flags": {
+        "_BrightPhenomenaEmission": 0.0,
+        "_DarkPhenomenaEmission": 0.0,
+        "_EmissionIntensity": 1.0,
+        "_MainTexOffsetX": 0.0,
+        "_MainTexOffsetY": 0.0,
+        "_MainTextureLocalMapping": 0.0,
+        "_MainTextureUVSelectionMode": 0.0,
+        "_MainTextureUVSelection_UVs": 0.0,
+        "_UseGradient": 0.0,
+        "_UseMultiUVScroll": 0.0,
+        "_UseNormalMap": 0.0,
+        "_UseOverlayTexture": 0.0,
+        "_UseOverlayTexture2nd": 0.0,
+        "_UseVertexAlphaOpacity": 0.0,
+        "_UseVertexColorBlend": 0.0
+      },
+      "textures": [
+        {
+          "property": "_MainTex",
+          "pathId": "7847987290006803830",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "lamp1",
+      "material": "mat_mis0001_fixture_lamp1_base",
+      "sourceJson": "-3840540183176341102.json",
+      "shaderPathId": "-7991568628954730808",
+      "keywords": [
+        "_DISABLE_DITHER",
+        "_RECEIVE_SHADOWS_OFF"
+      ],
+      "flags": {
+        "_BrightPhenomenaEmission": 1.0,
+        "_DarkPhenomenaEmission": 1.0,
+        "_EmissionIntensity": 1.0,
+        "_MainTexOffsetX": 0.0,
+        "_MainTexOffsetY": 0.0,
+        "_MainTextureLocalMapping": 0.0,
+        "_MainTextureUVSelectionMode": 0.0,
+        "_MainTextureUVSelection_UVs": 0.0,
+        "_UseGradient": 0.0,
+        "_UseMultiUVScroll": 0.0,
+        "_UseNormalMap": 0.0,
+        "_UseOverlayTexture": 0.0,
+        "_UseOverlayTexture2nd": 0.0,
+        "_UseVertexAlphaOpacity": 0.0,
+        "_UseVertexColorBlend": 0.0
+      },
+      "textures": [
+        {
+          "property": "_EmissionMaskTex",
+          "pathId": "-3046028660121025350",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        {
+          "property": "_MainTex",
+          "pathId": "6070235708773994049",
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        }
+      ]
+    }
+  ],
+  "outcome": "Appearance gate remains open. The exact Mysekai/Fixture/Basic GLES Base-pass program42 matches both materials keywords and directly samples UV0 plus zero material offsets. MainTex_ST and vertex blending are unused in this variant. Ordered native triangle-corner positions, normals and UV0 agree with the production Three FBX parse for all522 table and1344 lamp corners (maximum error5.96e-8). Static UV mapping and exporter association are now established, but still do not match the public thumbnail landmarks. Lamp static EmissionColor is black despite bright/dark enable flags, so an arbitrary emissive tint would not reproduce evidenced runtime behavior. No further texture flips applied.",
+  "blocker": "A same-asset-revision game render/reference and runtime texture assignment, mesh/UV state, shader keyword/property overrides and lamp emission color are missing. Current public thumbnails are unversioned. The earlier absence-of-readable-shader-source claim was disproven: UnityPy diagnostic export omitted Unity2022 m_PlayerSubPrograms, whose GLES bodies are readable.",
+  "phase1Evidence": [
+    "evidence-shader-phase1.json",
+    "evidence-corner-phase1.json"
+  ]
+}

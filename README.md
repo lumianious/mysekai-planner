@@ -2,13 +2,13 @@
 
 ![Deploy](https://github.com/<owner>/mysekai-planner/actions/workflows/deploy.yml/badge.svg)
 
-A top-down 2D grid editor for Project Sekai's MySekai outdoor area. Plan your sekai layout on an accurate in-game grid, calculate material costs, and share blueprints via URL.
+A spatial layout editor for Project Sekai's MySekai outdoor area, with overhead and angled views, material calculations, autosave and blueprint codes. The horizontal grid conversion and stacking eligibility remain provisional.
 
 **Live site:** https://<owner>.github.io/mysekai-planner/
 
 ## Stack
 
-React 19 + TypeScript + Vite 8 + Konva (canvas) + Zustand (state) + Tailwind v4. See [`CLAUDE.md`](./CLAUDE.md) for the full technology breakdown.
+React 19 + TypeScript + Vite 8 + Three.js (active canvas) + Zustand persist / zundo (state and history) + Tailwind v4. The old Konva modules remain for existing coverage but are no longer mounted by the editor.
 
 ## Local Development
 
@@ -18,6 +18,72 @@ pnpm dev          # http://localhost:5173
 pnpm test         # vitest
 pnpm build        # tsc -b && vite build -> dist/
 ```
+
+The main editor is at `http://127.0.0.1:5173/mysekai-planner/`. Pick furniture
+from the catalogue, then click the field. Catalogue cards identify schematic
+fixtures versus extracted game models with approximate appearance; the model
+filter finds all converted furniture without knowing fixture IDs.
+Placement offers automatic targeting, ground, or a named eligible support.
+Previews identify the chosen surface and resulting height. Moves retain their
+current support unless another destination is explicitly chosen; rotations retain
+their support. Moving or rotating a parent carries its descendants. The inspector
+can preview and confirm a move, including its complete supported subtree.
+The overlap chooser includes hidden transparent supports. Deleting a parent
+removes its subtree. Mouse and touch placement, brush, fence-corner and erase
+gestures commit on release as one undo unit; Escape, tool changes, lost focus or
+pointer cancellation abandon the preview without changing the scene or redo.
+Use the inspector coordinates or drag to move, R / Shift+R to rotate, and
+Ctrl+Z / Ctrl+Shift+Z for undo / redo. Right-button or Alt-drag pans the camera.
+View controls offer overhead/angled, pointer-anchored zoom, focus-selection,
+focus-design and full-field framing. Fresh empty designs use a local editing
+scale; matching designs restore the camera from separate UI storage. On narrow
+screens, catalogue/details sheets are dismissible; choosing furniture closes
+the catalogue. Two-finger navigation cancels pending touch edits. Help contains
+shortcuts and the remaining appearance/rule limitations.
+
+The view controls include **地面外观**: **简洁** keeps the neutral ground by
+default, while **草地** uses the earlier planner's grass texture. This preference
+is remembered separately from the design and does not change blueprints or undo
+history. Grass loads on demand; grid lines, roads and rugs remain above it.
+
+The authoritative scene is the store's item/edge records, area level and grid
+size; elevations derive from stable support IDs. Saves migrate legacy flat
+items to ground after validation. Failed writes show a failure state while the
+current design remains exportable. Malformed, newer or spatially invalid saves
+are protected from automatic replacement; recovery offers the original download
+and a verified backup before an explicit replacement. Spatial blueprint v2 preserves instance IDs and support links;
+v1 import remains available. Imports violating current bounds, support, collision
+or placement-capacity checks are rejected without replacing the current scene.
+Import preserves personal material inventory. Area changes reanchor existing
+house/gate instances and reject layouts that cannot fit, as one undo unit.
+Material totals and capacity include supported children and fence edges; capacity
+uses the pinned firstPutCost metadata. Older over-capacity saves remain removable
+without permitting additions or changing surviving objects. Stable IDs
+increase large blueprint lengths, so dense layouts should be shared as copied
+codes rather than short URLs.
+
+Catalogue footprints are bundled from master revision
+`db430d712d9418d11977d7fa2b188b0babd30071`; classification and material data load
+from that same revision. The selected snapshot contains 1,414 outdoor catalogue
+entries and 94 outdoor system records. This is a pinned development baseline,
+not a claim of current or verified model coverage. Source hashes and counts are
+in `src/data/snapshot/baseline.json`.
+
+The production [asset manifest](src/data/spatialAssets.json) accounts for the pinned
+1,414-fixture outdoor catalogue: 1,409 approximate native models across 1,392
+distinct model roots, with five schematic exceptions whose sources are absent
+from the pinned asset index (IDs 432, 433, 434, 437 and 445). The user accepted
+the table/lamp appearance for planning on October 9; exact shaders, lighting,
+emission, animation and road/fence connection behavior remain improvements.
+Placement rules remain provisional. Public thumbnails are unversioned references.
+Models and material-referenced textures load lazily from `public/spatial-assets`;
+the [offline conversion tools](scripts/spatial-assets/README.md) reproduce exports
+from hash-pinned roots and their dependency closures. The local generated library
+is about 241 MB; it is copied into the build, rather than eagerly loaded by the page.
+See [prototype evidence](prototypes/spatial/README.md) and the
+[material audit](prototypes/spatial/assets/material-audit.json). The separate
+prototype remains an assessment reference; production commands live in
+`src/spatial/scene.ts`, and its demo presets do not own editor state.
 
 ## Deployment
 
@@ -31,7 +97,7 @@ The site is hosted on GitHub Pages and re-deploys automatically on every push to
 
 **Build pipeline:**
 1. `pnpm install --frozen-lockfile`
-2. `pnpm test --run` — must pass (199 tests)
+2. `pnpm test --run` — must pass
 3. `pnpm build` — `tsc -b` typecheck then `vite build` to `dist/`
 4. Upload `dist/` as Pages artifact
 5. Deploy artifact to `github-pages` environment

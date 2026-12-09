@@ -3,23 +3,19 @@
 // CDN 缩略图: storage.sekai.best
 
 import type { Fixture, ItemLayer } from '../types/editor'
+import snapshot from './snapshot/mysekaiFixtures.json'
 
-const DATA_BASE_URL = 'https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/main'
+// 同步提供脚印，避免 rehydrate 在目录网络请求完成前使用默认 1×1 校验。
+export const PINNED_FIXTURES = snapshot as Fixture[]
 
 const CDN_THUMBNAIL_BASE = 'https://storage.sekai.best/sekai-jp-assets/mysekai/thumbnail/fixture'
 
 // ======== 模块级缓存 ========
 
-let cachedFixtures: Fixture[] | null = null
-
 // ======== 数据获取 ========
 
 export async function fetchFixtures(): Promise<Fixture[]> {
-  if (cachedFixtures) return cachedFixtures
-  const res = await fetch(`${DATA_BASE_URL}/mysekaiFixtures.json`)
-  const data: Fixture[] = await res.json()
-  cachedFixtures = data
-  return data
+  return PINNED_FIXTURES
 }
 
 // ======== 过滤：户外家具 ========

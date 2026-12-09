@@ -1,0 +1,23 @@
+{
+  "checkedOn": "2026-10-08",
+  "source": "Native UnityPy MeshHandler triangle indices, positions, normals and UV0 from the already acquired bundles (provenance.json), compared in order against Three FBXLoader parsed production FBX; X reflection and winding reversal account for handedness.",
+  "result": [
+    {
+      "fixture": "table1",
+      "meshPathId": "-5472789367382658524",
+      "modelSha256": "91551d25ca73fb69f89344a74a6f228345ad3832edc76006703a2da6b4a7441d",
+      "triangles": 174,
+      "mismatchedCorners": 0,
+      "maxError": 5.960464477539063e-8
+    },
+    {
+      "fixture": "lamp1",
+      "meshPathId": "3248326695519273627",
+      "modelSha256": "d82f7b632657219e14e076c4cfcb5e307f82f2624ac8b64c6e57275515316dfd",
+      "triangles": 448,
+      "mismatchedCorners": 0,
+      "maxError": 5.960464477539063e-8
+    }
+  ],
+  "conclusion": "No per-corner attribute association error. Raw static source top UVs span atlas regions inconsistent with public thumbnail landmarks. Neither texture flipping nor export attribute reordering resolves the reference mismatch; same-revision game render/runtime mesh and material state remain missing."
+}

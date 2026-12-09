@@ -225,10 +225,13 @@ describe('assignHotbar', () => {
 describe('activateHotbar', () => {
   it('sets activeFixtureId from hotbar slot and toolMode to stamp', () => {
     useEditorStore.getState().assignHotbar(1, 42)
+    useEditorStore.setState({ selectedItemId: 'selected', sceneError: 'old error' })
     useEditorStore.getState().activateHotbar(1)
     const state = useEditorStore.getState()
     expect(state.activeFixtureId).toBe(42)
     expect(state.toolMode).toBe('stamp')
+    expect(state.selectedItemId).toBeNull()
+    expect(state.sceneError).toBeNull()
   })
 })
 
@@ -314,10 +317,13 @@ describe('setActiveFixture', () => {
     expect(useEditorStore.getState().previewRotation).toBe(180)
 
     // 选择新家具应重置预览旋转
+    useEditorStore.setState({ selectedItemId: 'selected', sceneError: 'old error' })
     useEditorStore.getState().setActiveFixture(42)
     expect(useEditorStore.getState().previewRotation).toBe(0)
     expect(useEditorStore.getState().activeFixtureId).toBe(42)
     expect(useEditorStore.getState().toolMode).toBe('stamp')
+    expect(useEditorStore.getState().selectedItemId).toBeNull()
+    expect(useEditorStore.getState().sceneError).toBeNull()
   })
 })
 

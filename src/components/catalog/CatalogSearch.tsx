@@ -27,10 +27,10 @@ export function CatalogSearch({ value, onChange }: CatalogSearchProps) {
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="家具を検索…"
+        placeholder="搜索家具名称…"
         className="w-full outline-none"
         style={{
-          height: 36,
+          height: 44,
           background: '#eaf6ff',
           border: '1px solid rgba(60,80,140,.14)',
           borderRadius: 'var(--radius-search, 18px)',
@@ -57,7 +57,7 @@ export function CatalogSearch({ value, onChange }: CatalogSearchProps) {
             padding: 0,
             display: 'flex',
           }}
-          aria-label="検索をクリア"
+          aria-label="清除搜索"
         >
           <X size={14} />
         </button>

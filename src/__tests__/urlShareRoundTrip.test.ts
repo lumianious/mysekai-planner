@@ -19,6 +19,7 @@ describe('encodeBlueprint / decodeBlueprint roundtrip (PERS-05)', () => {
       x: 5,
       y: 7,
       rotation: 0,
+      supportId: null,
       layer: 'furniture',
       isSystem: true,
     },
@@ -28,6 +29,7 @@ describe('encodeBlueprint / decodeBlueprint roundtrip (PERS-05)', () => {
       x: 12,
       y: 3,
       rotation: 270,
+      supportId: null,
       layer: 'ground',
       isSystem: false,
     },
@@ -43,16 +45,16 @@ describe('encodeBlueprint / decodeBlueprint roundtrip (PERS-05)', () => {
   }
   const areaLevel: AreaLevel = 2
 
-  // ID 策略说明：编码器不序列化 UUID（见 encodeBlueprint.ts）。
-  // 解码时合成新 UUID，record 键改变；字段级内容（fixtureId/x/y/rotation/layer/isSystem/orientation）完整保留。
-  // applyBlueprint 会清空 temporal 历史，因此 id 连续性本就在导入边界被打断。
+  // v2 preserves item and edge ids so support references and stable instances survive import.
 
-  it('roundtrips all PlacedItem fields (except id, which is regenerated)', () => {
+  it('roundtrips all PlacedItem fields and stable ids', () => {
     const encoded = encodeBlueprint({ placedItems: items, placedEdges: edges, areaLevel })
     const decoded = decodeBlueprint(encoded)
     expect(decoded).not.toBeNull()
     const decodedItems = Object.values(decoded!.placedItems)
     expect(decodedItems).toHaveLength(2)
+    expect(decoded!.placedItems.item1.id).toBe('item1')
+    expect(decoded!.placedItems.item2.id).toBe('item2')
     // 字段级匹配：剥离 id 后其余字段必须精确相等
     const stripId = (it: PlacedItem) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -62,7 +64,6 @@ describe('encodeBlueprint / decodeBlueprint roundtrip (PERS-05)', () => {
     const expected = Object.values(items).map(stripId).sort((a, b) => a.fixtureId - b.fixtureId)
     const actual = decodedItems.map(stripId).sort((a, b) => a.fixtureId - b.fixtureId)
     expect(actual).toEqual(expected)
-    // 每个合成 id 都是合法非空字符串
     expect(decodedItems.every((d) => typeof d.id === 'string' && d.id.length > 0)).toBe(true)
   })
 
@@ -73,6 +74,7 @@ describe('encodeBlueprint / decodeBlueprint roundtrip (PERS-05)', () => {
     const decodedEdges = Object.values(decoded!.placedEdges)
     expect(decodedEdges).toHaveLength(1)
     const e0 = decodedEdges[0]
+    expect(e0.id).toBe('edge1')
     expect(e0.fixtureId).toBe(777)
     expect(e0.x).toBe(10)
     expect(e0.y).toBe(2)
@@ -87,9 +89,9 @@ describe('encodeBlueprint / decodeBlueprint roundtrip (PERS-05)', () => {
     expect(decoded!.areaLevel).toBe(2)
   })
 
-  it('encoded string starts with literal "v1." version prefix', () => {
+  it('encoded string starts with literal "v2." version prefix', () => {
     const encoded = encodeBlueprint({ placedItems: items, placedEdges: edges, areaLevel })
-    expect(encoded.startsWith('v1.')).toBe(true)
+    expect(encoded.startsWith('v2.')).toBe(true)
   })
 
   it('encoded string contains only URL-safe characters (lz-string alphabet)', () => {
@@ -122,6 +124,7 @@ describe('encodeBlueprint / decodeBlueprint roundtrip (PERS-05)', () => {
         x: i,
         y: i,
         rotation: r,
+        supportId: null,
         layer: 'furniture',
         isSystem: false,
       }
@@ -129,7 +132,7 @@ describe('encodeBlueprint / decodeBlueprint roundtrip (PERS-05)', () => {
     const encoded = encodeBlueprint({ placedItems: slice, placedEdges: {}, areaLevel: 3 })
     const decoded = decodeBlueprint(encoded)
     expect(decoded).not.toBeNull()
-    // 用 fixtureId 作为稳定身份检索（id 已被重新合成）
+    // 用 fixtureId 检查枚举解码
     const decodedByFixture = new Map<number, PlacedItem>()
     for (const it of Object.values(decoded!.placedItems)) decodedByFixture.set(it.fixtureId, it)
     rots.forEach((r, i) => {

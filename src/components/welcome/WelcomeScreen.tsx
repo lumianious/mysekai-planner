@@ -25,7 +25,7 @@ export function WelcomeScreen() {
         </div>
 
         {/* 等级卡片网格 */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {levels.map(([key, config]) => {
             const level = Number(key) as AreaLevel
             const sizeLabel = `${config.gridSize.width}×${config.gridSize.depth}`

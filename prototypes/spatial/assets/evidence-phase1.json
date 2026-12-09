@@ -1,0 +1,1062 @@
+{
+  "checkedAt": "2026-10-08T16:58:23.290491+08:00",
+  "masterCommit": "db430d712d9418d11977d7fa2b188b0babd30071",
+  "masterSourceUrl": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiFixtures.json",
+  "localMasterSha256": "160f97f086a90cdddf3bccba11c33a10d0720447e27e72fae2561530013fe86f",
+  "counts": {
+    "total": 1686,
+    "outdoorCatalogue": 1414,
+    "outdoorIncludingSystem": 1508,
+    "outdoorSystem": 94
+  },
+  "representativeRecords": [
+    {
+      "id": 7,
+      "mysekaiFixtureType": "normal",
+      "name": "きらめく流星のテーブル",
+      "pronunciation": "きらめくりゅうせいのてーぶる",
+      "flavorText": "きらめく流星のテーブル",
+      "seq": 10001007,
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 2
+      },
+      "colorCode": "#4455dd",
+      "mysekaiFixtureMainGenreId": 2,
+      "mysekaiFixtureSubGenreId": 3,
+      "mysekaiFixtureHandleType": "none",
+      "mysekaiSettableSiteType": "any",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "put_base",
+      "mysekaiFixtureAnotherColors": [
+        {
+          "textureId": 2,
+          "colorCode": "#33aaee"
+        },
+        {
+          "textureId": 3,
+          "colorCode": "#ffdd44"
+        },
+        {
+          "textureId": 4,
+          "colorCode": "#ee6666"
+        },
+        {
+          "textureId": 5,
+          "colorCode": "#bbdd22"
+        }
+      ],
+      "mysekaiFixturePutSoundId": 1,
+      "mysekaiFixtureTagGroup": {
+        "id": 7,
+        "mysekaiFixtureTagId1": 10007,
+        "mysekaiFixtureTagId2": 5,
+        "mysekaiFixtureTagId3": 61
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_mis0001_fixture_table1",
+      "firstPutCost": 35,
+      "secondPutCost": 2
+    },
+    {
+      "id": 15,
+      "mysekaiFixtureType": "normal",
+      "name": "きらめく流星のテーブルライト",
+      "pronunciation": "きらめくりゅうせいのてーぶるらいと",
+      "flavorText": "きらめく流星のテーブルライト",
+      "seq": 10001015,
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 2
+      },
+      "colorCode": "#4455dd",
+      "mysekaiFixtureMainGenreId": 3,
+      "mysekaiFixtureSubGenreId": 12,
+      "mysekaiFixtureHandleType": "light",
+      "mysekaiSettableSiteType": "any",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "put_target",
+      "mysekaiFixtureAnotherColors": [
+        {
+          "textureId": 2,
+          "colorCode": "#33aaee"
+        },
+        {
+          "textureId": 3,
+          "colorCode": "#ffdd44"
+        },
+        {
+          "textureId": 4,
+          "colorCode": "#ee6666"
+        },
+        {
+          "textureId": 5,
+          "colorCode": "#bbdd22"
+        }
+      ],
+      "mysekaiFixturePutSoundId": 1,
+      "mysekaiFixtureTagGroup": {
+        "id": 15,
+        "mysekaiFixtureTagId1": 10015,
+        "mysekaiFixtureTagId2": 5,
+        "mysekaiFixtureTagId3": 70,
+        "mysekaiFixtureTagId4": 61
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "loop",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_mis0001_fixture_lamp1",
+      "firstPutCost": 50,
+      "secondPutCost": 2
+    },
+    {
+      "id": 111,
+      "mysekaiFixtureType": "normal",
+      "name": "土の道",
+      "pronunciation": "つちのみち",
+      "flavorText": "土の道",
+      "seq": 22001001,
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 1
+      },
+      "colorCode": "#CB7A00",
+      "mysekaiFixtureMainGenreId": 12,
+      "mysekaiFixtureSubGenreId": 22,
+      "mysekaiFixtureHandleType": "road",
+      "mysekaiSettableSiteType": "home",
+      "mysekaiSettableLayoutType": "road",
+      "mysekaiFixturePutType": "none",
+      "mysekaiFixtureAnotherColors": [
+        {
+          "textureId": 2,
+          "colorCode": "#8B5300"
+        }
+      ],
+      "mysekaiFixturePutSoundId": 18,
+      "mysekaiFixtureFootstepId": 1,
+      "mysekaiFixtureTagGroup": {
+        "id": 111,
+        "mysekaiFixtureTagId1": 10111
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_non2001_road_soil1",
+      "firstPutCost": 25,
+      "secondPutCost": 2
+    },
+    {
+      "id": 116,
+      "mysekaiFixtureType": "normal",
+      "name": "アイアンのガーデニングフェンス",
+      "pronunciation": "あいあんのがーでにんぐふぇんす",
+      "flavorText": "アイアンのガーデニングフェンス",
+      "seq": 22002003,
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 2
+      },
+      "colorCode": "#222222",
+      "mysekaiFixtureMainGenreId": 13,
+      "mysekaiFixtureSubGenreId": 23,
+      "mysekaiFixtureHandleType": "fence",
+      "mysekaiSettableSiteType": "home",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "none",
+      "mysekaiFixtureAnotherColors": [
+        {
+          "textureId": 2,
+          "colorCode": "#F9F9FE"
+        }
+      ],
+      "mysekaiFixturePutSoundId": 18,
+      "mysekaiFixtureTagGroup": {
+        "id": 116,
+        "mysekaiFixtureTagId1": 10116
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_non2002_fence_iron1",
+      "firstPutCost": 25,
+      "secondPutCost": 4
+    },
+    {
+      "id": 235,
+      "mysekaiFixtureType": "normal",
+      "name": "カジュアルな学習机",
+      "pronunciation": "かじゅあるながくしゅうづくえ",
+      "flavorText": "カジュアルな学習机",
+      "seq": 30008007,
+      "gridSize": {
+        "width": 4,
+        "depth": 3,
+        "height": 3
+      },
+      "colorCode": "#FF3535",
+      "mysekaiFixtureMainGenreId": 2,
+      "mysekaiFixtureSubGenreId": 3,
+      "mysekaiFixtureHandleType": "none",
+      "mysekaiSettableSiteType": "any",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "put_base",
+      "mysekaiFixtureAnotherColors": [
+        {
+          "textureId": 2,
+          "colorCode": "#43D540"
+        },
+        {
+          "textureId": 3,
+          "colorCode": "#FFD600"
+        }
+      ],
+      "mysekaiFixturePutSoundId": 2,
+      "mysekaiFixtureTagGroup": {
+        "id": 235,
+        "mysekaiFixtureTagId1": 10235,
+        "mysekaiFixtureTagId2": 40
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_ext0008_fixture_desk1",
+      "firstPutCost": 30,
+      "secondPutCost": 2
+    },
+    {
+      "id": 271,
+      "mysekaiFixtureType": "normal",
+      "name": "フレンチスタイルのラウンドテーブル",
+      "pronunciation": "ふれんちすたいるのらうんどてーぶる",
+      "flavorText": "フレンチスタイルのラウンドテーブル",
+      "seq": 30010007,
+      "gridSize": {
+        "width": 4,
+        "depth": 4,
+        "height": 1
+      },
+      "colorCode": "#FFC2C2",
+      "mysekaiFixtureMainGenreId": 2,
+      "mysekaiFixtureSubGenreId": 3,
+      "mysekaiFixtureHandleType": "none",
+      "mysekaiSettableSiteType": "any",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "put_base",
+      "mysekaiFixtureAnotherColors": [
+        {
+          "textureId": 2,
+          "colorCode": "#FFF6A6"
+        },
+        {
+          "textureId": 3,
+          "colorCode": "#A5EFEA"
+        }
+      ],
+      "mysekaiFixturePutSoundId": 4,
+      "mysekaiFixtureTagGroup": {
+        "id": 271,
+        "mysekaiFixtureTagId1": 10271,
+        "mysekaiFixtureTagId2": 42
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_ext0010_fixture_table1",
+      "firstPutCost": 20,
+      "secondPutCost": 2
+    },
+    {
+      "id": 544,
+      "mysekaiFixtureType": "normal",
+      "name": "カラータイル/レッド",
+      "pronunciation": "からーたいるれっど",
+      "flavorText": "カラータイル/レッド",
+      "seq": 22003001,
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 1
+      },
+      "mysekaiFixtureMainGenreId": 31,
+      "mysekaiFixtureSubGenreId": 34,
+      "mysekaiFixtureHandleType": "road",
+      "mysekaiSettableSiteType": "home",
+      "mysekaiSettableLayoutType": "road",
+      "mysekaiFixturePutType": "none",
+      "mysekaiFixtureAnotherColors": [],
+      "mysekaiFixturePutSoundId": 18,
+      "mysekaiFixtureFootstepId": 7,
+      "mysekaiFixtureTagGroup": {
+        "id": 544,
+        "mysekaiFixtureTagId1": 10538,
+        "mysekaiFixtureTagId2": 10539
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_non2003_road_rd1",
+      "firstPutCost": 7,
+      "secondPutCost": 2
+    },
+    {
+      "id": 560,
+      "mysekaiFixtureType": "normal",
+      "name": "カラータイル/ホワイト",
+      "pronunciation": "からーたいるほわいと",
+      "flavorText": "カラータイル/ホワイト",
+      "seq": 22003017,
+      "gridSize": {
+        "width": 2,
+        "depth": 2,
+        "height": 1
+      },
+      "mysekaiFixtureMainGenreId": 31,
+      "mysekaiFixtureSubGenreId": 34,
+      "mysekaiFixtureHandleType": "road",
+      "mysekaiSettableSiteType": "home",
+      "mysekaiSettableLayoutType": "road",
+      "mysekaiFixturePutType": "none",
+      "mysekaiFixtureAnotherColors": [],
+      "mysekaiFixturePutSoundId": 18,
+      "mysekaiFixtureFootstepId": 7,
+      "mysekaiFixtureTagGroup": {
+        "id": 560,
+        "mysekaiFixtureTagId1": 10538,
+        "mysekaiFixtureTagId2": 10555
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_non2003_road_wh1",
+      "firstPutCost": 7,
+      "secondPutCost": 2
+    },
+    {
+      "id": 595,
+      "mysekaiFixtureType": "normal",
+      "name": "カラーブロック/クリア 1x1",
+      "pronunciation": "からーぶろっくくりあいちかけるいち",
+      "flavorText": "カラーブロック/クリア 1x1",
+      "seq": 23001001,
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 1
+      },
+      "mysekaiFixtureMainGenreId": 32,
+      "mysekaiFixtureSubGenreId": 35,
+      "mysekaiFixtureHandleType": "block_transparent",
+      "mysekaiSettableSiteType": "any",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "put_either",
+      "mysekaiFixtureAnotherColors": [],
+      "mysekaiFixturePutSoundId": 1,
+      "mysekaiFixtureTagGroup": {
+        "id": 595,
+        "mysekaiFixtureTagId1": 10597
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_non3001_block_cl1",
+      "firstPutCost": 4,
+      "secondPutCost": 2
+    },
+    {
+      "id": 596,
+      "mysekaiFixtureType": "normal",
+      "name": "カラーブロック/レッド 1x1",
+      "pronunciation": "からーぶろっくれっどいちかけるいち",
+      "flavorText": "カラーブロック/レッド 1x1",
+      "seq": 23001002,
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 1
+      },
+      "mysekaiFixtureMainGenreId": 32,
+      "mysekaiFixtureSubGenreId": 35,
+      "mysekaiFixtureHandleType": "block",
+      "mysekaiSettableSiteType": "any",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "put_either",
+      "mysekaiFixtureAnotherColors": [],
+      "mysekaiFixturePutSoundId": 1,
+      "mysekaiFixtureTagGroup": {
+        "id": 596,
+        "mysekaiFixtureTagId1": 10598
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_non3001_block_rd1",
+      "firstPutCost": 6,
+      "secondPutCost": 2
+    },
+    {
+      "id": 604,
+      "mysekaiFixtureType": "normal",
+      "name": "カラーブロック/ブルー 1x1",
+      "pronunciation": "からーぶろっくぶるーいちかけるいち",
+      "flavorText": "カラーブロック/ブルー 1x1",
+      "seq": 23001010,
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 1
+      },
+      "mysekaiFixtureMainGenreId": 32,
+      "mysekaiFixtureSubGenreId": 35,
+      "mysekaiFixtureHandleType": "block",
+      "mysekaiSettableSiteType": "any",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "put_either",
+      "mysekaiFixtureAnotherColors": [],
+      "mysekaiFixturePutSoundId": 1,
+      "mysekaiFixtureTagGroup": {
+        "id": 604,
+        "mysekaiFixtureTagId1": 10606
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_non3001_block_bl1",
+      "firstPutCost": 6,
+      "secondPutCost": 2
+    },
+    {
+      "id": 612,
+      "mysekaiFixtureType": "normal",
+      "name": "カラーブロック/ホワイト 1x1",
+      "pronunciation": "からーぶろっくほわいといちかけるいち",
+      "flavorText": "カラーブロック/ホワイト 1x1",
+      "seq": 23001018,
+      "gridSize": {
+        "width": 1,
+        "depth": 1,
+        "height": 1
+      },
+      "mysekaiFixtureMainGenreId": 32,
+      "mysekaiFixtureSubGenreId": 35,
+      "mysekaiFixtureHandleType": "block",
+      "mysekaiSettableSiteType": "any",
+      "mysekaiSettableLayoutType": "floor",
+      "mysekaiFixturePutType": "put_either",
+      "mysekaiFixtureAnotherColors": [],
+      "mysekaiFixturePutSoundId": 1,
+      "mysekaiFixtureTagGroup": {
+        "id": 612,
+        "mysekaiFixtureTagId1": 10614
+      },
+      "isAssembled": true,
+      "isDisassembled": true,
+      "mysekaiFixturePlayerActionType": "no_action",
+      "isGameCharacterAction": false,
+      "assetbundleName": "mdl_non3001_block_wh1",
+      "firstPutCost": 6,
+      "secondPutCost": 2
+    }
+  ],
+  "previousCapturedMetadata": {
+    "source": "prototypes/spatial/evidence.json",
+    "sourceSha256": "7c66e0bf8c17ef583af523bd0eed14df6101062971806642b11a05875fe8727b",
+    "metadata": {
+      "596": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 0,
+          "m_PathID": 7124178732093301864
+        },
+        "m_Name": "fixture_metadata",
+        "stackEnables": {
+          "array": [
+            {
+              "columns": [
+                1
+              ]
+            }
+          ]
+        },
+        "stackHeight": 0.25,
+        "motionArea": {
+          "array": []
+        },
+        "cutsceneArea": {
+          "array": []
+        },
+        "AddUsingGrid": {
+          "array": []
+        }
+      },
+      "595": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 0,
+          "m_PathID": 7124178732093301864
+        },
+        "m_Name": "fixture_metadata",
+        "stackEnables": {
+          "array": [
+            {
+              "columns": [
+                1
+              ]
+            }
+          ]
+        },
+        "stackHeight": 0.25,
+        "motionArea": {
+          "array": []
+        },
+        "cutsceneArea": {
+          "array": []
+        },
+        "AddUsingGrid": {
+          "array": []
+        }
+      },
+      "15": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 0,
+          "m_PathID": 7124178732093301864
+        },
+        "m_Name": "fixture_metadata",
+        "stackEnables": {
+          "array": []
+        },
+        "stackHeight": 0.0,
+        "motionArea": {
+          "array": []
+        },
+        "cutsceneArea": {
+          "array": []
+        },
+        "AddUsingGrid": {
+          "array": []
+        }
+      },
+      "7": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 0,
+          "m_PathID": 7124178732093301864
+        },
+        "m_Name": "fixture_metadata",
+        "stackEnables": {
+          "array": [
+            {
+              "columns": [
+                1,
+                1
+              ]
+            },
+            {
+              "columns": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        "stackHeight": 0.35,
+        "motionArea": {
+          "array": []
+        },
+        "cutsceneArea": {
+          "array": []
+        },
+        "AddUsingGrid": {
+          "array": []
+        }
+      },
+      "604": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 0,
+          "m_PathID": 7124178732093301864
+        },
+        "m_Name": "fixture_metadata",
+        "stackEnables": {
+          "array": [
+            {
+              "columns": [
+                1
+              ]
+            }
+          ]
+        },
+        "stackHeight": 0.25,
+        "motionArea": {
+          "array": []
+        },
+        "cutsceneArea": {
+          "array": []
+        },
+        "AddUsingGrid": {
+          "array": []
+        }
+      },
+      "612": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 0,
+          "m_PathID": 7124178732093301864
+        },
+        "m_Name": "fixture_metadata",
+        "stackEnables": {
+          "array": [
+            {
+              "columns": [
+                1
+              ]
+            }
+          ]
+        },
+        "stackHeight": 0.25,
+        "motionArea": {
+          "array": []
+        },
+        "cutsceneArea": {
+          "array": []
+        },
+        "AddUsingGrid": {
+          "array": []
+        }
+      }
+    }
+  },
+  "newMetadataCaptures": [
+    {
+      "fixtureId": 235,
+      "url": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_ext0008_fixture_desk1/fixture_metadata.asset",
+      "checkedAt": "2026-10-08T08:59:42.4264418+00:00",
+      "contentSha256": "52130d78de6564079872cb6456d2651f68982033ac6c45fd1237542c6637940e",
+      "contentBytes": 676,
+      "etag": "\"47e4a71eee716a31cf6ef56506a7297e\"",
+      "rawUtf8": "{\n  \"m_GameObject\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 0\n  },\n  \"m_Enabled\": 1,\n  \"m_Script\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 7124178732093301864\n  },\n  \"m_Name\": \"fixture_metadata\",\n  \"stackEnables\": {\n    \"array\": [\n      {\n        \"columns\": [\n          0,\n          0,\n          0,\n          0\n        ]\n      },\n      {\n        \"columns\": [\n          0,\n          0,\n          1,\n          0\n        ]\n      },\n      {\n        \"columns\": [\n          0,\n          0,\n          0,\n          0\n        ]\n      }\n    ]\n  },\n  \"stackHeight\": 0.35,\n  \"motionArea\": {\n    \"array\": []\n  },\n  \"cutsceneArea\": {\n    \"array\": []\n  },\n  \"AddUsingGrid\": {\n    \"array\": []\n  }\n}",
+      "metadata": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 0,
+          "m_PathID": 7124178732093301864
+        },
+        "m_Name": "fixture_metadata",
+        "stackEnables": {
+          "array": [
+            {
+              "columns": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "columns": [
+                0,
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "columns": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "stackHeight": 0.35,
+        "motionArea": {
+          "array": []
+        },
+        "cutsceneArea": {
+          "array": []
+        },
+        "AddUsingGrid": {
+          "array": []
+        }
+      },
+      "revisionConfidence": "Public derived metadata has no master commit or asset revision identifier; this is a separately hashed captured revision."
+    },
+    {
+      "fixtureId": 271,
+      "url": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_ext0010_fixture_table1/fixture_metadata.asset",
+      "checkedAt": "2026-10-08T08:59:43.5713568+00:00",
+      "contentSha256": "67407512d16d87fcd2380d4742631e8aa9d060698a863548c6be97e2c982d846",
+      "contentBytes": 775,
+      "etag": "\"439f9297944279a23474d2f5f6b5620f\"",
+      "rawUtf8": "{\n  \"m_GameObject\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 0\n  },\n  \"m_Enabled\": 1,\n  \"m_Script\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 7124178732093301864\n  },\n  \"m_Name\": \"fixture_metadata\",\n  \"stackEnables\": {\n    \"array\": [\n      {\n        \"columns\": [\n          0,\n          1,\n          1,\n          0\n        ]\n      },\n      {\n        \"columns\": [\n          1,\n          1,\n          1,\n          1\n        ]\n      },\n      {\n        \"columns\": [\n          1,\n          1,\n          1,\n          1\n        ]\n      },\n      {\n        \"columns\": [\n          0,\n          1,\n          1,\n          0\n        ]\n      }\n    ]\n  },\n  \"stackHeight\": 0.22,\n  \"motionArea\": {\n    \"array\": []\n  },\n  \"cutsceneArea\": {\n    \"array\": []\n  },\n  \"AddUsingGrid\": {\n    \"array\": []\n  }\n}",
+      "metadata": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 0,
+          "m_PathID": 7124178732093301864
+        },
+        "m_Name": "fixture_metadata",
+        "stackEnables": {
+          "array": [
+            {
+              "columns": [
+                0,
+                1,
+                1,
+                0
+              ]
+            },
+            {
+              "columns": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "columns": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "columns": [
+                0,
+                1,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        "stackHeight": 0.22,
+        "motionArea": {
+          "array": []
+        },
+        "cutsceneArea": {
+          "array": []
+        },
+        "AddUsingGrid": {
+          "array": []
+        }
+      },
+      "revisionConfidence": "Public derived metadata has no master commit or asset revision identifier; this is a separately hashed captured revision."
+    },
+    {
+      "fixtureId": 111,
+      "url": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_non2001_road_soil1/fixture_metadata.asset",
+      "checkedAt": "2026-10-08T08:59:44.0971944+00:00",
+      "status": 404,
+      "outcome": "No metadata available at this path; absence is not proof that this family has no support rules."
+    },
+    {
+      "fixtureId": 116,
+      "url": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_non2002_fence_iron1/fixture_metadata.asset",
+      "checkedAt": "2026-10-08T08:59:44.7193657+00:00",
+      "status": 404,
+      "outcome": "No metadata available at this path; absence is not proof that this family has no support rules."
+    }
+  ],
+  "layoutEvidence": {
+    "mysekaiSiteLayoutsSourceSha256": "e476884c4255f78c4908a28b2557950487b94b6c9c53c49de2c8205a979ee199",
+    "outdoorHomeRecords": [
+      {
+        "id": 1,
+        "mysekaiSiteLevelId": 1,
+        "mysekaiLayoutType": "floor",
+        "width": 36,
+        "height": 15,
+        "depth": 36
+      },
+      {
+        "id": 2,
+        "mysekaiSiteLevelId": 1,
+        "mysekaiLayoutType": "rug",
+        "width": 36,
+        "height": 1,
+        "depth": 36
+      },
+      {
+        "id": 3,
+        "mysekaiSiteLevelId": 1,
+        "mysekaiLayoutType": "road",
+        "width": 36,
+        "height": 1,
+        "depth": 36
+      },
+      {
+        "id": 4,
+        "mysekaiSiteLevelId": 2,
+        "mysekaiLayoutType": "floor",
+        "width": 36,
+        "height": 15,
+        "depth": 36
+      },
+      {
+        "id": 5,
+        "mysekaiSiteLevelId": 2,
+        "mysekaiLayoutType": "rug",
+        "width": 36,
+        "height": 1,
+        "depth": 36
+      },
+      {
+        "id": 6,
+        "mysekaiSiteLevelId": 2,
+        "mysekaiLayoutType": "road",
+        "width": 36,
+        "height": 1,
+        "depth": 36
+      },
+      {
+        "id": 7,
+        "mysekaiSiteLevelId": 3,
+        "mysekaiLayoutType": "floor",
+        "width": 70,
+        "height": 15,
+        "depth": 70
+      },
+      {
+        "id": 8,
+        "mysekaiSiteLevelId": 3,
+        "mysekaiLayoutType": "rug",
+        "width": 70,
+        "height": 1,
+        "depth": 70
+      },
+      {
+        "id": 9,
+        "mysekaiSiteLevelId": 3,
+        "mysekaiLayoutType": "road",
+        "width": 70,
+        "height": 1,
+        "depth": 70
+      },
+      {
+        "id": 10,
+        "mysekaiSiteLevelId": 4,
+        "mysekaiLayoutType": "floor",
+        "width": 90,
+        "height": 15,
+        "depth": 90
+      },
+      {
+        "id": 11,
+        "mysekaiSiteLevelId": 4,
+        "mysekaiLayoutType": "rug",
+        "width": 90,
+        "height": 1,
+        "depth": 90
+      },
+      {
+        "id": 12,
+        "mysekaiSiteLevelId": 4,
+        "mysekaiLayoutType": "road",
+        "width": 90,
+        "height": 1,
+        "depth": 90
+      },
+      {
+        "id": 13,
+        "mysekaiSiteLevelId": 5,
+        "mysekaiLayoutType": "floor",
+        "width": 100,
+        "height": 15,
+        "depth": 100
+      },
+      {
+        "id": 14,
+        "mysekaiSiteLevelId": 5,
+        "mysekaiLayoutType": "rug",
+        "width": 100,
+        "height": 1,
+        "depth": 100
+      },
+      {
+        "id": 15,
+        "mysekaiSiteLevelId": 5,
+        "mysekaiLayoutType": "road",
+        "width": 100,
+        "height": 1,
+        "depth": 100
+      }
+    ],
+    "putLimitsSourceSha256": "bcb9f204c6ada7d091c5e44c14eca14172c69f4e2331232381bab2ae5f668149",
+    "homeLimits": [
+      {
+        "id": 1,
+        "level": 1,
+        "putCostLimit": 10000,
+        "mysekaiSiteCategory": "housing_home"
+      },
+      {
+        "id": 2,
+        "level": 2,
+        "putCostLimit": 11000,
+        "mysekaiSiteCategory": "housing_home"
+      },
+      {
+        "id": 3,
+        "level": 3,
+        "putCostLimit": 11000,
+        "mysekaiSiteCategory": "housing_home"
+      },
+      {
+        "id": 4,
+        "level": 4,
+        "putCostLimit": 12000,
+        "mysekaiSiteCategory": "housing_home"
+      },
+      {
+        "id": 5,
+        "level": 5,
+        "putCostLimit": 13000,
+        "mysekaiSiteCategory": "housing_home"
+      },
+      {
+        "id": 6,
+        "level": 6,
+        "putCostLimit": 14000,
+        "mysekaiSiteCategory": "housing_home"
+      },
+      {
+        "id": 7,
+        "level": 7,
+        "putCostLimit": 16000,
+        "mysekaiSiteCategory": "housing_home"
+      },
+      {
+        "id": 8,
+        "level": 8,
+        "putCostLimit": 16000,
+        "mysekaiSiteCategory": "housing_home"
+      },
+      {
+        "id": 9,
+        "level": 9,
+        "putCostLimit": 18000,
+        "mysekaiSiteCategory": "housing_home"
+      }
+    ]
+  },
+  "findings": [
+    "Fixture235 is asymmetric: 3x4 support mask with sole enabled row1,column2 (zero-based), stackHeight0.35; master footprint width4,depth3.",
+    "Fixture271 round table is4x4, disabled corner support cells, stackHeight0.22.",
+    "Master put-type and handle-type identities are authoritative fields; runtime interpretation remains unverified.",
+    "Home floor layouts have height15, rug/road height1 in master units; conversion and height-limit application remain unverified."
+  ],
+  "nativeRepresentativeCapture": {
+    "checkedDate": "2026-10-09",
+    "assetVersion": "7.0.0.20",
+    "platform": "android",
+    "indexSha256": "2e8775962512b6c23277bad3984e59e94684250643794f7139c539569bd804a7",
+    "shaderSha256": "0ed2f89408d46d6480d7f8b7c6049b92b19064597b6bfae6d8e9f88bc10f0ad5",
+    "sourcePrefix": "https://production-cf2d2388-assetbundle.sekai.colorfulpalette.org/7.0.0.20/d9f6a8fd-f314-40ac-a886-41bfc023ce85/android/",
+    "decodedBytes": 275384,
+    "wireBytes": 275400,
+    "rawEvidence": "D:/Personal/.mysekai-model-probe-20261008/phase1-representative-20261009-evidence.json",
+    "summary": "D:/Personal/.mysekai-model-probe-20261008/phase1-representative-20261009-summary.json",
+    "summarySha256": "cc058e0d3b8d4b569cfe2604d646f0a21dac2f07a5b8ec8b21d65c86db43f09d",
+    "fixtures": [
+      {
+        "id": 111,
+        "bundleName": "mysekai/fixture/mdl_non2001_road_soil1",
+        "sha256": "85347c15d07855577a3b256d2d1f78bc2afd9dc86ce2cfb7dd18cea0ae591bf4",
+        "prefabPathId": "-3130528544430342145",
+        "fixtureMetadataPresent": false,
+        "finding": "Four RoadCell quadrant components; serialized connection shader inputs, runtime adjacency unknown."
+      },
+      {
+        "id": 116,
+        "bundleName": "mysekai/fixture/mdl_non2002_fence_iron1",
+        "sha256": "42e3594ef9497b5e9535b51d456c91624da7df031b078db4c2ad2f90faff4255",
+        "prefabPathId": "7965317918437138886",
+        "fixtureMetadataPresent": false,
+        "finding": "Nine pole and nine wing variants with inactive branches; simultaneous branch visibility is not the game connection state."
+      },
+      {
+        "id": 235,
+        "bundleName": "mysekai/fixture/mdl_ext0008_fixture_desk1",
+        "sha256": "f719d659741cb34e723153bccb54829331ac53d702f7683c4bb4cdd734acbe58",
+        "prefabPathId": "5076577341180362240",
+        "fixtureMetadataPresent": true,
+        "matchesPublicCapturedSupportFields": true,
+        "finding": "3x4 support array, sole row1 column2 enabled, stackHeight0.35. Main mesh full height0.62505394 does not replace support height."
+      },
+      {
+        "id": 271,
+        "bundleName": "mysekai/fixture/mdl_ext0010_fixture_table1",
+        "sha256": "6dff46843727496e1dd1f5b4d6c80c115ef1f6e0adc622ac3a841818b39377c2",
+        "prefabPathId": "4319887180245237430",
+        "fixtureMetadataPresent": true,
+        "matchesPublicCapturedSupportFields": true,
+        "finding": "4x4 support array with disabled corners, stackHeight0.22; obstacle hierarchy captured."
+      }
+    ],
+    "limits": "Static source facts only; no runtime rules, appearance certification or production coverage expansion. Pinned master-to-asset compatibility remains unconfirmed."
+  },
+  "unresolved": [
+    "Independent horizontal world-unit conversion",
+    "Support mask axis/origin and quarter-turn game convention",
+    "Eligibility semantics for put_base/put_target/put_either; no game-backed per-ID allowlist",
+    "Overhang policy, whether every occupied child cell must be enabled",
+    "Collision height interpretation, maximum accumulated support elevation, height15 conversion",
+    "Road/fence half-grid anchors and adjacency/connection variants",
+    "Compatibility of pinned master with selected native asset revision; public desk235/round271 support fields now match native7.0.0.20"
+  ]
+}
