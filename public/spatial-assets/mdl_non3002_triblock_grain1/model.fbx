@@ -1,0 +1,305 @@
+;--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7400
+	EncryptionType: 0
+	Creator: "unity-rs ASCII FBX writer"
+}
+GlobalSettings:  {
+	Version: 1000
+	Properties70:  {
+		P: "UpAxis", "int", "Integer", "",1
+		P: "UpAxisSign", "int", "Integer", "",1
+		P: "FrontAxis", "int", "Integer", "",2
+		P: "FrontAxisSign", "int", "Integer", "",-1
+		P: "CoordAxis", "int", "Integer", "",0
+		P: "CoordAxisSign", "int", "Integer", "",1
+		P: "UnitScaleFactor", "double", "Number", "",1
+	}
+}
+Documents:  {
+	Count: 1
+	Document: 1, "Scene", "Scene" {
+		RootNode: 0
+	}
+}
+References:  {
+}
+Definitions:  {
+	Version: 100
+	Count: 10
+	ObjectType: "Model" {
+		Count: 4
+	}
+	ObjectType: "Geometry" {
+		Count: 3
+	}
+	ObjectType: "Material" {
+		Count: 3
+	}
+	ObjectType: "Texture" {
+		Count: 0
+	}
+	ObjectType: "Video" {
+		Count: 0
+	}
+	ObjectType: "Deformer" {
+		Count: 0
+	}
+	ObjectType: "AnimationStack" {
+		Count: 0
+	}
+	ObjectType: "AnimationLayer" {
+		Count: 0
+	}
+	ObjectType: "AnimationCurveNode" {
+		Count: 0
+	}
+	ObjectType: "AnimationCurve" {
+		Count: 0
+	}
+}
+Objects:  {
+	Model: 1000000000, "Model::mdl_non3002_triblock_grain1", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 1000000001, "Model::mdl_non3002_triblock_grain1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 1000000002, "Model::mdl_non3002_triblock_chip1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 1000000003, "Model::mdl_non3002_triblock_navmesh1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Geometry: 2000000000, "Geometry::mdl_non3002_triblock_grain1", "Mesh" {
+		GeometryVersion: 124
+		Vertices: *90 {
+			a: 0,0.25,0.00000009059906,-0.125,0.25,0.12500009,-0.125,0.125,0.12500009,-0.00018767388,0.1247651,0.000046573085,0.00011252951,-0.00023442207,-0.00012246305,-0.125,0,0.12500009,0.125,0.25,0.12500009,-0.125,0.25,0.12500009,0,0.25,0.00000009059906,0.125,0.25,-0.1249999,0.125,0,0.12500009,0.00011252951,-0.00023442207,-0.00012246305,-0.125,0,0.12500009,0.12518768,0.00023489683,-0.12504639,0.125,0.25,0.12500009,0.125,0.25,-0.1249999,0.12488747,0.12523443,-0.12487735,0.125,0,0.12500009,0.12518768,0.00023489683,-0.12504639,0.12488747,0.12523443,-0.12487735,0.125,0.25,-0.1249999,0,0.25,0.00000009059906,-0.00018767388,0.1247651,0.000046573085,0.12518768,0.00023489683,-0.12504639,0.00011252951,-0.00023442207,-0.00012246305,0.125,0.25,0.12500009,-0.125,0.125,0.12500009,-0.125,0.25,0.12500009,0.125,0,0.12500009,-0.125,0,0.12500009
+		}
+		PolygonVertexIndex: *54 {
+			a: 2,1,-1,3,2,-1,3,4,-3,4,5,-3,8,7,-7,8,6,-10,12,11,-11,11,13,-11,16,15,-15,16,14,-18,18,16,-18,21,20,-20,22,21,-20,22,19,-24,24,22,-24,27,26,-26,26,28,-26,26,29,-29
+		}
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			Normals: *90 {
+				a: -0.70709956,0.00038485907,-0.70711386,-0.7073062,0.00039914763,-0.70690715,-0.7073136,0.0000142890185,-0.7068998,-0.70704985,-0.000085940206,-0.7071637,-0.70699877,-0.0005561552,-0.70721453,-0.7073208,-0.00037140434,-0.7068925,0,1,0,0,1,0,0,1,0,0,1,0,0.0014063889,-0.9999989,0.00046979118,0.0014079886,-0.9999989,0.00046819475,0,-0.99999833,0.0018735367,0.0028161178,-0.9999956,-0.0009372949,1,-0.00015575091,-0.00037258118,0.99999964,-0.00090188644,0,1,0.00040826987,-0.00000029335686,0.9999999,0.00041615,-0.00024177117,0.9999969,0.0024005286,0.0007528458,-0.7067855,-0.00018422124,-0.7074279,-0.706893,0.00037058778,-0.7073202,-0.70709956,0.00038485907,-0.70711386,-0.70704985,-0.000085940206,-0.7071637,-0.7066774,-0.0007404376,-0.70753556,-0.70699877,-0.0005561552,-0.70721453,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UV0"
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			UV: *60 {
+				a: 0.5352041,0.98437506,0.85934305,0.98437506,0.85934305,0.7503687,0.5352041,0.7498259,0.5352041,0.5156249,0.85934305,0.5156249,0.484375,0.5156248,0.025705636,0.5156248,0.2518013,0.74459875,0.484375,0.97429436,0.015625,0.984375,0.23977321,0.75612175,0.47141418,0.984375,0.015625,0.5285857,0.984375,0.484375,0.515625,0.484375,0.515625,0.24904042,0.984375,0.015625,0.515625,0.015625,0.93909824,0.75017405,0.93909824,0.51562476,0.6123919,0.5156248,0.6123919,0.750174,0.93909824,0.984375,0.6123919,0.984375,0.484375,0.484375,0.015625,0.24904044,0.015625,0.484375,0.484375,0.015625,0.015625,0.015625
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *18 {
+				a: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement: {
+				Type: "LayerElementNormal", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementUV", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementMaterial", TypedIndex: 0
+			}
+		}
+	}
+	Geometry: 2000000001, "Geometry::mdl_non3002_triblock_chip1", "Mesh" {
+		GeometryVersion: 124
+		Vertices: *78 {
+			a: -0.125,0.25,0.125,-0.125,0.25,-0.125,0.125,0.25,-0.125,-0.125,0,-0.125,-0.125,0,0.125,0.125,0,-0.125,0.125,0.25,-0.125,-0.125,0.25,0.125,-0.125,0.25,0.1184375,0.1184375,0.25,-0.125,-0.125,0,0.125,-0.125,0.25,0.125,0.125,0.25,-0.125,0.125,0,-0.125,-0.125,0.25,-0.125,-0.125,0,-0.125,0.125,0,-0.125,0.125,0.25,-0.125,-0.125,0,-0.125,-0.125,0.25,-0.125,-0.125,0.25,0.125,-0.125,0,0.125,0.125,0,-0.125,0.1184375,0,-0.125,-0.125,0,0.1184375,-0.125,0,0.125
+		}
+		PolygonVertexIndex: *36 {
+			a: 2,1,-1,5,4,-4,8,7,-7,9,8,-7,12,11,-11,13,12,-11,16,15,-15,17,16,-15,20,19,-19,21,20,-19,24,23,-23,25,24,-23
+		}
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			Normals: *78 {
+				a: 0.0000001206273,0.24253559,0.97014254,-0.6666667,0.33333334,-0.6666667,0.97014254,0.24253559,0.0000001206273,-0.6666667,-0.33333334,-0.6666667,0.0000001206273,-0.24253559,0.97014254,0.97014254,-0.24253559,0.0000001206273,0,1,0,0,1,0,0,1,0,0,1,0,0.0000001206273,-0.24253559,0.97014254,0.0000001206273,0.24253559,0.97014254,0.97014254,0.24253559,0.0000001206273,0.97014254,-0.24253559,0.0000001206273,-0.6666667,0.33333334,-0.6666667,-0.6666667,-0.33333334,-0.6666667,0.97014254,-0.24253559,0.0000001206273,0.97014254,0.24253559,0.0000001206273,-0.6666667,-0.33333334,-0.6666667,-0.6666667,0.33333334,-0.6666667,0.0000001206273,0.24253559,0.97014254,0.0000001206273,-0.24253559,0.97014254,0,-1,0,0,-1,0,0,-1,0,0,-1,0
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UV0"
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			UV: *52 {
+				a: 0,-0.000000059604645,0,1,1,1,0,1,0,0,1,1,0.012479633,0.9921875,0.012479644,0.0078125,0.000000004656613,0.033652343,0,0.9663476,0,0,0,1,1,1,1,0,0,1,0,0,1,0,1,1,1,0,1,1,0,1,0,0,0.012479633,0.9921875,0,0.9663476,0.000000004656613,0.033652343,0.012479644,0.0078125
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *12 {
+				a: 0,0,0,0,0,0,0,0,0,0,0,0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement: {
+				Type: "LayerElementNormal", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementUV", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementMaterial", TypedIndex: 0
+			}
+		}
+	}
+	Geometry: 2000000002, "Geometry::mdl_non3002_triblock_navmesh1", "Mesh" {
+		GeometryVersion: 124
+		Vertices: *54 {
+			a: 0.099999994,0.2252344,-0.07,0.099999994,0.2252344,0.099999994,-0.07,0.2252344,0.099999994,0.099999994,0.025234431,0.099999994,0.099999994,0.025234431,-0.07,-0.07,0.025234431,0.099999994,0.099999994,0.025234431,-0.07,0.099999994,0.2252344,-0.07,-0.07,0.2252344,0.099999994,-0.07,0.025234431,0.099999994,0.099999994,0.2252344,0.099999994,0.099999994,0.025234431,0.099999994,-0.07,0.025234431,0.099999994,-0.07,0.2252344,0.099999994,0.099999994,0.025234431,0.099999994,0.099999994,0.2252344,0.099999994,0.099999994,0.2252344,-0.07,0.099999994,0.025234431,-0.07
+		}
+		PolygonVertexIndex: *24 {
+			a: 2,1,-1,5,4,-4,8,7,-7,9,8,-7,12,11,-11,13,12,-11,16,15,-15,17,16,-15
+		}
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			Normals: *54 {
+				a: 0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0,1,0,0,1,0,0,1,0,0,1,1,0,0,1,0,0,1,0,0,1,0,0
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UV0"
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			UV: *36 {
+				a: 0.4274618,2.0072794,0.4274618,1.7041626,0.17084038,1.6909275,0.66168296,-0.70820624,0.6787017,-1.0062709,0.8909453,-0.6996969,0.48193127,0.03536844,0.34522513,0.035368413,0.3452251,0.3403332,0.48193124,0.3403332,0.20511076,0.65626264,0.20511074,0.574328,0.06826766,0.57432806,0.06826767,0.6562627,0.79291576,0.2935875,0.7929158,0.6562627,0.9294102,0.65626264,0.9294101,0.29358757
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *8 {
+				a: 0,0,0,0,0,0,0,0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement: {
+				Type: "LayerElementNormal", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementUV", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementMaterial", TypedIndex: 0
+			}
+		}
+	}
+	Material: 3000000000, "Material::mat_non3002_triblock_grain1_base", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",1,1,1
+			P: "AmbientColor", "Color", "", "A",0.2,0.2,0.2
+			P: "EmissiveColor", "Color", "", "A",0,0,0
+			P: "SpecularColor", "Color", "", "A",0.2,0.2,0.2
+			P: "ReflectionColor", "Color", "", "A",0,0,0
+			P: "Shininess", "double", "Number", "A",20
+			P: "TransparencyFactor", "double", "Number", "A",0
+		}
+	}
+	Material: 3000000001, "Material::mat_non3002_triblock_grain1_clear", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",1,1,1
+			P: "AmbientColor", "Color", "", "A",0.2,0.2,0.2
+			P: "EmissiveColor", "Color", "", "A",0,0,0
+			P: "SpecularColor", "Color", "", "A",0.2,0.2,0.2
+			P: "ReflectionColor", "Color", "", "A",0,0,0
+			P: "Shininess", "double", "Number", "A",20
+			P: "TransparencyFactor", "double", "Number", "A",0
+		}
+	}
+	Material: 3000000002, "Material::mat_non3002_triblock_grain1lambert1", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",1,1,1
+			P: "AmbientColor", "Color", "", "A",0.2,0.2,0.2
+			P: "EmissiveColor", "Color", "", "A",0,0,0
+			P: "SpecularColor", "Color", "", "A",0.2,0.2,0.2
+			P: "ReflectionColor", "Color", "", "A",0,0,0
+			P: "Shininess", "double", "Number", "A",20
+			P: "TransparencyFactor", "double", "Number", "A",0
+		}
+	}
+}
+Connections:  {
+	C: "OO",1000000000,0
+	C: "OO",1000000001,1000000000
+	C: "OO",1000000002,1000000001
+	C: "OO",1000000003,1000000001
+	C: "OO",2000000000,1000000001
+	C: "OO",3000000000,1000000001
+	C: "OO",2000000001,1000000002
+	C: "OO",3000000001,1000000002
+	C: "OO",2000000002,1000000003
+	C: "OO",3000000002,1000000003
+}
+Takes:  {
+	Current: ""
+}
