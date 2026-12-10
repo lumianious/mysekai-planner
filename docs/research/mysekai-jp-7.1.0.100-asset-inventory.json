@@ -1,0 +1,1245 @@
+{
+  "schema_version": 1,
+  "application_version": "7.1.1",
+  "asset_version": "7.1.0.100",
+  "asset_uuid": "031ee347-8f39-4d65-91c1-00a91ad08f1d",
+  "data_version": "7.1.0.103",
+  "haruki_master_commit": "3861d5f8abec7399ed41d21b23692d9ec8a1bba8",
+  "published_version": "7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec",
+  "canonical_revision_sha256": "18d31ca95555c5bb25da1168aaba8cbaba155643e2213e2b877af2b56a871c6c",
+  "source_base": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/",
+  "source_receipt_sha256": "c3057400626f6d9f6afa3decdf211bb9fa25ca122e3d1fdfbdb9fc8036864167",
+  "evidence_kind": "public immutable canonical exports; not a device loaded-bundle receipt",
+  "entry_count": 67,
+  "entries": [
+    {
+      "path": "mysekai-runtime/client-config.asset.json",
+      "http_status": 200,
+      "bytes": 390,
+      "sha256": "d8ce4e7c21bdf5b43e01d0ac214a21d7551f460b26848ec085298ce942b1712f",
+      "form": "client-config",
+      "members": [
+        {
+          "role": "document",
+          "sha256": "53d6f841720b4afd92b4daacbf8393ad145f729812b37ed39c23149483589c34",
+          "size": 2533,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai-runtime/client-config.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai-runtime/client-config.json",
+      "http_status": 200,
+      "bytes": 2533,
+      "sha256": "53d6f841720b4afd92b4daacbf8393ad145f729812b37ed39c23149483589c34"
+    },
+    {
+      "path": "mysekai-runtime/fixture-areas.asset.json",
+      "http_status": 200,
+      "bytes": 392,
+      "sha256": "55bf193b9effd505993304a8bdea8d1acf4316b14856bad0c84f0f618a08c36a",
+      "form": "fixture-areas",
+      "members": [
+        {
+          "role": "document",
+          "sha256": "0d6109635044aab0f350d0961c6d85c532ba79187dfce1be3a8fb18d284bc93d",
+          "size": 272748,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai-runtime/fixture-areas.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai-runtime/fixture-areas.json",
+      "http_status": 200,
+      "bytes": 272748,
+      "sha256": "0d6109635044aab0f350d0961c6d85c532ba79187dfce1be3a8fb18d284bc93d"
+    },
+    {
+      "path": "mysekai-runtime/fixture-attach-points.asset.json",
+      "http_status": 200,
+      "bytes": 408,
+      "sha256": "93cefb896c6ae2e5a55853a3a454ac2b913d2c1a8d15343a0f1995d5da4122d8",
+      "form": "fixture-attach-points",
+      "members": [
+        {
+          "role": "document",
+          "sha256": "4a9ace414781ce134341cfdd88d46076d467e1a5a3bc015ac37bd499e5208792",
+          "size": 900577,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai-runtime/fixture-attach-points.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai-runtime/fixture-attach-points.json",
+      "http_status": 200,
+      "bytes": 900577,
+      "sha256": "4a9ace414781ce134341cfdd88d46076d467e1a5a3bc015ac37bd499e5208792"
+    },
+    {
+      "path": "mysekai-runtime/mysekai-fixtures.asset.json",
+      "http_status": 200,
+      "bytes": 398,
+      "sha256": "78dad7584fe0f7f395f7c87c73ea40f5627302f5e6b55c1ca068875038153293",
+      "form": "mysekai-fixtures",
+      "members": [
+        {
+          "role": "document",
+          "sha256": "0618fc86e900d222b317296176083bad0a9633352054905f7226cf3980b58a6e",
+          "size": 843205,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai-runtime/mysekai-fixtures.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai-runtime/mysekai-fixtures.json",
+      "http_status": 200,
+      "bytes": 843205,
+      "sha256": "0618fc86e900d222b317296176083bad0a9633352054905f7226cf3980b58a6e"
+    },
+    {
+      "path": "mysekai/effect/site/environment/001_sunny/global/ramp_sky_001_sunny.asset.json",
+      "http_status": 200,
+      "bytes": 523,
+      "sha256": "2b6a7d7d89c013dbc096815c601c8e74dae5de55f1f8d7cdf90d5170529363dd",
+      "form": "texture",
+      "source_objects": [
+        {
+          "bundle": "mysekai/effect/site/environment/001_sunny/global",
+          "path_id": "3127353440415832402",
+          "class": "Texture2D"
+        }
+      ],
+      "members": [
+        {
+          "role": "image",
+          "sha256": "09ff16998eb33398aa6ba64b6ddd7f2e28e71234486addd09405d19aa63fdf03",
+          "size": 105,
+          "extension": "png",
+          "media_type": "image/png",
+          "verifiedMember": "mysekai/effect/site/environment/001_sunny/global/ramp_sky_001_sunny.png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/effect/site/environment/001_sunny/global/ramp_sky_001_sunny.png",
+      "http_status": 200,
+      "bytes": 105,
+      "sha256": "09ff16998eb33398aa6ba64b6ddd7f2e28e71234486addd09405d19aa63fdf03"
+    },
+    {
+      "path": "mysekai/effect/site/environment/001_sunny/global/tex_cloud_shadow_env_001_fine.asset.json",
+      "http_status": 200,
+      "bytes": 663,
+      "sha256": "b4b1953c7bedbe1f2029a312316edc06960ab567fcb5fae4d540396fa4f693a0",
+      "form": "texture",
+      "source_objects": [
+        {
+          "bundle": "mysekai/effect/site/environment/001_sunny/global",
+          "path_id": "6763059467418425654",
+          "class": "Texture2D"
+        }
+      ],
+      "members": [
+        {
+          "role": "image",
+          "sha256": "d36c11cab60fc3a493c4f723544a65e846b29c6eea534ae00d0b4004e9d7ece0",
+          "size": 46531,
+          "extension": "png",
+          "media_type": "image/png",
+          "verifiedMember": "mysekai/effect/site/environment/001_sunny/global/tex_cloud_shadow_env_001_fine.png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/effect/site/environment/001_sunny/global/tex_cloud_shadow_env_001_fine.png",
+      "http_status": 200,
+      "bytes": 46531,
+      "sha256": "d36c11cab60fc3a493c4f723544a65e846b29c6eea534ae00d0b4004e9d7ece0"
+    },
+    {
+      "path": "mysekai/effect/site/environment/001_sunny/global/tex_sky_001_fine.asset.json",
+      "http_status": 200,
+      "bytes": 650,
+      "sha256": "341150600a8186ae592693f9d72187c9d5582c70b89f3f5cf2c560e989e41460",
+      "form": "texture",
+      "source_objects": [
+        {
+          "bundle": "mysekai/effect/site/environment/001_sunny/global",
+          "path_id": "-1778221377841308178",
+          "class": "Texture2D"
+        }
+      ],
+      "members": [
+        {
+          "role": "image",
+          "sha256": "86effa8f4b5b1a01b058ee60d34b41ba01e3ebd3daa963fc3e34852bbde8cea2",
+          "size": 7249,
+          "extension": "png",
+          "media_type": "image/png",
+          "verifiedMember": "mysekai/effect/site/environment/001_sunny/global/tex_sky_001_fine.png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/effect/site/environment/001_sunny/global/tex_sky_001_fine.png",
+      "http_status": 200,
+      "bytes": 7249,
+      "sha256": "86effa8f4b5b1a01b058ee60d34b41ba01e3ebd3daa963fc3e34852bbde8cea2"
+    },
+    {
+      "path": "mysekai/fixture/mdl_ext0008_fixture_desk1/fixture_metadata.asset.json",
+      "http_status": 200,
+      "bytes": 527,
+      "sha256": "28351eedcf3a8389e5dcbc33c0c7a5b61456dc14e0681fff49679ca0929b82b3",
+      "form": "fixture-meta",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_ext0008_fixture_desk1",
+          "path_id": "8938569385673895479",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "document",
+          "sha256": "4a043c63d7de47c99666d331ef4569a7590c44ed07ad7197340b6475f81145ed",
+          "size": 147,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/fixture/mdl_ext0008_fixture_desk1/fixture_metadata.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_ext0008_fixture_desk1/fixture_metadata.json",
+      "http_status": 200,
+      "bytes": 147,
+      "sha256": "4a043c63d7de47c99666d331ef4569a7590c44ed07ad7197340b6475f81145ed"
+    },
+    {
+      "path": "mysekai/fixture/mdl_ext0008_fixture_desk1/mdl_ext0008_fixture_desk1.asset.json",
+      "http_status": 200,
+      "bytes": 3326,
+      "sha256": "566d450c16cc1b5a43d27dbde8e293fd63bc9a44a86624399a67648044c2a6e1",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_ext0008_fixture_desk1",
+          "path_id": "5076577341180362240",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_ext0008_fixture_desk1",
+          "path_id": "-5171246484268795793",
+          "class": "Transform"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_ext0008_fixture_desk1",
+          "path_id": "-4979831028113979245",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_ext0008_fixture_desk1",
+          "path_id": "-4897764572858303418",
+          "class": "MeshRenderer"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "267eb7adf98d2211ee4392c697f31d0eb986a876c38580be4f7f33be52ae0d47",
+          "size": 126560,
+          "extension": "glb",
+          "media_type": "model/gltf-binary"
+        },
+        {
+          "role": "texture/0",
+          "sha256": "2a6a12bf03b18ebb7dd77faf8d6d17671e860b911dbd844f951262c2f366d957",
+          "size": 1840,
+          "extension": "png",
+          "media_type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_ext0010_fixture_table1/fixture_metadata.asset.json",
+      "http_status": 200,
+      "bytes": 528,
+      "sha256": "dfc8662efc1c89b3a6af187cd0055fcd8407567f608e6c54e54088ec7a7b66de",
+      "form": "fixture-meta",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_ext0010_fixture_table1",
+          "path_id": "409277088662273431",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "document",
+          "sha256": "96067666fb09593210b12efddc54aca8cdf05ef705ba9f03a6e83b8e76631a87",
+          "size": 162,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/fixture/mdl_ext0010_fixture_table1/fixture_metadata.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_ext0010_fixture_table1/fixture_metadata.json",
+      "http_status": 200,
+      "bytes": 162,
+      "sha256": "96067666fb09593210b12efddc54aca8cdf05ef705ba9f03a6e83b8e76631a87"
+    },
+    {
+      "path": "mysekai/fixture/mdl_ext0010_fixture_table1/mdl_ext0010_fixture_table1.asset.json",
+      "http_status": 200,
+      "bytes": 3638,
+      "sha256": "38ad701324d832a74efc6ada54c3274e404614633637301e8dea20886f3c0971",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_ext0010_fixture_table1",
+          "path_id": "4319887180245237430",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_ext0010_fixture_table1",
+          "path_id": "-8926846658295840865",
+          "class": "Material"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_ext0010_fixture_table1",
+          "path_id": "-5293853237813572076",
+          "class": "MeshFilter"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_ext0010_fixture_table1",
+          "path_id": "-4216725103871674891",
+          "class": "Material"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "a92380a7e57b9d4de97d061dfcd2264d6f2415dcb483b5494f94a63659de3e14",
+          "size": 57800,
+          "extension": "glb",
+          "media_type": "model/gltf-binary"
+        },
+        {
+          "role": "texture/0",
+          "sha256": "fac368799829dd989caa37f20fc1096ded33953a46079506bc79eb77e2d7ba85",
+          "size": 25233,
+          "extension": "png",
+          "media_type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_mis0001_fixture_lamp1/fixture_metadata.asset.json",
+      "http_status": 200,
+      "bytes": 527,
+      "sha256": "26eac6cda1a53756e83243b28260a0cd5857e7e5bf907fc7c7507b714d5d57a7",
+      "form": "fixture-meta",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_lamp1",
+          "path_id": "-3076329155548088184",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "document",
+          "sha256": "d2da803461e0a7e2803efe0ab6933b604d3d9d2390590531a4b0cfe811e9297f",
+          "size": 71,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/fixture/mdl_mis0001_fixture_lamp1/fixture_metadata.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_mis0001_fixture_lamp1/fixture_metadata.json",
+      "http_status": 200,
+      "bytes": 71,
+      "sha256": "d2da803461e0a7e2803efe0ab6933b604d3d9d2390590531a4b0cfe811e9297f"
+    },
+    {
+      "path": "mysekai/fixture/mdl_mis0001_fixture_lamp1/mdl_mis0001_fixture_lamp1.asset.json",
+      "http_status": 200,
+      "bytes": 3326,
+      "sha256": "ff7fdffe4575950befee66ec03f6dc424271b4dc5af801602e759edfe880bfaf",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_lamp1",
+          "path_id": "5862681991873528144",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_lamp1",
+          "path_id": "-8280586625198428397",
+          "class": "MeshRenderer"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_lamp1",
+          "path_id": "-7347073562428754001",
+          "class": "MeshCollider"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_lamp1",
+          "path_id": "-7014895837669831328",
+          "class": "Animator"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "8dff9f6863d8157257bbb28516887711f739fcd42c3662d00127e5b6dee4ebe6",
+          "size": 74556,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/fixture/mdl_mis0001_fixture_lamp1/mdl_mis0001_fixture_lamp1/model.glb"
+        },
+        {
+          "role": "texture/0",
+          "sha256": "1f164c7d2329204597b145a22740ba43f9caab100f6a63eb78e5041c78685868",
+          "size": 6761,
+          "extension": "png",
+          "media_type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_mis0001_fixture_lamp1/mdl_mis0001_fixture_lamp1/model.glb",
+      "http_status": 200,
+      "bytes": 74556,
+      "sha256": "8dff9f6863d8157257bbb28516887711f739fcd42c3662d00127e5b6dee4ebe6"
+    },
+    {
+      "path": "mysekai/fixture/mdl_mis0001_fixture_table1/fixture_metadata.asset.json",
+      "http_status": 200,
+      "bytes": 529,
+      "sha256": "f5db4e2b81b0a48c27a59a36f8254a0f9d3a771a6c2a2b35b74a167f5fdad8a2",
+      "form": "fixture-meta",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_table1",
+          "path_id": "-8698819437928949337",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "document",
+          "sha256": "6e60a7133fd8c90199bd1b0ef7df1365f947565375c9ed3444f75f5fb9382b16",
+          "size": 94,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/fixture/mdl_non3001_block_cl2/fixture_metadata.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_mis0001_fixture_table1/fixture_metadata.json",
+      "http_status": 200,
+      "bytes": 94,
+      "sha256": "6e60a7133fd8c90199bd1b0ef7df1365f947565375c9ed3444f75f5fb9382b16"
+    },
+    {
+      "path": "mysekai/fixture/mdl_mis0001_fixture_table1/mdl_mis0001_fixture_table1.asset.json",
+      "http_status": 200,
+      "bytes": 3639,
+      "sha256": "85aa00b976f85da96097a37c839ba12acb230446e15a6385e4e7dc4d144aab2e",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_table1",
+          "path_id": "2472890039198751460",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_table1",
+          "path_id": "-8444059635330034896",
+          "class": "MeshRenderer"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_table1",
+          "path_id": "-7151085700280753769",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_mis0001_fixture_table1",
+          "path_id": "-6131641587361288430",
+          "class": "Transform"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "2f5c2e97c6fff2081998f78f4e65136a96bf340fb934c5f5a2bdfd4a0f006536",
+          "size": 46464,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/fixture/mdl_mis0001_fixture_table1/mdl_mis0001_fixture_table1/model.glb"
+        },
+        {
+          "role": "texture/0",
+          "sha256": "417ffb5ff2f3cc481c30c803d3f8fc8d07092528d4abd06f7809f5b8da9d4b2d",
+          "size": 18421,
+          "extension": "png",
+          "media_type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_mis0001_fixture_table1/mdl_mis0001_fixture_table1/model.glb",
+      "http_status": 200,
+      "bytes": 46464,
+      "sha256": "2f5c2e97c6fff2081998f78f4e65136a96bf340fb934c5f5a2bdfd4a0f006536"
+    },
+    {
+      "path": "mysekai/fixture/mdl_non2001_road_soil1/fixture_metadata.asset.json",
+      "http_status": 404,
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "mysekai/fixture/mdl_non2001_road_soil1/fixture_metadata.json",
+      "http_status": 404,
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "mysekai/fixture/mdl_non2001_road_soil1/mdl_non2001_road_soil1.asset.json",
+      "http_status": 200,
+      "bytes": 4197,
+      "sha256": "1fe8af8928fb7941ade746d3b7c888aa4b3d08366c74eab82d207c079f0411a8",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_non2001_road_soil1",
+          "path_id": "-3130528544430342145",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non2001_road_soil1",
+          "path_id": "-7536480335999056971",
+          "class": "MeshRenderer"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non2001_road_soil1",
+          "path_id": "-6062092830364202758",
+          "class": "Material"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non2001_road_soil1",
+          "path_id": "-5968672853609875707",
+          "class": "GameObject"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "5343bab1095d00f4388eced5b68058b48ddc99b94a36c330b4009ca315323910",
+          "size": 28392,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/fixture/mdl_non2001_road_soil1/mdl_non2001_road_soil1/model.glb"
+        },
+        {
+          "role": "texture/0",
+          "sha256": "b3fc586e190846434b70186876af4bf8f40bae9c37fd2fd1a704712b674c0a69",
+          "size": 22338,
+          "extension": "png",
+          "media_type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_non2001_road_soil1/mdl_non2001_road_soil1/model.glb",
+      "http_status": 200,
+      "bytes": 28392,
+      "sha256": "5343bab1095d00f4388eced5b68058b48ddc99b94a36c330b4009ca315323910"
+    },
+    {
+      "path": "mysekai/fixture/mdl_non2002_fence_iron1/fixture_metadata.asset.json",
+      "http_status": 404,
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "mysekai/fixture/mdl_non2002_fence_iron1/fixture_metadata.json",
+      "http_status": 404,
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "mysekai/fixture/mdl_non2002_fence_iron1/mdl_non2002_fence_iron1.asset.json",
+      "http_status": 200,
+      "bytes": 14866,
+      "sha256": "66ba9f46870c155b3e2f0db5906526c45da91ecfe53ba03fd26a009dcef2f4a9",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_non2002_fence_iron1",
+          "path_id": "7965317918437138886",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non2002_fence_iron1",
+          "path_id": "-9092257473919056320",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non2002_fence_iron1",
+          "path_id": "-8969901262290771061",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non2002_fence_iron1",
+          "path_id": "-8966195647786173575",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "1546568becc0939042780d5811915b8c6ec473a3be0e5757aae4ba7d1d097519",
+          "size": 110556,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/fixture/mdl_non2002_fence_iron1/mdl_non2002_fence_iron1/model.glb"
+        },
+        {
+          "role": "texture/0",
+          "sha256": "813f14b533df4c71a30dfc45de22501cc5def6cb4d0b5292846b0c8b6ead0841",
+          "size": 28014,
+          "extension": "png",
+          "media_type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_non2002_fence_iron1/mdl_non2002_fence_iron1/model.glb",
+      "http_status": 200,
+      "bytes": 110556,
+      "sha256": "1546568becc0939042780d5811915b8c6ec473a3be0e5757aae4ba7d1d097519"
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_cl1/fixture_metadata.asset.json",
+      "http_status": 200,
+      "bytes": 519,
+      "sha256": "b33de1bbb8cf61775df710a8300c4b9f60f7c8ccb6f15b0918b3df4bc415d035",
+      "form": "fixture-meta",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl1",
+          "path_id": "-9199530994117348202",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "document",
+          "sha256": "2bc9befa8ce3f76a363248dd07dba87e4a6047f5fa58a1281ea4bed067806a22",
+          "size": 77,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/fixture/mdl_non3001_block_rd1/fixture_metadata.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_cl1/fixture_metadata.json",
+      "http_status": 200,
+      "bytes": 77,
+      "sha256": "2bc9befa8ce3f76a363248dd07dba87e4a6047f5fa58a1281ea4bed067806a22"
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_cl1/mdl_non3001_block_cl1.asset.json",
+      "http_status": 200,
+      "bytes": 1797,
+      "sha256": "f5652e31c45e598470f71db8ee9bc034e584857f584a9b0f2caf437cc363142a",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl1",
+          "path_id": "8087213296762177080",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl1",
+          "path_id": "-8712169601940090676",
+          "class": "MeshFilter"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl1",
+          "path_id": "-5533752816924112266",
+          "class": "Transform"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl1",
+          "path_id": "493524835350109776",
+          "class": "Material"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "442c6f618b335460f6dcfb9f558387b255ca759c375faad431d6658c8495ff56",
+          "size": 9928,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/fixture/mdl_non3001_block_cl1/mdl_non3001_block_cl1/model.glb"
+        },
+        {
+          "role": "attach-points",
+          "sha256": "e2d16de9470609512d2021595035968037997dbfd9b0917f6ba4e0ed0a9bd8e1",
+          "size": 196,
+          "extension": "json",
+          "media_type": "application/json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_cl1/mdl_non3001_block_cl1/model.glb",
+      "http_status": 200,
+      "bytes": 9928,
+      "sha256": "442c6f618b335460f6dcfb9f558387b255ca759c375faad431d6658c8495ff56"
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_cl2/fixture_metadata.asset.json",
+      "http_status": 200,
+      "bytes": 518,
+      "sha256": "f902d85653c4670afc90ecdf19328158ddc7ba539d59193b21fbc70b12ddbdac",
+      "form": "fixture-meta",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl2",
+          "path_id": "6739156647966554635",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "document",
+          "sha256": "6e60a7133fd8c90199bd1b0ef7df1365f947565375c9ed3444f75f5fb9382b16",
+          "size": 94,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/fixture/mdl_non3001_block_cl2/fixture_metadata.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_cl2/fixture_metadata.json",
+      "http_status": 200,
+      "bytes": 94,
+      "sha256": "6e60a7133fd8c90199bd1b0ef7df1365f947565375c9ed3444f75f5fb9382b16"
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_cl2/mdl_non3001_block_cl2.asset.json",
+      "http_status": 200,
+      "bytes": 1801,
+      "sha256": "85d2ed0a9953e5fcd00fc461bc6596c339ac9286867226e51d30fd52d59a90f3",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl2",
+          "path_id": "-7687219377379871930",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl2",
+          "path_id": "-4889972825152589805",
+          "class": "Transform"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl2",
+          "path_id": "-2645526472425966998",
+          "class": "MonoBehaviour"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_cl2",
+          "path_id": "-2461207026198841770",
+          "class": "GameObject"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "ed0cf741bfd105600d7daa23c477417db23e12a060276f94a8ab0292929a0aef",
+          "size": 9900,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/fixture/mdl_non3001_block_cl2/mdl_non3001_block_cl2/model.glb"
+        },
+        {
+          "role": "attach-points",
+          "sha256": "c972207b84b27955e1f81a176a08c8e8231e4f972a5ebef01760c42070414312",
+          "size": 198,
+          "extension": "json",
+          "media_type": "application/json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_cl2/mdl_non3001_block_cl2/model.glb",
+      "http_status": 200,
+      "bytes": 9900,
+      "sha256": "ed0cf741bfd105600d7daa23c477417db23e12a060276f94a8ab0292929a0aef"
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_rd1/fixture_metadata.asset.json",
+      "http_status": 200,
+      "bytes": 518,
+      "sha256": "09414a1421026a3738c66d82ed07dc2a64aca3b82bdb24832dae1ccefc7a732a",
+      "form": "fixture-meta",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_rd1",
+          "path_id": "3184130475456669680",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "document",
+          "sha256": "2bc9befa8ce3f76a363248dd07dba87e4a6047f5fa58a1281ea4bed067806a22",
+          "size": 77,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/fixture/mdl_non3001_block_rd1/fixture_metadata.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_rd1/fixture_metadata.json",
+      "http_status": 200,
+      "bytes": 77,
+      "sha256": "2bc9befa8ce3f76a363248dd07dba87e4a6047f5fa58a1281ea4bed067806a22"
+    },
+    {
+      "path": "mysekai/fixture/mdl_non3001_block_rd1/mdl_non3001_block_rd1.asset.json",
+      "http_status": 200,
+      "bytes": 2695,
+      "sha256": "9017cd45fcae32b366247fdccc36674f29b5d7ab1885f596c8df99d39da5bdf9",
+      "form": "fixture-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_rd1",
+          "path_id": "8822459399774332582",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_rd1",
+          "path_id": "-9037153653796898859",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_rd1",
+          "path_id": "-8684604132590736060",
+          "class": "Mesh"
+        },
+        {
+          "bundle": "mysekai/fixture/mdl_non3001_block_rd1",
+          "path_id": "-5685948186469619755",
+          "class": "Transform"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "06baf1e8f09c35985d0cd432ab53372d57a1e17cb0074793d5df5ad9c3a88e2b",
+          "size": 14128,
+          "extension": "glb",
+          "media_type": "model/gltf-binary"
+        },
+        {
+          "role": "texture/0",
+          "sha256": "3c91080e42461cd1b3f0b986b077805eb24131630ae3e5d9b99cfdf9fd8129f5",
+          "size": 475,
+          "extension": "png",
+          "media_type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-acrylic.asset.json",
+      "http_status": 200,
+      "bytes": 475,
+      "sha256": "66fb9c31e5e02e698f1b3ceafb8748be738f0012885aef07456f60e4c2cc1559",
+      "form": "shader-program",
+      "source_objects": [
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "7492009303646604519",
+          "class": "Shader"
+        }
+      ],
+      "members": [
+        {
+          "role": "shader",
+          "sha256": "0a5b45fd32f5ec9657fa027eb5d5abfec27f03e73c0e2e34b787ac09bb3fdbba",
+          "size": 41245,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/shader/mysekai-fixture-acrylic.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-acrylic.json",
+      "http_status": 200,
+      "bytes": 41245,
+      "sha256": "0a5b45fd32f5ec9657fa027eb5d5abfec27f03e73c0e2e34b787ac09bb3fdbba"
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-basic.asset.json",
+      "http_status": 200,
+      "bytes": 475,
+      "sha256": "dbcceda6173910b8d808a2b45ebea17bffd0601ebaf478654792392fb2d2515e",
+      "form": "shader-program",
+      "source_objects": [
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "-7991568628954730808",
+          "class": "Shader"
+        }
+      ],
+      "members": [
+        {
+          "role": "shader",
+          "sha256": "064a90fabea26b4add78df2a366e7412aea77efb822011decfedef0954699ac6",
+          "size": 939299,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/shader/mysekai-fixture-basic.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-basic.json",
+      "http_status": 200,
+      "bytes": 939299,
+      "sha256": "064a90fabea26b4add78df2a366e7412aea77efb822011decfedef0954699ac6"
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-fence.asset.json",
+      "http_status": 200,
+      "bytes": 473,
+      "sha256": "b7ce20c53a32080ad33a197b1093dfbde2d46e8a1ceea296ec7597747b4a7f95",
+      "form": "shader-program",
+      "source_objects": [
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "8470838611785841075",
+          "class": "Shader"
+        }
+      ],
+      "members": [
+        {
+          "role": "shader",
+          "sha256": "8ccee70df8dc1f75c61df48bf137dc247580a1308b55a012db4a7ba3fd9a013c",
+          "size": 67812,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/shader/mysekai-fixture-fence.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-fence.json",
+      "http_status": 200,
+      "bytes": 67812,
+      "sha256": "8ccee70df8dc1f75c61df48bf137dc247580a1308b55a012db4a7ba3fd9a013c"
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-road.asset.json",
+      "http_status": 200,
+      "bytes": 473,
+      "sha256": "53d372ffb72ba38af50d314c7f486464cf57f3575955fb353687868f53dcce41",
+      "form": "shader-program",
+      "source_objects": [
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "-3055064985504258232",
+          "class": "Shader"
+        }
+      ],
+      "members": [
+        {
+          "role": "shader",
+          "sha256": "e96d30f212f27f5318e90bdd2fc23ffa173a4d4e09d5f24ca50c6be22d3279c0",
+          "size": 56879,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/shader/mysekai-fixture-road.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-road.json",
+      "http_status": 200,
+      "bytes": 56879,
+      "sha256": "e96d30f212f27f5318e90bdd2fc23ffa173a4d4e09d5f24ca50c6be22d3279c0"
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-transparentblock.asset.json",
+      "http_status": 200,
+      "bytes": 483,
+      "sha256": "d70e0d8e8b5a7dffdd5b13914c5dd33b4a770b0744a4e6de155998087ed74bc4",
+      "form": "shader-program",
+      "source_objects": [
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "7020693750357270743",
+          "class": "Shader"
+        }
+      ],
+      "members": [
+        {
+          "role": "shader",
+          "sha256": "cf48aa8cc8d8a0ad283dd95eb4302220444fc015219ff217bad86498a984cc5b",
+          "size": 7094,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/shader/mysekai-fixture-transparentblock.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/shader/mysekai-fixture-transparentblock.json",
+      "http_status": 200,
+      "bytes": 7094,
+      "sha256": "cf48aa8cc8d8a0ad283dd95eb4302220444fc015219ff217bad86498a984cc5b"
+    },
+    {
+      "path": "mysekai/shader/mysekai-site-fieldobject.asset.json",
+      "http_status": 200,
+      "bytes": 478,
+      "sha256": "1e28bb1e4db1d4263287e7f4a3faaacb656a74b7dbfbb7d170bf2773a0f3ab9c",
+      "form": "shader-program",
+      "source_objects": [
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "-1144757296751010185",
+          "class": "Shader"
+        }
+      ],
+      "members": [
+        {
+          "role": "shader",
+          "sha256": "56b5f7789b58eba1b48064f97f6d07a304f754d98647df688d10a560858cdb98",
+          "size": 182903,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/shader/mysekai-site-fieldobject.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/shader/mysekai-site-fieldobject.json",
+      "http_status": 200,
+      "bytes": 182903,
+      "sha256": "56b5f7789b58eba1b48064f97f6d07a304f754d98647df688d10a560858cdb98"
+    },
+    {
+      "path": "mysekai/shader/mysekai-skybox.asset.json",
+      "http_status": 200,
+      "bytes": 466,
+      "sha256": "1766fbe036b13eb3b4c2eb256c704cf8f969798fb5eb7793ea816a8bd246a98a",
+      "form": "shader-program",
+      "source_objects": [
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "-7996978476479600651",
+          "class": "Shader"
+        }
+      ],
+      "members": [
+        {
+          "role": "shader",
+          "sha256": "e32604b278151978606e0d411cb8198c20bcdba7ef3bb82d392609e90fccc538",
+          "size": 6932,
+          "extension": "json",
+          "media_type": "application/json",
+          "verifiedMember": "mysekai/shader/mysekai-skybox.json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/shader/mysekai-skybox.json",
+      "http_status": 200,
+      "bytes": 6932,
+      "sha256": "e32604b278151978606e0d411cb8198c20bcdba7ef3bb82d392609e90fccc538"
+    },
+    {
+      "path": "mysekai/site/environment/common/prefab/siteenvironmentviewcontroller.asset.json",
+      "http_status": 200,
+      "bytes": 3428,
+      "sha256": "b1ede895fb013c81cdbba56aabd245b87b7e541d8785a5970d60bab348c5670d",
+      "form": "site-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/site/environment/common",
+          "path_id": "4176759405056921371",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "-7996978476479600651",
+          "class": "Shader"
+        },
+        {
+          "bundle": "mysekai/site/environment/common",
+          "path_id": "-8394282970465419349",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/site/environment/common",
+          "path_id": "-7138997610621392466",
+          "class": "MonoBehaviour"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "2fcee9aa9c967b369ffa9d45729bdf79e864573a38a7db4b61f00cd572f7b266",
+          "size": 23844,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/site/environment/common/prefab/siteenvironmentviewcontroller/model.glb"
+        },
+        {
+          "role": "collision",
+          "sha256": "b696ca7af696574eb79678e65b9ca5cfee9451dfaa5c6802a00d62d8fc1b44df",
+          "size": 15,
+          "extension": "json",
+          "media_type": "application/json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/site/environment/common/prefab/siteenvironmentviewcontroller/model.glb",
+      "http_status": 200,
+      "bytes": 23844,
+      "sha256": "2fcee9aa9c967b369ffa9d45729bdf79e864573a38a7db4b61f00cd572f7b266"
+    },
+    {
+      "path": "mysekai/site/field/home/home.asset.json",
+      "http_status": 200,
+      "bytes": 658462,
+      "sha256": "dc8aa93c4ceace38713d10eadc8014e36556925a4b92fc58ec85c395cad913db",
+      "form": "site-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/site/field/home",
+          "path_id": "745512124884007510",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "-2604406899204629814",
+          "class": "Shader"
+        },
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "-1144757296751010185",
+          "class": "Shader"
+        },
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "8123865618907090212",
+          "class": "Shader"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "6afccb23dca9aefdfcf9342d158ebe59fb5177501a04ff190aef93d82e272a0c",
+          "size": 2782548,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/site/field/home/home/model.glb"
+        },
+        {
+          "role": "texture/0",
+          "sha256": "35a5ebfb6f946cb48f7cd6de84861b328085dadb5021d4b67a0d275e7b30ae60",
+          "size": 46594,
+          "extension": "png",
+          "media_type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/site/field/home/home/model.glb",
+      "http_status": 200,
+      "bytes": 2782548,
+      "sha256": "6afccb23dca9aefdfcf9342d158ebe59fb5177501a04ff190aef93d82e272a0c"
+    },
+    {
+      "path": "mysekai/site/root/mysekai/site/siteroot.asset.json",
+      "http_status": 200,
+      "bytes": 3374,
+      "sha256": "6aa13f382db83d3822128f757d7757ff28248e89c332a2a8354f03a2374e33dd",
+      "form": "site-model",
+      "source_objects": [
+        {
+          "bundle": "mysekai/site/root",
+          "path_id": "8766148727026901579",
+          "class": "GameObject"
+        },
+        {
+          "bundle": "mysekai/shader",
+          "path_id": "-7996978476479600651",
+          "class": "Shader"
+        },
+        {
+          "bundle": "mysekai/site/environment/common",
+          "path_id": "-4954633994862022178",
+          "class": "Mesh"
+        },
+        {
+          "bundle": "mysekai/site/environment/common",
+          "path_id": "7498931854145863803",
+          "class": "Material"
+        }
+      ],
+      "members": [
+        {
+          "role": "model",
+          "sha256": "b012e87e4faf6be6ac2207ec1684e8288d3968e0185decc0e35947767ea49e43",
+          "size": 24216,
+          "extension": "glb",
+          "media_type": "model/gltf-binary",
+          "verifiedMember": "mysekai/site/root/mysekai/site/siteroot/model.glb"
+        },
+        {
+          "role": "collision",
+          "sha256": "b696ca7af696574eb79678e65b9ca5cfee9451dfaa5c6802a00d62d8fc1b44df",
+          "size": 15,
+          "extension": "json",
+          "media_type": "application/json"
+        }
+      ]
+    },
+    {
+      "path": "mysekai/site/root/mysekai/site/siteroot/model.glb",
+      "http_status": 200,
+      "bytes": 24216,
+      "sha256": "b012e87e4faf6be6ac2207ec1684e8288d3968e0185decc0e35947767ea49e43"
+    }
+  ]
+}
