@@ -7,6 +7,14 @@
 // （setItem/getItem/removeItem/clear/length/key），因此这里提供一个最小的
 // 内存 Storage polyfill 并强制覆盖 globalThis / window 上的所有绑定。
 
+import { beforeAll } from 'vitest'
+import { loadFixtureSpatialMetadata } from './src/spatial/fixtureSpatialMetadata'
+
+// Runtime loads authenticated placement rules before mounting the editor.
+beforeAll(async () => {
+  await loadFixtureSpatialMetadata()
+})
+
 class MemoryStorage implements Storage {
   private store = new Map<string, string>()
   get length(): number {

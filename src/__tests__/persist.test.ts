@@ -26,9 +26,7 @@ const ALLOWED_PERSISTED_KEYS = [
 ]
 
 /**
- * 从干净的 localStorage（或预播种的 state）加载 editorStore 模块。
- * Zustand persist 在同步 storage（localStorage）下会在模块初始化时
- * 同步 rehydrate；若 API 存在 `persist.rehydrate()` 则再显式触发一次以兼容异步情况。
+ * 按生产启动顺序加载 editorStore：先载入空间规则，再显式恢复已保存设计。
  */
 async function freshStoreWithLocalStorage(seedState?: Record<string, unknown>) {
   localStorage.clear()
@@ -39,6 +37,8 @@ async function freshStoreWithLocalStorage(seedState?: Record<string, unknown>) {
     )
   }
   vi.resetModules()
+  const spatialMetadata = await import('../spatial/fixtureSpatialMetadata')
+  await spatialMetadata.loadFixtureSpatialMetadata()
   const mod = await import('../stores/editorStore')
   const anyStore = mod.useEditorStore as unknown as {
     persist?: { rehydrate?: () => Promise<void> | void }
@@ -133,7 +133,7 @@ describe('PERS-01: auto-save to localStorage', () => {
     resetStoreToDefaults(mod)
     // 触发一次写入以生成 payload
     mod.useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -213,7 +213,7 @@ describe('PERS-02: rehydrate from localStorage', () => {
       placedItems: {
         'x': {
           id: 'x',
-          fixtureId: 1,
+          fixtureId: 6,
           x: 0,
           y: 0,
           rotation: 0,
@@ -256,6 +256,8 @@ describe('PERS-02: rehydrate from localStorage', () => {
     expect(mod.useEditorStore.getState().placedItems[lampId].supportId).toBe(tableId)
 
     vi.resetModules()
+    const spatialMetadata = await import('../spatial/fixtureSpatialMetadata')
+    await spatialMetadata.loadFixtureSpatialMetadata()
     const reloaded = await import('../stores/editorStore')
     const persistedStore = reloaded.useEditorStore as unknown as {
       persist?: { rehydrate?: () => Promise<void> | void }

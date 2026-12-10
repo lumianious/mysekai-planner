@@ -23,6 +23,8 @@ async function loadStoreWithSeed(
     JSON.stringify({ state: seedState, version }),
   )
   vi.resetModules()
+  const spatialMetadata = await import('../../spatial/fixtureSpatialMetadata')
+  await spatialMetadata.loadFixtureSpatialMetadata()
   const mod = await import('../editorStore')
   const anyStore = mod.useEditorStore as unknown as {
     persist?: { rehydrate?: () => Promise<void> | void }

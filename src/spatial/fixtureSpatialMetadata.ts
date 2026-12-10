@@ -48,7 +48,7 @@ interface FixtureSpatialMetadataBase {
 export type FixtureSpatialMetadata =
   | (FixtureSpatialMetadataBase & {
       supportStatus: 'authenticated'
-      stackEnables: boolean[][]
+      stackEnables: boolean[] | boolean[][]
       stackHeight: number
       stackHeightFloat32: number
     })

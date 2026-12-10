@@ -19,7 +19,10 @@ async function loadStore(raw?: string) {
   localStorage.clear()
   if (raw !== undefined) localStorage.setItem(DESIGN_STORAGE_KEY, raw)
   vi.resetModules()
+  const spatialMetadata = await import('../spatial/fixtureSpatialMetadata')
+  await spatialMetadata.loadFixtureSpatialMetadata()
   const store = await import('../stores/editorStore')
+  await store.useEditorStore.persist.rehydrate()
   const status = await import('../persistence/saveStatus')
   return { store, status }
 }
@@ -122,8 +125,8 @@ describe('autosave reliability', () => {
     ['overlapping legacy layout', envelope({
       ...currentSaveState(),
       placedItems: {
-        a: { id: 'a', fixtureId: 990001, x: 4, y: 4, rotation: 0, layer: 'furniture', isSystem: false },
-        b: { id: 'b', fixtureId: 990002, x: 4, y: 4, rotation: 0, layer: 'furniture', isSystem: false },
+        a: { id: 'a', fixtureId: 6, x: 4, y: 4, rotation: 0, layer: 'furniture', isSystem: false },
+        b: { id: 'b', fixtureId: 6, x: 4, y: 4, rotation: 0, layer: 'furniture', isSystem: false },
       },
     }, 4)],
   ])('preserves %s across edits and reloads', async (_label, raw) => {
@@ -136,7 +139,10 @@ describe('autosave reliability', () => {
     expect(localStorage.getItem(DESIGN_STORAGE_KEY)).toBe(original)
 
     vi.resetModules()
+    const spatialMetadata = await import('../spatial/fixtureSpatialMetadata')
+    await spatialMetadata.loadFixtureSpatialMetadata()
     const reloadedStore = await import('../stores/editorStore')
+    await reloadedStore.useEditorStore.persist.rehydrate()
     const reloadedStatus = await import('../persistence/saveStatus')
     expect(reloadedStatus.useSaveStatus.getState().state).toBe('recovery')
     expect(reloadedStatus.useSaveStatus.getState().recovery?.raw).toBe(original)
@@ -148,7 +154,7 @@ describe('autosave reliability', () => {
     const legacy = {
       ...currentSaveState(),
       placedItems: {
-        legacy: { id: 'legacy', fixtureId: 990001, x: 5, y: 6, rotation: 0, layer: 'furniture', isSystem: false },
+        legacy: { id: 'legacy', fixtureId: 6, x: 5, y: 6, rotation: 0, layer: 'furniture', isSystem: false },
       },
       inventory: { 7: 9, 8: 3 },
       activeCategory: 'shelf',

@@ -9,23 +9,27 @@ import type {
 import { getGroundSubtype, PINNED_FIXTURES } from '../data/fixtures'
 import { getPutCostLimit } from '../data/areaLevels'
 import { computeLayoutCost } from '../data/cost'
+import { getFixtureSpatialMetadata } from './fixtureSpatialMetadata'
 
 export type { SceneDocument } from '../types/editor'
 
 export const WORLD_UNIT = 0.25
 
-export type SpatialFidelity = 'extracted-unverified' | 'schematic'
-
 export interface SpatialSpec {
   gridSize: GridSize
+  /** Authored occupied height in integer site-grid cells. */
+  gridHeight: number
   height: number
   supportHeight: number
   underlay: boolean
-  assetKey?: 'table' | 'lamp'
-  fidelity: SpatialFidelity
+  metadataAvailable: boolean
+  supportCells: readonly (readonly [number, number])[]
+  putType: 'none' | 'put_base' | 'put_either' | 'put_target'
+  siteType: 'any' | 'home' | 'room'
+  fixtureType: string
   canRestOnGround: boolean
-  canRestOnFixtureIds: readonly number[]
-  canSupportFixtureIds: readonly number[]
+  canRestOnFixture: boolean
+  canSupport: boolean
 }
 
 export type SpatialCommand =
@@ -83,90 +87,11 @@ export type SpatialCommandResult =
       affectedIds?: string[]
     }
 
-const BLOCK_IDS = [595, 596, 604, 612] as const
 const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270]
-const EPSILON = 1e-9
 const RESERVED_IDS = new Set(['__proto__', 'constructor', 'prototype'])
 
 function isSafeId(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && !RESERVED_IDS.has(value)
-}
-
-// Measured dimensions and provisional eligibility cover the selected subset. Everything
-// else uses its catalogue footprint and a schematic 0.25-unit height, with
-// ground placement and no stacking. The table/lamp meshes are extracted but
-// their rendered game appearance remains unverified.
-const SELECTED_SPECS: Readonly<Record<number, Partial<SpatialSpec>>> = {
-  7: {
-    gridSize: { width: 2, depth: 2 },
-    height: 0.35,
-    supportHeight: 0.35,
-    assetKey: 'table',
-    fidelity: 'extracted-unverified',
-    canRestOnGround: true,
-    canRestOnFixtureIds: [],
-    canSupportFixtureIds: [15],
-  },
-  15: {
-    gridSize: { width: 1, depth: 1 },
-    height: 0.30512085557,
-    supportHeight: 0.30512085557,
-    assetKey: 'lamp',
-    fidelity: 'extracted-unverified',
-    canRestOnGround: true,
-    canRestOnFixtureIds: [7, ...BLOCK_IDS],
-    canSupportFixtureIds: [],
-  },
-  111: {
-    gridSize: { width: 2, depth: 2 },
-    height: 0.008,
-    supportHeight: 0.008,
-    underlay: true,
-  },
-  544: {
-    gridSize: { width: 2, depth: 2 },
-    height: 0.008,
-    supportHeight: 0.008,
-    underlay: true,
-  },
-  560: {
-    gridSize: { width: 2, depth: 2 },
-    height: 0.008,
-    supportHeight: 0.008,
-    underlay: true,
-  },
-  595: {
-    gridSize: { width: 1, depth: 1 },
-    height: WORLD_UNIT,
-    supportHeight: WORLD_UNIT,
-    canRestOnGround: true,
-    canRestOnFixtureIds: [...BLOCK_IDS],
-    canSupportFixtureIds: [...BLOCK_IDS, 15],
-  },
-  596: {
-    gridSize: { width: 1, depth: 1 },
-    height: WORLD_UNIT,
-    supportHeight: WORLD_UNIT,
-    canRestOnGround: true,
-    canRestOnFixtureIds: [...BLOCK_IDS],
-    canSupportFixtureIds: [...BLOCK_IDS, 15],
-  },
-  604: {
-    gridSize: { width: 1, depth: 1 },
-    height: WORLD_UNIT,
-    supportHeight: WORLD_UNIT,
-    canRestOnGround: true,
-    canRestOnFixtureIds: [...BLOCK_IDS],
-    canSupportFixtureIds: [...BLOCK_IDS, 15],
-  },
-  612: {
-    gridSize: { width: 1, depth: 1 },
-    height: WORLD_UNIT,
-    supportHeight: WORLD_UNIT,
-    canRestOnGround: true,
-    canRestOnFixtureIds: [...BLOCK_IDS],
-    canSupportFixtureIds: [...BLOCK_IDS, 15],
-  },
 }
 
 let fixtureResolver = new Map<number, Fixture>(PINNED_FIXTURES.map((fixture) => [fixture.id, fixture]))
@@ -177,23 +102,74 @@ export function registerSpatialFixtures(fixtures: Map<number, Fixture>): void {
 
 export function getSpatialSpec(fixtureId: number): SpatialSpec {
   const fixture = fixtureResolver.get(fixtureId)
-  const override = SELECTED_SPECS[fixtureId]
-  const gridSize = override?.gridSize ?? fixture?.gridSize ?? { width: 1, depth: 1 }
+  const metadata = getFixtureSpatialMetadata(fixtureId)
+  const gridSize = metadata
+    ? { width: metadata.gridSize.width, depth: metadata.gridSize.depth }
+    : fixture?.gridSize ?? { width: 1, depth: 1 }
+  const gridHeight = metadata?.gridSize.height ?? 0
   const groundSubtype = fixture ? getGroundSubtype(fixture) : null
-  const inferredUnderlay = groundSubtype === 'rug' || groundSubtype === 'road' || groundSubtype === 'color-tile'
-  const underlay = override?.underlay ?? inferredUnderlay
-  const height = override?.height ?? (underlay ? 0.008 : WORLD_UNIT)
+  const layoutType = metadata?.mysekaiSettableLayoutType ?? fixture?.mysekaiSettableLayoutType
+  const underlay = layoutType === 'rug' || layoutType === 'road' ||
+    (metadata?.mysekaiFixtureHandleType === 'road' && layoutType === 'floor_appearance') ||
+    groundSubtype === 'rug' || groundSubtype === 'road' || groundSubtype === 'color-tile'
+  const height = Math.max(gridHeight, 1) * WORLD_UNIT
+  const authoredSupportHeight = metadata?.supportStatus === 'authenticated'
+    ? metadata.stackHeightFloat32
+    : 0
+  const putType = metadata?.mysekaiFixturePutType ?? 'none'
+  const supportCells: Array<readonly [number, number]> = []
+  if (
+    metadata?.supportStatus === 'authenticated' &&
+    (putType === 'put_base' || putType === 'put_either') &&
+    !underlay
+  ) {
+    const maskRows = typeof metadata.stackEnables[0] === 'boolean'
+      ? [metadata.stackEnables as unknown as boolean[]]
+      : metadata.stackEnables as boolean[][]
+    const rowCount = maskRows.length
+    const columnCount = maskRows.reduce((width, row) => Math.max(width, row.length), 0)
+    const maskCenterX = Math.floor((columnCount - 1) / 2)
+    const maskCenterZ = Math.floor((rowCount - 1) / 2)
+    const footprintCenterX = Math.floor((metadata.gridSize.width - 1) / 2)
+    const footprintCenterZ = Math.floor((metadata.gridSize.depth - 1) / 2)
+    for (let row = 0; row < rowCount; row += 1) {
+      for (let column = 0; column < (maskRows[row]?.length ?? 0); column += 1) {
+        if (maskRows[row]?.[column] !== true) continue
+        supportCells.push([
+          footprintCenterX + column - maskCenterX,
+          footprintCenterZ + row - maskCenterZ,
+        ])
+      }
+    }
+  }
   return {
     gridSize: { width: gridSize.width, depth: gridSize.depth },
+    gridHeight,
     height,
-    supportHeight: override?.supportHeight ?? height,
+    supportHeight: authoredSupportHeight > 0 ? authoredSupportHeight : height,
     underlay,
-    ...(override?.assetKey ? { assetKey: override.assetKey } : {}),
-    fidelity: override?.fidelity ?? 'schematic',
-    canRestOnGround: override?.canRestOnGround ?? true,
-    canRestOnFixtureIds: override?.canRestOnFixtureIds ?? [],
-    canSupportFixtureIds: override?.canSupportFixtureIds ?? [],
+    metadataAvailable: metadata !== undefined,
+    supportCells,
+    putType,
+    siteType: metadata?.mysekaiSettableSiteType ?? fixture?.mysekaiSettableSiteType ?? 'room',
+    fixtureType: metadata?.mysekaiFixtureType ?? fixture?.mysekaiFixtureType ?? 'normal',
+    canRestOnGround: metadata !== undefined && metadata.mysekaiSettableSiteType !== 'room' &&
+      gridSize.width > 0 && gridSize.depth > 0 && gridHeight > 0,
+    canRestOnFixture: putType === 'put_target' || putType === 'put_either',
+    canSupport: supportCells.length > 0,
   }
+}
+
+export function getPlacementRuleLabel(fixtureId: number): string {
+  const spec = getSpatialSpec(fixtureId)
+  if (!spec.metadataAvailable) return '空间规则数据未加载'
+  if (spec.siteType === 'room') return '仅适用于室内'
+  if (!spec.canRestOnGround) return '无户外格子占地数据'
+  if (spec.underlay) return '地面铺设 · 不参与叠放'
+  if (spec.putType === 'put_either') return spec.canSupport ? '可承托 · 可叠放' : '可叠放 · 无有效承托格'
+  if (spec.putType === 'put_base') return spec.canSupport ? '可承托 · 不可叠放' : '不可叠放 · 无有效承托格'
+  if (spec.putType === 'put_target') return '可叠放 · 不承托'
+  return '仅地面放置'
 }
 
 function isRotation(value: unknown): value is Rotation {
@@ -205,17 +181,6 @@ function getEffectiveSize(item: Pick<PlacedItem, 'fixtureId' | 'rotation'>): Gri
   return item.rotation === 90 || item.rotation === 270
     ? { width: size.depth, depth: size.width }
     : size
-}
-
-function footprintContains(outer: PlacedItem, inner: PlacedItem): boolean {
-  const outerSize = getEffectiveSize(outer)
-  const innerSize = getEffectiveSize(inner)
-  return (
-    inner.x >= outer.x &&
-    inner.y >= outer.y &&
-    inner.x + innerSize.width <= outer.x + outerSize.width &&
-    inner.y + innerSize.depth <= outer.y + outerSize.depth
-  )
 }
 
 function footprintsIntersect(left: PlacedItem, right: PlacedItem): boolean {
@@ -239,16 +204,27 @@ function inBounds(item: PlacedItem, gridSize: GridSize): boolean {
   )
 }
 
-function canRestOn(item: PlacedItem, support: PlacedItem): boolean {
-  const childSpec = getSpatialSpec(item.fixtureId)
-  const supportSpec = getSpatialSpec(support.fixtureId)
-  return (
-    !childSpec.underlay &&
-    !supportSpec.underlay &&
-    childSpec.canRestOnFixtureIds.includes(support.fixtureId) &&
-    supportSpec.canSupportFixtureIds.includes(item.fixtureId) &&
-    footprintContains(support, item)
-  )
+function canRestOnFixture(item: PlacedItem): boolean {
+  const spec = getSpatialSpec(item.fixtureId)
+  return !spec.underlay && spec.canRestOnFixture
+}
+
+function getEnabledSupportCells(item: PlacedItem): Set<string> {
+  const spec = getSpatialSpec(item.fixtureId)
+  const result = new Set<string>()
+  if (!spec.canSupport) return result
+  for (const [localX, localY] of spec.supportCells) {
+    let x = localX
+    let y = localY
+    switch (item.rotation) {
+      case 0: break
+      case 90: [x, y] = [spec.gridSize.depth - 1 - localY, localX]; break
+      case 180: [x, y] = [spec.gridSize.width - 1 - localX, spec.gridSize.depth - 1 - localY]; break
+      case 270: [x, y] = [localY, spec.gridSize.width - 1 - localX]; break
+    }
+    result.add(`${item.x + x},${item.y + y}`)
+  }
+  return result
 }
 
 function asRecord(items: Record<string, PlacedItem>): Map<string, PlacedItem> {
@@ -286,6 +262,88 @@ export function deriveElevations(
 
   for (const id of byId.keys()) visit(id)
   return elevations
+}
+
+/** Returns each item's integer bottom grid level; rendering offsets are separate. */
+export function deriveGridBottomLevels(
+  items: Record<string, PlacedItem>,
+): Record<string, number> {
+  const byId = asRecord(items)
+  const levels: Record<string, number> = {}
+  const visiting = new Set<string>()
+
+  const visit = (id: string): number => {
+    if (!isSafeId(id)) throw new Error(`Invalid placed item id ${id}`)
+    if (Object.hasOwn(levels, id)) return levels[id]
+    if (visiting.has(id)) throw new Error(`Support graph contains a cycle at ${id}`)
+    const item = byId.get(id)
+    if (!item) throw new Error(`Unknown placed item ${id}`)
+    visiting.add(id)
+    const bottom = item.supportId == null
+      ? 0
+      : visit(item.supportId) + getSpatialSpec(byId.get(item.supportId)?.fixtureId ?? 0).gridHeight
+    visiting.delete(id)
+    levels[id] = bottom
+    return bottom
+  }
+
+  for (const id of byId.keys()) visit(id)
+  return levels
+}
+
+interface SupportOccupant {
+  item: PlacedItem
+  topLevel: number
+}
+
+function buildSupportIndex(
+  items: Record<string, PlacedItem>,
+  bottomLevels: Record<string, number>,
+  excludedIds: ReadonlySet<string> = new Set(),
+): Map<string, SupportOccupant[]> {
+  const index = new Map<string, SupportOccupant[]>()
+  for (const item of Object.values(items)) {
+    if (excludedIds.has(item.id)) continue
+    const spec = getSpatialSpec(item.fixtureId)
+    if (!spec.canSupport || spec.underlay || !isRotation(item.rotation)) continue
+    const topLevel = (bottomLevels[item.id] ?? 0) + spec.gridHeight - 1
+    for (const cell of getEnabledSupportCells(item)) {
+      const entries = index.get(cell) ?? []
+      entries.push({ item, topLevel })
+      index.set(cell, entries)
+    }
+  }
+  return index
+}
+
+function candidateBottomLevel(
+  supportId: string,
+  items: Record<string, PlacedItem>,
+  bottomLevels: Record<string, number>,
+): number | null {
+  const support = items[supportId]
+  const spec = support ? getSpatialSpec(support.fixtureId) : undefined
+  if (!support || !spec?.canSupport || spec.underlay) return null
+  return (bottomLevels[support.id] ?? 0) + spec.gridHeight
+}
+
+function isFullySupportedAt(
+  candidate: PlacedItem,
+  bottomLevel: number,
+  supportId: string,
+  supportIndex: Map<string, SupportOccupant[]>,
+): boolean {
+  const size = getEffectiveSize(candidate)
+  let anchorSupportsAtLeastOneCell = false
+  for (let x = candidate.x; x < candidate.x + size.width; x += 1) {
+    for (let y = candidate.y; y < candidate.y + size.depth; y += 1) {
+      const occupants = supportIndex.get(`${x},${y}`) ?? []
+      const matching = occupants.filter((entry) => entry.topLevel === bottomLevel - 1)
+      if (matching.length === 0) return false
+      if (matching.some((entry) => entry.item.id === supportId)) anchorSupportsAtLeastOneCell = true
+    }
+  }
+  return anchorSupportsAtLeastOneCell
 }
 
 function edgeKey(x: number, y: number, orientation: 'h' | 'v'): string {
@@ -357,11 +415,24 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
     }
 
     const spec = getSpatialSpec(item.fixtureId)
+    if (!spec.metadataAvailable) {
+      issue('missing-fixture-metadata', `Fixture ${item.fixtureId} has no pinned spatial metadata`, item.id)
+    }
     if (!isPositiveInteger(spec.gridSize.width) || !isPositiveInteger(spec.gridSize.depth)) {
       issue('invalid-footprint', `Fixture ${item.fixtureId} has an invalid footprint`, item.id)
     }
+    if (!isPositiveInteger(spec.gridHeight)) {
+      issue('invalid-grid-height', `Fixture ${item.fixtureId} has an invalid vertical grid size`, item.id)
+    }
     if (!Number.isFinite(spec.height) || spec.height <= 0 || !Number.isFinite(spec.supportHeight) || spec.supportHeight < 0 || spec.supportHeight > spec.height) {
       issue('invalid-height', `Fixture ${item.fixtureId} has invalid height data`, item.id)
+    }
+    if (spec.siteType === 'room' && !item.isSystem) {
+      issue('indoor-only', `Fixture ${item.fixtureId} is not available on the outdoor site`, item.id)
+    }
+    const fixtureIsSystem = spec.fixtureType === 'system' || spec.fixtureType === 'gate'
+    if (fixtureIsSystem !== item.isSystem) {
+      issue('invalid-system-flag', `Fixture ${item.fixtureId} must keep its system placement status`, item.id)
     }
     if (spec.underlay && item.supportId != null) {
       issue('underlay-support', `Underlay ${item.id} cannot be placed on a support`, item.id)
@@ -382,12 +453,15 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
   }
 
   let elevations: Record<string, number> = {}
+  let bottomLevels: Record<string, number> = {}
   try {
     elevations = deriveElevations(placedItems)
+    bottomLevels = deriveGridBottomLevels(placedItems)
   } catch (error) {
     issue('invalid-support-graph', error instanceof Error ? error.message : 'Invalid support graph')
   }
 
+  const supportIndex = buildSupportIndex(placedItems, bottomLevels)
   for (const item of byId.values()) {
     if (item.supportId == null) continue
     const support = byId.get(item.supportId)
@@ -399,8 +473,21 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
       issue('support-cycle', `Item ${item.id} cannot support itself`, item.id)
       continue
     }
-    if (!canRestOn(item, support)) {
-      issue('unsupported-relation', `Fixture ${item.fixtureId} cannot rest on fixture ${support.fixtureId} there`, item.id, support.id)
+    const itemSpec = getSpatialSpec(item.fixtureId)
+    const supportBottom = candidateBottomLevel(support.id, placedItems, bottomLevels)
+    if (!canRestOnFixture(item)) {
+      issue('not-a-put-target', `Fixture ${item.fixtureId} is not eligible for elevated placement`, item.id, support.id)
+      continue
+    }
+    if (supportBottom === null) {
+      issue('not-a-put-base', `Fixture ${support.fixtureId} has no eligible support surface`, item.id, support.id)
+      continue
+    }
+    if (supportBottom + itemSpec.gridHeight > 15) {
+      issue('site-height-limit', `Item ${item.id} exceeds the outdoor site's 15-cell height limit`, item.id, support.id)
+    }
+    if (!isFullySupportedAt(item, supportBottom, support.id, supportIndex)) {
+      issue('unsupported-relation', `Fixture ${item.fixtureId} is not supported under every occupied cell by eligible support masks`, item.id, support.id)
     }
   }
 
@@ -428,40 +515,45 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
     edgeKeys.add(keyForEdge)
   }
 
-  // Index each footprint cell once; pair checks scale with actual occupied
-  // overlap rather than comparing every object against every other object.
+  // The native grid occupies integer levels from the item's bottom through its
+  // authored height. Underlays share the floor with furniture but conflict with
+  // other underlays at the same cell.
   const occupantsByCell = new Map<string, string[]>()
+  const underlaysByCell = new Map<string, string>()
   const checkedPairs = new Set<string>()
   for (const item of byId.values()) {
     if (!isRotation(item.rotation) || !isNonnegativeInteger(item.x) || !isNonnegativeInteger(item.y)) continue
     const spec = getSpatialSpec(item.fixtureId)
-    if (!isPositiveInteger(spec.gridSize.width) || !isPositiveInteger(spec.gridSize.depth) || !inBounds(item, gridSize)) continue
+    if (!isPositiveInteger(spec.gridSize.width) || !isPositiveInteger(spec.gridSize.depth) ||
+        !isPositiveInteger(spec.gridHeight) || !inBounds(item, gridSize)) continue
     const size = getEffectiveSize(item)
     for (let x = item.x; x < item.x + size.width; x += 1) {
       for (let y = item.y; y < item.y + size.depth; y += 1) {
         const cell = `${x},${y}`
-        const occupants = occupantsByCell.get(cell) ?? []
-        for (const otherId of occupants) {
-          const pair = [item.id, otherId].sort().join('\u0000')
-          if (checkedPairs.has(pair)) continue
-          checkedPairs.add(pair)
-          const other = byId.get(otherId)
-          if (!other) continue
-          const otherSpec = getSpatialSpec(other.fixtureId)
-          if (spec.underlay && otherSpec.underlay) {
-            issue('underlay-overlap', `Underlays ${item.id} and ${other.id} overlap`, item.id, other.id)
-            continue
+        if (spec.underlay) {
+          const otherId = underlaysByCell.get(cell)
+          if (otherId) {
+            const pair = [item.id, otherId].sort().join('\u0000')
+            if (!checkedPairs.has(pair)) {
+              checkedPairs.add(pair)
+              issue('underlay-overlap', `Underlays ${item.id} and ${otherId} overlap`, item.id, otherId)
+            }
           }
-          if (spec.underlay || otherSpec.underlay) continue
-          const itemBottom = elevations[item.id] ?? 0
-          const otherBottom = elevations[other.id] ?? 0
-          const verticalOverlap =
-            itemBottom < otherBottom + otherSpec.height - EPSILON &&
-            otherBottom < itemBottom + spec.height - EPSILON
-          if (verticalOverlap) issue('volume-overlap', `Items ${item.id} and ${other.id} occupy the same space`, item.id, other.id)
+          underlaysByCell.set(cell, item.id)
+          continue
         }
-        occupants.push(item.id)
-        occupantsByCell.set(cell, occupants)
+        for (let level = bottomLevels[item.id] ?? 0; level < (bottomLevels[item.id] ?? 0) + spec.gridHeight; level += 1) {
+          const occupied = `${cell},${level}`
+          const occupants = occupantsByCell.get(occupied) ?? []
+          for (const otherId of occupants) {
+            const pair = [item.id, otherId].sort().join('\u0000')
+            if (checkedPairs.has(pair)) continue
+            checkedPairs.add(pair)
+            issue('volume-overlap', `Items ${item.id} and ${otherId} occupy the same site grid cell`, item.id, otherId)
+          }
+          occupants.push(item.id)
+          occupantsByCell.set(occupied, occupants)
+        }
       }
     }
   }
@@ -469,7 +561,7 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
   const edgesAtGround = new Set(edgeKeys)
   for (const item of byId.values()) {
     const spec = getSpatialSpec(item.fixtureId)
-    if (spec.underlay || (elevations[item.id] ?? 0) > EPSILON || !inBounds(item, gridSize)) continue
+    if (spec.underlay || (bottomLevels[item.id] ?? 0) > 0 || !inBounds(item, gridSize)) continue
     const collision = footprintEdgeKeys(item).find((key) => edgesAtGround.has(key))
     if (collision) issue('edge-collision', `Item ${item.id} intersects placed edge ${collision}`, item.id)
   }
@@ -517,11 +609,11 @@ function chooseSupport(
   candidate: PlacedItem,
   excludedIds: ReadonlySet<string> = new Set(),
 ): string | null {
-  const elevationById = deriveElevations(document.placedItems)
+  const bottomLevels = deriveGridBottomLevels(document.placedItems)
   const eligible = listEligibleSupports(document, candidate, excludedIds)
     .sort((left, right) => {
-      const leftTop = elevationById[left.id] + getSpatialSpec(left.fixtureId).supportHeight
-      const rightTop = elevationById[right.id] + getSpatialSpec(right.fixtureId).supportHeight
+      const leftTop = bottomLevels[left.id] + getSpatialSpec(left.fixtureId).gridHeight
+      const rightTop = bottomLevels[right.id] + getSpatialSpec(right.fixtureId).gridHeight
       return rightTop - leftTop || left.id.localeCompare(right.id)
     })
   return eligible[0]?.id ?? null
@@ -533,13 +625,22 @@ export function listEligibleSupports(
   candidate: PlacedItem,
   excludedIds: ReadonlySet<string> = new Set(),
 ): PlacedItem[] {
+  if (!canRestOnFixture(candidate)) return []
   const excluded = new Set(excludedIds)
   if (Object.hasOwn(document.placedItems, candidate.id)) {
     for (const id of getSubtreeIds(document.placedItems, candidate.id)) excluded.add(id)
   }
-  return Object.values(document.placedItems).filter(
-    (support) => !excluded.has(support.id) && canRestOn(candidate, support),
-  )
+  try {
+    const bottomLevels = deriveGridBottomLevels(document.placedItems)
+    const supportIndex = buildSupportIndex(document.placedItems, bottomLevels, excluded)
+    return Object.values(document.placedItems).filter((support) => {
+      if (excluded.has(support.id)) return false
+      const bottomLevel = candidateBottomLevel(support.id, document.placedItems, bottomLevels)
+      return bottomLevel !== null && isFullySupportedAt(candidate, bottomLevel, support.id, supportIndex)
+    })
+  } catch {
+    return []
+  }
 }
 
 function failed(
@@ -565,7 +666,7 @@ function capacityError(document: SceneDocument): string | null {
   )
   const limit = getPutCostLimit(document.areaLevel)
   return cost > limit
-    ? `Placement capacity exceeded (${cost.toLocaleString()} / ${limit.toLocaleString()}).`
+    ? `放置容量不足（${cost.toLocaleString()} / ${limit.toLocaleString()}），请删除物品或提高场地等级。`
     : null
 }
 
@@ -640,20 +741,20 @@ export function executeSpatialCommand(
       if (command.supportId === undefined) item.supportId = chooseSupport(document, item)
 
       if (command.overwrite) {
-        const elevations = deriveElevations(document.placedItems)
-        const candidateElevation = item.supportId == null
+        const bottomLevels = deriveGridBottomLevels(document.placedItems)
+        const candidateBottom = item.supportId == null
           ? 0
-          : (elevations[item.supportId] ?? 0) + getSpatialSpec(document.placedItems[item.supportId]?.fixtureId ?? 0).supportHeight
+          : candidateBottomLevel(item.supportId, document.placedItems, bottomLevels) ?? 0
         const candidateSpec = getSpatialSpec(item.fixtureId)
         const conflicts = Object.values(document.placedItems).filter((existing) => {
-          if (existing.layer !== item.layer || !footprintsIntersect(existing, item)) return false
+          if (!footprintsIntersect(existing, item)) return false
           const existingSpec = getSpatialSpec(existing.fixtureId)
           if (candidateSpec.underlay && existingSpec.underlay) return true
           if (candidateSpec.underlay || existingSpec.underlay) return false
-          const existingBottom = elevations[existing.id] ?? 0
+          const existingBottom = bottomLevels[existing.id] ?? 0
           return (
-            candidateElevation < existingBottom + existingSpec.height - EPSILON &&
-            existingBottom < candidateElevation + candidateSpec.height - EPSILON
+            candidateBottom < existingBottom + existingSpec.gridHeight &&
+            existingBottom < candidateBottom + candidateSpec.gridHeight
           )
         })
         for (const conflict of conflicts) {
@@ -669,7 +770,7 @@ export function executeSpatialCommand(
         }
       }
     } catch (error) {
-      return failed(document, error instanceof Error ? error.message : 'Could not resolve placement support')
+      return failed(document, error instanceof Error ? error.message : '无法确定放置承托关系。')
     }
     const next: SceneDocument = {
       ...baseDocument,

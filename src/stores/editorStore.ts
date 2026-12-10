@@ -456,13 +456,9 @@ export const useEditorStore = create<EditorState>()(
         const houseX = Math.floor((grid.width - HOUSE_W) / 2)
         const houseY = Math.floor((grid.depth - HOUSE_D) / 2) - 4
 
-        set({
+        const next: SceneDocument = {
           areaLevel: level,
           gridSize: grid,
-          isEditorReady: true,
-          sceneError: null,
-          selectedItemId: null,
-          // Phase 02.1 Pitfall 6: startEditor 重置必须同步清空 placedEdges
           placedEdges: {},
           placedItems: {
             [gateId]: {
@@ -486,6 +482,22 @@ export const useEditorStore = create<EditorState>()(
               isSystem: true,
             },
           },
+        }
+        const validation = validateSceneDocument(next)
+        if (!validation.valid) {
+          set({ sceneError: validation.error })
+          return
+        }
+
+        set({
+          areaLevel: level,
+          gridSize: grid,
+          isEditorReady: true,
+          sceneError: null,
+          selectedItemId: null,
+          // Phase 02.1 Pitfall 6: startEditor 重置必须同步清空 placedEdges
+          placedEdges: next.placedEdges,
+          placedItems: next.placedItems,
         })
       },
 
@@ -600,6 +612,9 @@ export const useEditorStore = create<EditorState>()(
         if (error) markSaveFailed(error, 'check-storage')
         if (!rehydrated) return
       },
+      // Metadata must load before persisted scenes are checked. main.tsx calls
+      // rehydrate after the pinned 7.1.1 spatial catalogue is ready.
+      skipHydration: true,
       // 预留 migrate 钩子 —— 未来 version=2 时填充
       // migrate: (persistedState, version) => { ... },
     },
@@ -628,7 +643,18 @@ export function archiveRecoveryAndSaveCurrentMemory(): string {
   const backupKey = designStorageController.archiveRecovery()
   saveCurrentMemory()
   if (useSaveStatus.getState().state !== 'saved') {
-    throw new Error('The original is backed up, but the current design could not be saved.')
+    throw new Error('原始保存已完成备份，但当前设计保存失败。请导出当前设计并检查浏览器存储。')
+  }
+  return backupKey
+}
+
+/** Archives a rejected save, then starts and persists a clean default design. */
+export function archiveRecoveryAndStartFreshDesign(): string {
+  const backupKey = designStorageController.archiveRecovery()
+  useEditorStore.getState().startEditor(1)
+  useEditorStore.temporal.getState().clear()
+  if (useSaveStatus.getState().state !== 'saved') {
+    throw new Error('已备份原始保存，但无法保存新的空白设计。')
   }
   return backupKey
 }

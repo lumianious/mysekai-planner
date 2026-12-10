@@ -112,7 +112,7 @@ describe('spatial editor store', () => {
   })
 
   it('allows removal from a stored over-capacity layout while it remains over capacity', async () => {
-    const costly = makeFixture(990, 6_000)
+    const costly = makeFixture(7, 6_000)
     registerSpatialFixtures(new Map([[costly.id, costly]]))
     const placedItems: Record<string, PlacedItem> = {
       first: { id: 'first', fixtureId: costly.id, x: 1, y: 1, rotation: 0, layer: 'furniture', isSystem: false },
@@ -125,7 +125,7 @@ describe('spatial editor store', () => {
       placedItems, placedEdges: {}, gridSize: { width: 36, depth: 36 }, areaLevel: 1,
     }
     expect(validateSceneDocument(previous)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
+      valid: false, error: expect.stringMatching(/容量不足/),
     })
 
     useEditorStore.getState().removeItem('first')
@@ -138,7 +138,7 @@ describe('spatial editor store', () => {
     }
     expect(Object.keys(afterRemoval.placedItems).sort()).toEqual(['second', 'third'])
     expect(validateSceneDocument(afterRemoval)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
+      valid: false, error: expect.stringMatching(/容量不足/),
     })
     await pause()
     useEditorStore.temporal.getState().undo()
@@ -150,14 +150,14 @@ describe('spatial editor store', () => {
   it('commits a full over-capacity subtree erase as one undoable scene change', async () => {
     const table = makeFixture(7, 2_000)
     const lamp = makeFixture(15, 1_000)
-    const costly = makeFixture(990, 4_000)
-    registerSpatialFixtures(new Map([[7, table], [15, lamp], [990, costly]]))
+    const costly = makeFixture(222, 4_000)
+    registerSpatialFixtures(new Map([[7, table], [15, lamp], [222, costly]]))
     const placedItems: Record<string, PlacedItem> = {
       table: { id: 'table', fixtureId: 7, x: 1, y: 1, rotation: 0, layer: 'furniture', isSystem: false },
       lamp: { id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0, supportId: 'table', layer: 'furniture', isSystem: false },
-      costlyA: { id: 'costlyA', fixtureId: 990, x: 5, y: 5, rotation: 0, layer: 'furniture', isSystem: false },
-      costlyB: { id: 'costlyB', fixtureId: 990, x: 7, y: 7, rotation: 0, layer: 'furniture', isSystem: false },
-      costlyC: { id: 'costlyC', fixtureId: 990, x: 9, y: 9, rotation: 0, layer: 'furniture', isSystem: false },
+      costlyA: { id: 'costlyA', fixtureId: 222, x: 5, y: 5, rotation: 0, layer: 'furniture', isSystem: false },
+      costlyB: { id: 'costlyB', fixtureId: 222, x: 7, y: 7, rotation: 0, layer: 'furniture', isSystem: false },
+      costlyC: { id: 'costlyC', fixtureId: 222, x: 9, y: 9, rotation: 0, layer: 'furniture', isSystem: false },
     }
     const base: SceneDocument = {
       placedItems, placedEdges: {}, gridSize: { width: 36, depth: 36 }, areaLevel: 1,
@@ -165,7 +165,7 @@ describe('spatial editor store', () => {
     useEditorStore.setState({ ...base, sceneError: null })
     useEditorStore.temporal.getState().clear()
     expect(validateSceneDocument(base)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
+      valid: false, error: expect.stringMatching(/容量不足/),
     })
 
     const plan = planErase(base, ['table'])
@@ -174,7 +174,7 @@ describe('spatial editor store', () => {
     expect(plan.document.placedItems).not.toHaveProperty('table')
     expect(plan.document.placedItems).not.toHaveProperty('lamp')
     expect(validateSceneDocument(plan.document)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
+      valid: false, error: expect.stringMatching(/容量不足/),
     })
     expect(validateSceneDocument(plan.document, base)).toEqual({ valid: true })
     expect(commitSceneDocument(plan.document)).toBe(true)
@@ -188,28 +188,28 @@ describe('spatial editor store', () => {
   })
 
   it('keeps over-capacity adds, moves, and general commits rejected without consuming redo', async () => {
-    const originalCost = makeFixture(990)
-    const free = makeFixture(991)
-    registerSpatialFixtures(new Map([[990, originalCost], [991, free]]))
-    useEditorStore.getState().placeItem({ fixtureId: 990, x: 1, y: 1, rotation: 0, layer: 'furniture', isSystem: false })
+    const originalCost = makeFixture(222)
+    const free = makeFixture(333)
+    registerSpatialFixtures(new Map([[222, originalCost], [333, free]]))
+    useEditorStore.getState().placeItem({ fixtureId: 222, x: 1, y: 1, rotation: 0, layer: 'furniture', isSystem: false })
     await pause()
-    useEditorStore.getState().placeItem({ fixtureId: 991, x: 3, y: 3, rotation: 0, layer: 'furniture', isSystem: false })
+    useEditorStore.getState().placeItem({ fixtureId: 333, x: 3, y: 3, rotation: 0, layer: 'furniture', isSystem: false })
     await pause()
     useEditorStore.temporal.getState().undo()
     const existingId = Object.keys(useEditorStore.getState().placedItems)[0]
-    const expensive = makeFixture(990, 11_000)
-    registerSpatialFixtures(new Map([[990, expensive], [991, free]]))
+    const expensive = makeFixture(222, 11_000)
+    registerSpatialFixtures(new Map([[222, expensive], [333, free]]))
     const beforeItems = useEditorStore.getState().placedItems
     const future = useEditorStore.temporal.getState().futureStates
 
-    useEditorStore.getState().placeItem({ fixtureId: 991, x: 5, y: 5, rotation: 0, layer: 'furniture', isSystem: false })
+    useEditorStore.getState().placeItem({ fixtureId: 333, x: 5, y: 5, rotation: 0, layer: 'furniture', isSystem: false })
     expect(useEditorStore.getState().placedItems).toBe(beforeItems)
-    expect(useEditorStore.getState().sceneError).toMatch(/capacity/i)
+    expect(useEditorStore.getState().sceneError).toMatch(/容量不足/)
     expect(useEditorStore.temporal.getState().futureStates).toBe(future)
 
     useEditorStore.getState().moveItem(existingId, 6, 6)
     expect(useEditorStore.getState().placedItems).toBe(beforeItems)
-    expect(useEditorStore.getState().sceneError).toMatch(/capacity/i)
+    expect(useEditorStore.getState().sceneError).toMatch(/容量不足/)
     expect(useEditorStore.temporal.getState().futureStates).toBe(future)
 
     const state = useEditorStore.getState()
@@ -248,13 +248,13 @@ describe('spatial editor store', () => {
   })
 
   it('keeps invalid overwrite atomic and out of undo history', async () => {
-    useEditorStore.getState().placeItem({ fixtureId: 999, x: 4, y: 4, rotation: 0, layer: 'furniture', isSystem: true })
+    useEditorStore.getState().placeItem({ fixtureId: 900002, x: 4, y: 4, rotation: 0, layer: 'furniture', isSystem: true })
     await pause()
     const before = useEditorStore.getState().placedItems
     const historyLength = useEditorStore.temporal.getState().pastStates.length
     useEditorStore.setState({ overwriteEnabled: true })
 
-    useEditorStore.getState().placeItem({ fixtureId: 998, x: 4, y: 4, rotation: 0, layer: 'furniture', isSystem: false })
+    useEditorStore.getState().placeItem({ fixtureId: 6, x: 4, y: 4, rotation: 0, layer: 'furniture', isSystem: false })
     await pause()
 
     expect(useEditorStore.getState().placedItems).toBe(before)
@@ -318,9 +318,9 @@ describe('spatial editor store', () => {
     useEditorStore.temporal.getState().clear()
     useEditorStore.getState().placeEdge({ fixtureId: 116, x: 90, y: 90, orientation: 'h' })
     await pause()
-    useEditorStore.getState().placeItem({ fixtureId: 999, x: 80, y: 80, rotation: 0, layer: 'furniture', isSystem: false })
+    useEditorStore.getState().placeItem({ fixtureId: 6, x: 80, y: 80, rotation: 0, layer: 'furniture', isSystem: false })
     await pause()
-    useEditorStore.getState().placeItem({ fixtureId: 998, x: 10, y: 10, rotation: 0, layer: 'furniture', isSystem: false })
+    useEditorStore.getState().placeItem({ fixtureId: 7, x: 10, y: 10, rotation: 0, layer: 'furniture', isSystem: false })
     await pause()
     useEditorStore.temporal.getState().undo()
     const beforeItems = useEditorStore.getState().placedItems
@@ -340,8 +340,8 @@ describe('spatial editor store', () => {
   })
 
   it('rejects a lower area whose placement limit cannot hold the current scene', () => {
-    const costly = makeFixture(990, 10_500)
-    const free = makeFixture(991)
+    const costly = makeFixture(222, 10_500)
+    const free = makeFixture(333)
     registerSpatialFixtures(new Map([[costly.id, costly], [free.id, free]]))
     useEditorStore.getState().setAreaLevel(5)
     useEditorStore.getState().placeItem({ fixtureId: costly.id, x: 1, y: 1, rotation: 0, layer: 'furniture', isSystem: false })
@@ -354,19 +354,19 @@ describe('spatial editor store', () => {
 
     expect(useEditorStore.getState().areaLevel).toBe(5)
     expect(useEditorStore.getState().placedItems).toBe(beforeItems)
-    expect(useEditorStore.getState().sceneError).toMatch(/capacity/i)
+    expect(useEditorStore.getState().sceneError).toMatch(/容量不足/)
     expect(useEditorStore.temporal.getState().futureStates).toBe(future)
   })
 
   it('rejects a fence edge that would exceed the area placement capacity', () => {
-    const costlyFence = makeFixture(992, 10_001)
+    const costlyFence = makeFixture(116, 10_001)
     registerSpatialFixtures(new Map([[costlyFence.id, costlyFence]]))
     const beforeEdges = useEditorStore.getState().placedEdges
 
     useEditorStore.getState().placeEdge({ fixtureId: costlyFence.id, x: 0, y: 0, orientation: 'h' })
 
     expect(useEditorStore.getState().placedEdges).toBe(beforeEdges)
-    expect(useEditorStore.getState().sceneError).toMatch(/capacity/i)
+    expect(useEditorStore.getState().sceneError).toMatch(/容量不足/)
   })
 
   it('preserves selected edge IDs across document commits and clears them on edge removal', () => {

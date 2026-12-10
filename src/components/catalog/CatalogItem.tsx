@@ -7,6 +7,7 @@ import { getFixtureColor } from '../../utils/color'
 import { useEditorStore, setHoveredFixtureId } from '../../stores/editorStore'
 import { getFixtureAppearance, useModelLoadState } from '../../spatial/modelAvailability'
 import { retryFixtureModel } from '../../spatial/gameModels'
+import { getPlacementRuleLabel } from '../../spatial/scene'
 
 interface CatalogItemProps {
   fixture: Fixture
@@ -24,6 +25,7 @@ export function CatalogItem({
   const [imgError, setImgError] = useState(false)
   const setActiveFixture = useEditorStore((state) => state.setActiveFixture)
   const appearance = getFixtureAppearance(fixture.id)
+  const placementRules = getPlacementRuleLabel(fixture.id)
   const loadStatus = useModelLoadState(fixture.id)
 
   const handleClick = useCallback(() => {
@@ -43,7 +45,7 @@ export function CatalogItem({
   const failed = appearance.geometryAvailable && loadStatus === 'error'
   const loading = appearance.geometryAvailable && loadStatus === 'loading'
   const modelStateLabel = failed ? '模型加载失败' : loading ? '模型加载中' : null
-  const accessibleLabel = `${fixture.name}，${appearance.label}${modelStateLabel ? `，${modelStateLabel}` : ''}，${appearance.rulesLabel}`
+  const accessibleLabel = `${fixture.name}，${appearance.label}${modelStateLabel ? `，${modelStateLabel}` : ''}，${placementRules}`
 
   const retry = () => {
     void retryFixtureModel(fixture.id).catch(() => undefined)
@@ -94,7 +96,7 @@ export function CatalogItem({
               {modelStateLabel}
             </span>
           )}
-            <span className="workspace-catalog-rules-status">{appearance.rulesLabel}</span>
+            <span className="workspace-catalog-rules-status">{placementRules}</span>
           </button>
         </Tooltip.Trigger>
 
@@ -115,7 +117,7 @@ export function CatalogItem({
             <span>{fixture.gridSize.width}×{fixture.gridSize.depth} 格</span>
             {breadcrumbMainGenreName && <span>分类：{breadcrumbMainGenreName}</span>}
             <span>{appearance.label}</span>
-            <span>{appearance.rulesLabel}</span>
+            <span>{placementRules}</span>
             {imgError && <span>缩略图不可用，模型状态单独显示。</span>}
             <Tooltip.Arrow className="fill-white" />
           </Tooltip.Content>

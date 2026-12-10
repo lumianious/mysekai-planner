@@ -1,18 +1,22 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Fixture, GridSize } from '../../types/editor'
+import { PINNED_FIXTURES } from '../../data/fixtures'
+import type { SceneDocument } from '../../types/editor'
+import { loadFixtureSpatialMetadata } from '../fixtureSpatialMetadata'
+import { spatialErrorMessage } from '../sceneErrors'
 import {
+  deriveElevations,
+  deriveGridBottomLevels,
   executeSpatialCommand,
+  getPlacementRuleLabel,
   getSpatialSpec,
   getSubtreeIds,
   listEligibleSupports,
   registerSpatialFixtures,
   validateSceneDocument,
   validateSpatialScene,
-  deriveElevations,
-  type SceneDocument,
 } from '../scene'
 
-const gridSize: GridSize = { width: 10, depth: 10 }
+const gridSize = { width: 36, depth: 36 }
 
 function emptyScene(): SceneDocument {
   return { placedItems: {}, placedEdges: {}, gridSize, areaLevel: 1 }
@@ -27,304 +31,229 @@ function place(
   return result.document
 }
 
-beforeEach(() => registerSpatialFixtures(new Map()))
+beforeEach(async () => {
+  await loadFixtureSpatialMetadata()
+  registerSpatialFixtures(new Map(PINNED_FIXTURES.map((fixture) => [fixture.id, fixture])))
+})
 
-describe('spatial scene commands', () => {
-  it('allows over-capacity only for a strict subtraction of unchanged scene records', () => {
-    const costly: Fixture = {
-      id: 990,
-      name: 'costly',
-      pronunciation: '',
-      assetbundleName: 'costly',
-      gridSize: { width: 1, depth: 1 },
-      colorCode: '',
-      mysekaiFixtureType: 'normal',
-      mysekaiFixtureMainGenreId: 1,
-      mysekaiFixtureSubGenreId: 1,
-      mysekaiFixtureHandleType: 'none',
-      mysekaiSettableSiteType: 'home',
-      mysekaiSettableLayoutType: 'floor',
-      mysekaiFixturePutType: 'none',
-      firstPutCost: 6_000,
-    }
-    registerSpatialFixtures(new Map([[costly.id, costly]]))
-    const item = (id: string, x: number) => ({
-      id, fixtureId: costly.id, x, y: 1, rotation: 0 as const, layer: 'furniture' as const, isSystem: false,
+describe('catalogue-wide 7.1.1 spatial rules', () => {
+  it('uses authored grid sizes, support masks, put types, and Float32 stack offsets', () => {
+    expect(getSpatialSpec(7)).toMatchObject({
+      gridSize: { width: 2, depth: 2 },
+      gridHeight: 2,
+      supportHeight: Math.fround(0.35),
+      canSupport: true,
+      putType: 'put_base',
     })
-    const previous = {
-      ...emptyScene(),
-      placedItems: { first: item('first', 0), second: item('second', 2), third: item('third', 4) },
-    }
-    const reduced = {
-      ...previous,
-      placedItems: { second: previous.placedItems.second, third: previous.placedItems.third },
-    }
-    expect(validateSceneDocument(previous)).toMatchObject({ valid: false, error: expect.stringMatching(/capacity/i) })
-    expect(validateSceneDocument(reduced)).toMatchObject({ valid: false, error: expect.stringMatching(/capacity/i) })
-    expect(validateSceneDocument(previous, previous)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
+    expect(getSpatialSpec(15)).toMatchObject({
+      gridHeight: 2,
+      supportHeight: 0.5,
+      canRestOnFixture: true,
+      canSupport: false,
     })
-    expect(validateSceneDocument(reduced, previous)).toEqual({ valid: true })
-
-    const changedSurvivor = {
-      ...reduced,
-      placedItems: { ...reduced.placedItems, second: { ...reduced.placedItems.second, x: 3 } },
-    }
-    expect(validateSceneDocument(changedSurvivor, previous)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
+    expect(getSpatialSpec(307)).toMatchObject({
+      gridHeight: 5,
+      supportHeight: 1.25,
+      canSupport: true,
     })
-    const addition = {
-      ...reduced,
-      placedItems: { ...reduced.placedItems, added: item('added', 6) },
-    }
-    expect(validateSceneDocument(addition, previous)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
-    })
-    expect(validateSceneDocument({ ...reduced, areaLevel: 2 }, previous)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
-    })
-    expect(validateSceneDocument({ ...reduced, gridSize: { width: 11, depth: 10 } }, previous)).toMatchObject({
-      valid: false, error: expect.stringMatching(/capacity/i),
-    })
+    expect(getPlacementRuleLabel(235)).toBe('可承托 · 不可叠放')
+    expect(getPlacementRuleLabel(15)).toBe('可叠放 · 不承托')
   })
 
-  it('auto-places a lamp on the highest eligible fully containing support', () => {
+  it('keeps authored support masks distinct from fixture footprints', () => {
+    for (const [fixtureId, expectedMaskCells] of [[142, 8], [699, 4], [987, 4], [1505, 10], [1828, 4]]) {
+      expect(getSpatialSpec(fixtureId).supportCells).toHaveLength(expectedMaskCells)
+    }
+    expect(getSpatialSpec(699).gridSize).toEqual({ width: 2, depth: 2 })
+    expect(getSpatialSpec(699).supportCells).toHaveLength(4)
+    expect(getSpatialSpec(1828).gridSize).toEqual({ width: 4, depth: 2 })
+    expect(getSpatialSpec(1828).supportCells).toHaveLength(4)
+  })
+
+  it.each([
+    [0, 2, 1],
+    [90, 1, 2],
+    [180, 1, 1],
+    [270, 1, 1],
+  ] as const)('rotates the asymmetric desk support cell by %i degrees', (rotation, offsetX, offsetY) => {
+    const scene = place(emptyScene(), {
+      type: 'place', id: 'desk', fixtureId: 235, x: 10, y: 10, rotation,
+    })
+    const supported = executeSpatialCommand(scene, {
+      type: 'place', id: 'lamp', fixtureId: 15, x: 10 + offsetX, y: 10 + offsetY,
+      rotation: 0, supportId: 'desk',
+    })
+    expect(supported.ok, supported.ok ? undefined : supported.error).toBe(true)
+    if (!supported.ok) return
+    expect(supported.document.placedItems.lamp.supportId).toBe('desk')
+    expect(deriveGridBottomLevels(supported.document.placedItems).lamp).toBe(3)
+    expect(deriveElevations(supported.document.placedItems).lamp).toBe(Math.fround(0.35))
+
+    const unsupported = executeSpatialCommand(scene, {
+      type: 'place', id: 'unsupported-lamp', fixtureId: 15, x: 10, y: 10,
+      rotation: 0, supportId: 'desk',
+    })
+    expect(unsupported.ok).toBe(false)
+    if (!unsupported.ok) expect(unsupported.document).toBe(scene)
+  })
+
+  it('rejects the rounded table corners for every rotation', () => {
+    for (const rotation of [0, 90, 180, 270] as const) {
+      const scene = place(emptyScene(), {
+        type: 'place', id: `round-${rotation}`, fixtureId: 271, x: 12, y: 12, rotation,
+      })
+      const invalid = executeSpatialCommand(scene, {
+        type: 'place', id: `corner-${rotation}`, fixtureId: 15, x: 12, y: 12,
+        rotation: 0, supportId: `round-${rotation}`,
+      })
+      expect(invalid.ok).toBe(false)
+    }
+  })
+
+  it('derives the occupied grid level separately from the exact render offset', () => {
+    const table = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 2, y: 2, rotation: 0 })
+    const lamp = place(table, { type: 'place', id: 'lamp', fixtureId: 15, x: 2, y: 2, rotation: 0 })
+    expect(deriveGridBottomLevels(lamp.placedItems).lamp).toBe(2)
+    expect(deriveElevations(lamp.placedItems).lamp).toBe(Math.fround(0.35))
+
+    const crane = place(emptyScene(), { type: 'place', id: 'crane', fixtureId: 307, x: 10, y: 10, rotation: 0 })
+    const craneLamp = place(crane, {
+      type: 'place', id: 'crane-lamp', fixtureId: 15, x: 10, y: 11, rotation: 0,
+    })
+    expect(deriveGridBottomLevels(craneLamp.placedItems)['crane-lamp']).toBe(5)
+    expect(deriveElevations(craneLamp.placedItems)['crane-lamp']).toBe(1.25)
+  })
+
+  it('allows a fully supported bridge across adjacent coplanar bases', () => {
+    let scene = place(emptyScene(), { type: 'place', id: 'left', fixtureId: 595, x: 5, y: 5, rotation: 0 })
+    scene = place(scene, { type: 'place', id: 'right', fixtureId: 595, x: 6, y: 5, rotation: 0 })
+    scene = place(scene, {
+      type: 'place', id: 'pot', fixtureId: 183, x: 5, y: 5, rotation: 0, supportId: 'left',
+    })
+    expect(scene.placedItems.pot.supportId).toBe('left')
+    expect(deriveGridBottomLevels(scene.placedItems).pot).toBe(1)
+    expect(listEligibleSupports(scene, { ...scene.placedItems.pot, id: 'other-pot', x: 5, y: 5 }))
+      .toEqual(expect.arrayContaining([scene.placedItems.left, scene.placedItems.right]))
+
+    const withoutRight = { ...scene, placedItems: { ...scene.placedItems } }
+    delete withoutRight.placedItems.right
+    expect(validateSpatialScene(withoutRight).errors.map((error) => error.code)).toContain('unsupported-relation')
+  })
+
+  it('rejects unsupported overhang and targets that cannot be stacked', () => {
+    const table = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 2, y: 2, rotation: 0 })
+    const overhang = executeSpatialCommand(table, {
+      type: 'place', id: 'overhang', fixtureId: 15, x: 4, y: 2, rotation: 0, supportId: 'table',
+    })
+    expect(overhang.ok).toBe(false)
+    if (!overhang.ok) expect(overhang.document).toBe(table)
+
+    const lamp = place(emptyScene(), { type: 'place', id: 'lamp', fixtureId: 15, x: 2, y: 2, rotation: 0 })
+    const onLamp = executeSpatialCommand(lamp, {
+      type: 'place', id: 'second-lamp', fixtureId: 15, x: 2, y: 2, rotation: 0, supportId: 'lamp',
+    })
+    expect(onLamp.ok).toBe(false)
+  })
+
+  it('enforces the 15-cell ceiling only for elevated placements', () => {
     let scene = emptyScene()
-    scene = place(scene, { type: 'place', id: 'block-1', fixtureId: 595, x: 2, y: 2, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'block-2', fixtureId: 596, x: 2, y: 2, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'block-3', fixtureId: 604, x: 2, y: 2, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 2, y: 2, rotation: 0 })
+    for (let level = 0; level < 15; level += 1) {
+      scene = place(scene, {
+        type: 'place', id: `block-${level}`, fixtureId: 595, x: 1, y: 1, rotation: 0,
+      })
+    }
+    expect(deriveGridBottomLevels(scene.placedItems)['block-14']).toBe(14)
+    const sixteenth = executeSpatialCommand(scene, {
+      type: 'place', id: 'block-15', fixtureId: 595, x: 1, y: 1, rotation: 0,
+    })
+    expect(sixteenth.ok).toBe(false)
+    if (!sixteenth.ok) expect(sixteenth.error).toMatch(/15-cell height limit/)
 
-    expect(scene.placedItems['block-2'].supportId).toBe('block-1')
-    expect(scene.placedItems['block-3'].supportId).toBe('block-2')
-    expect(scene.placedItems.lamp.supportId).toBe('block-3')
-    expect(deriveElevations(scene.placedItems).lamp).toBe(0.75)
-    expect(validateSpatialScene(scene).valid).toBe(true)
+    const tallSystem = {
+      ...emptyScene(),
+      placedItems: {
+        house: {
+          id: 'house', fixtureId: 1016, x: 1, y: 1, rotation: 0 as const,
+          supportId: null, layer: 'furniture' as const, isSystem: true,
+        },
+      },
+    }
+    expect(getSpatialSpec(1016).gridHeight).toBeGreaterThan(15)
+    expect(validateSpatialScene(tallSystem).valid).toBe(true)
   })
 
-  it('requires a child footprint to fit completely on an explicit support', () => {
-    let scene = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 1, y: 1, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 2, y: 2, rotation: 0 })
-    expect(scene.placedItems.lamp.supportId).toBe('table')
+  it('moves, rotates, deletes, and restores a supported subtree as one scene result', () => {
+    let scene = place(emptyScene(), { type: 'place', id: 'desk', fixtureId: 235, x: 3, y: 3, rotation: 0 })
+    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 5, y: 4, rotation: 0 })
+    expect([...getSubtreeIds(scene.placedItems, 'desk')].sort()).toEqual(['desk', 'lamp'])
 
-    const invalid = executeSpatialCommand(scene, {
-      type: 'place',
-      id: 'overhang',
-      fixtureId: 15,
-      x: 3,
-      y: 1,
-      rotation: 0,
-      supportId: 'table',
-    })
-    expect(invalid.ok).toBe(false)
-    if (!invalid.ok) expect(invalid.document).toBe(scene)
-  })
-
-  it('treats road and tile surfaces as low underlays that cannot support items', () => {
-    expect(getSpatialSpec(111)).toMatchObject({ underlay: true, height: 0.008, supportHeight: 0.008 })
-    let scene = place(emptyScene(), {
-      type: 'place', id: 'road', fixtureId: 111, x: 2, y: 2, rotation: 0, layer: 'ground',
-    })
-    scene = place(scene, { type: 'place', id: 'table', fixtureId: 7, x: 2, y: 2, rotation: 0 })
-    expect(validateSpatialScene(scene).valid).toBe(true)
-
-    const stacked = executeSpatialCommand(scene, {
-      type: 'place', id: 'block', fixtureId: 595, x: 2, y: 2, rotation: 0, supportId: 'road',
-    })
-    expect(stacked.ok).toBe(false)
-  })
-
-  it('uses registered catalogue footprints and marks catalogue rugs as schematic underlays', () => {
-    const fixture = (id: number, layout: Fixture['mysekaiSettableLayoutType']): Fixture => ({
-      id,
-      name: `fixture-${id}`,
-      pronunciation: '',
-      assetbundleName: `fixture-${id}`,
-      gridSize: { width: 3, depth: 2 },
-      colorCode: '',
-      mysekaiFixtureType: 'normal',
-      mysekaiFixtureMainGenreId: 1,
-      mysekaiFixtureSubGenreId: 1,
-      mysekaiFixtureHandleType: 'none',
-      mysekaiSettableSiteType: 'home',
-      mysekaiSettableLayoutType: layout,
-      mysekaiFixturePutType: 'none',
-    })
-    registerSpatialFixtures(new Map([[900, fixture(900, 'rug')], [901, fixture(901, 'floor')]]))
-
-    expect(getSpatialSpec(900)).toMatchObject({
-      gridSize: { width: 3, depth: 2 }, underlay: true, height: 0.008, fidelity: 'schematic',
-    })
-    expect(getSpatialSpec(901)).toMatchObject({
-      gridSize: { width: 3, depth: 2 }, underlay: false, height: 0.25, fidelity: 'schematic',
-    })
-  })
-
-  it('moves and rotates a support subtree while keeping its relationships', () => {
-    let scene = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 1, y: 1, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0 })
-
-    const moved = executeSpatialCommand(scene, { type: 'move', id: 'table', x: 4, y: 4 })
+    const moved = executeSpatialCommand(scene, { type: 'move', id: 'desk', x: 10, y: 10 })
     expect(moved.ok).toBe(true)
     if (!moved.ok) return
-    scene = moved.document
-    expect(scene.placedItems.lamp).toMatchObject({ x: 4, y: 4, supportId: 'table' })
-
-    const rotated = executeSpatialCommand(scene, { type: 'rotate', id: 'table', direction: 'cw' })
+    expect(moved.document.placedItems.lamp).toMatchObject({ x: 12, y: 11, supportId: 'desk' })
+    const rotated = executeSpatialCommand(moved.document, { type: 'rotate', id: 'desk', direction: 'cw' })
     expect(rotated.ok).toBe(true)
     if (!rotated.ok) return
-    expect(rotated.document.placedItems.lamp).toMatchObject({ x: 5, y: 4, rotation: 90, supportId: 'table' })
+    expect(rotated.document.placedItems.lamp).toMatchObject({ x: 11, y: 12, supportId: 'desk' })
     expect(validateSpatialScene(rotated.document).valid).toBe(true)
+
+    const removed = executeSpatialCommand(rotated.document, { type: 'remove', id: 'desk' })
+    expect(removed.ok).toBe(true)
+    if (removed.ok) expect(removed.document.placedItems).toEqual({})
   })
 
-  it('preserves the current destination by default and supports explicit reparenting to ground', () => {
-    let scene = place(emptyScene(), { type: 'place', id: 'table-a', fixtureId: 7, x: 1, y: 1, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'table-b', fixtureId: 7, x: 5, y: 5, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0 })
-
-    const ordinaryMove = executeSpatialCommand(scene, { type: 'move', id: 'lamp', x: 2, y: 2 })
-    expect(ordinaryMove.ok).toBe(true)
-    if (!ordinaryMove.ok) return
-    scene = ordinaryMove.document
-    expect(scene.placedItems.lamp.supportId).toBe('table-a')
-
-    const implicitReparent = executeSpatialCommand(scene, { type: 'move', id: 'lamp', x: 5, y: 5 })
-    expect(implicitReparent.ok).toBe(false)
-    if (implicitReparent.ok) return
-    expect(implicitReparent.document).toBe(scene)
-
-    const reparented = executeSpatialCommand(scene, {
-      type: 'move', id: 'lamp', x: 5, y: 5, supportId: 'table-b',
+  it('uses catalogue grid height for physical collisions and keeps ground placement independent of put type', () => {
+    const scene = place(emptyScene(), { type: 'place', id: 'bed', fixtureId: 6, x: 1, y: 1, rotation: 0 })
+    expect(getSpatialSpec(6).gridHeight).toBe(3)
+    const overlapping = executeSpatialCommand(scene, {
+      type: 'place', id: 'chair', fixtureId: 8, x: 1, y: 1, rotation: 0,
     })
-    expect(reparented.ok).toBe(true)
-    if (!reparented.ok) return
-    scene = reparented.document
-    expect(scene.placedItems.lamp.supportId).toBe('table-b')
+    expect(overlapping.ok).toBe(false)
+    if (!overlapping.ok) expect(overlapping.error).toMatch(/same site grid cell/)
 
-    const grounded = executeSpatialCommand(scene, {
-      type: 'move', id: 'lamp', x: 8, y: 8, supportId: null,
+    const noneTypeGround = executeSpatialCommand(emptyScene(), {
+      type: 'place', id: 'ground-bed', fixtureId: 6, x: 8, y: 8, rotation: 0,
     })
-    expect(grounded.ok).toBe(true)
-    if (grounded.ok) expect(grounded.document.placedItems.lamp.supportId).toBeNull()
+    expect(noneTypeGround.ok).toBe(true)
   })
 
-  it('lists eligible supports by both fixture rules and full footprint containment', () => {
-    let scene = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 1, y: 1, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'other-table', fixtureId: 7, x: 5, y: 5, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0 })
-
-    expect([...getSubtreeIds(scene.placedItems, 'table')].sort()).toEqual(['lamp', 'table'])
-    const movedLamp = { ...scene.placedItems.lamp, x: 5, y: 5 }
-    expect(listEligibleSupports(scene, movedLamp).map((item) => item.id)).toEqual(['other-table'])
+  it('keeps capacity rejections actionable in Chinese preview copy', () => {
+    expect(spatialErrorMessage('放置容量不足（10,001 / 10,000）'))
+      .toContain('请删除物品或提高场地等级')
   })
 
-  it('rejects invalid explicit targets and keeps the original support on rotation', () => {
-    let scene = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 1, y: 1, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0 })
-
-    const selfSupport = executeSpatialCommand(scene, {
-      type: 'move', id: 'lamp', x: 1, y: 1, supportId: 'lamp',
-    })
-    expect(selfSupport.ok).toBe(false)
-    if (!selfSupport.ok) expect(selfSupport.document).toBe(scene)
-
-    const rotated = executeSpatialCommand(scene, { type: 'rotate', id: 'lamp', direction: 'cw' })
-    expect(rotated.ok).toBe(true)
-    if (rotated.ok) expect(rotated.document.placedItems.lamp.supportId).toBe('table')
-  })
-
-  it('auto-targets an eligible support while excluding the moved subtree', () => {
-    let scene = place(emptyScene(), { type: 'place', id: 'table-a', fixtureId: 7, x: 1, y: 1, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'table-b', fixtureId: 7, x: 5, y: 5, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0 })
-
-    const moved = executeSpatialCommand(scene, {
-      type: 'move', id: 'lamp', x: 5, y: 5, autoSupport: true,
-    })
-    expect(moved.ok).toBe(true)
-    if (moved.ok) expect(moved.document.placedItems.lamp.supportId).toBe('table-b')
-  })
-
-  it('rejects moving or rotating system roots and descendants', () => {
-    let scene = place(emptyScene(), {
-      type: 'place', id: 'system-table', fixtureId: 7, x: 1, y: 1, rotation: 0, isSystem: true,
-    })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0 })
-    for (const id of ['system-table', 'lamp']) {
-      expect(executeSpatialCommand(scene, { type: 'move', id, x: 4, y: 4 }).ok).toBe(false)
-      expect(executeSpatialCommand(scene, { type: 'rotate', id, direction: 'cw' }).ok).toBe(false)
-    }
-  })
-
-  it('rejects placement over the area firstPutCost limit atomically', () => {
-    const costly: Fixture = {
-      id: 990,
-      name: 'costly',
-      pronunciation: '',
-      assetbundleName: 'costly',
-      gridSize: { width: 1, depth: 1 },
-      colorCode: '',
-      mysekaiFixtureType: 'normal',
-      mysekaiFixtureMainGenreId: 1,
-      mysekaiFixtureSubGenreId: 1,
-      mysekaiFixtureHandleType: 'none',
-      mysekaiSettableSiteType: 'home',
-      mysekaiSettableLayoutType: 'floor',
-      mysekaiFixturePutType: 'none',
-      firstPutCost: 10_001,
-    }
-    registerSpatialFixtures(new Map([[costly.id, costly]]))
+  it('rejects edits atomically when area capacity is exceeded', () => {
+    const fixture = PINNED_FIXTURES.find((entry) => entry.id === 7)!
+    registerSpatialFixtures(new Map([[7, { ...fixture, firstPutCost: 10_001 }]]))
     const scene = emptyScene()
     const attempted = executeSpatialCommand(scene, {
-      type: 'place', id: 'costly', fixtureId: costly.id, x: 0, y: 0, rotation: 0,
+      type: 'place', id: 'costly-table', fixtureId: 7, x: 1, y: 1, rotation: 0,
     })
     expect(attempted.ok).toBe(false)
     if (!attempted.ok) {
       expect(attempted.document).toBe(scene)
-      expect(attempted.error).toMatch(/capacity/i)
-      expect(attempted.previewDocument?.placedItems.costly).toMatchObject({ x: 0, y: 0 })
-      expect(attempted.affectedIds).toEqual(['costly'])
+      expect(attempted.previewDocument?.placedItems['costly-table']).toMatchObject({ x: 1, y: 1 })
     }
   })
 
-  it('rejects an invalid move without changing the input document', () => {
-    let scene = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 1, y: 1, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0 })
-    const moved = executeSpatialCommand(scene, { type: 'move', id: 'table', x: 9, y: 9 })
-    expect(moved.ok).toBe(false)
-    if (!moved.ok) {
-      expect(moved.document).toBe(scene)
-      expect(moved.previewDocument?.placedItems).toMatchObject({
-        table: { x: 9, y: 9 },
-        lamp: { x: 9, y: 9, supportId: 'table' },
-      })
-      expect(moved.affectedIds).toEqual(['table', 'lamp'])
+  it('validates a fresh default system scene for all supported area levels', () => {
+    for (const [areaLevel, width] of [[1, 36], [2, 36], [3, 70], [4, 90], [5, 100]] as const) {
+      const document = {
+        ...emptyScene(),
+        areaLevel,
+        gridSize: { width, depth: width },
+        placedItems: {
+          gate: {
+            id: 'gate', fixtureId: 900002, x: Math.floor((width - 8) / 2), y: width - 2,
+            rotation: 0 as const, supportId: null, layer: 'furniture' as const, isSystem: true,
+          },
+          house: {
+            id: 'house', fixtureId: 136, x: Math.floor((width - 12) / 2), y: Math.floor((width - 12) / 2) - 4,
+            rotation: 0 as const, supportId: null, layer: 'furniture' as const, isSystem: true,
+          },
+        },
+      }
+      expect(validateSceneDocument(document)).toEqual({ valid: true })
     }
-    expect(scene.placedItems.table).toMatchObject({ x: 1, y: 1 })
-  })
-
-  it('cascades deletion and rejects a cascade that contains a system item', () => {
-    let scene = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 1, y: 1, rotation: 0 })
-    scene = place(scene, { type: 'place', id: 'lamp', fixtureId: 15, x: 1, y: 1, rotation: 0 })
-    const removed = executeSpatialCommand(scene, { type: 'remove', id: 'table' })
-    expect(removed.ok).toBe(true)
-    if (removed.ok) expect(removed.document.placedItems).toEqual({})
-
-    const system = { ...scene, placedItems: { ...scene.placedItems, table: { ...scene.placedItems.table, isSystem: true } } }
-    const refused = executeSpatialCommand(system, { type: 'remove', id: 'table' })
-    expect(refused.ok).toBe(false)
-    if (!refused.ok) expect(refused.document).toBe(system)
-  })
-
-  it('keeps overwrite atomic when only system items occupy the candidate volume', () => {
-    const scene = place(emptyScene(), {
-      type: 'place', id: 'system', fixtureId: 999, x: 1, y: 1, rotation: 0, isSystem: true,
-    })
-    const attempted = executeSpatialCommand(scene, {
-      type: 'place', id: 'replacement', fixtureId: 999, x: 1, y: 1, rotation: 0, overwrite: true,
-    })
-    expect(attempted.ok).toBe(false)
-    if (!attempted.ok) expect(attempted.document).toBe(scene)
-    expect(scene.placedItems.system).toBeDefined()
   })
 })

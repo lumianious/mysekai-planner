@@ -1,6 +1,7 @@
 import type { PersistStorage, StorageValue } from 'zustand/middleware'
 import { getGridSize } from '../data/areaLevels'
 import { validateSpatialScene } from '../spatial/scene'
+import { spatialErrorMessage } from '../spatial/sceneErrors'
 import type { AreaLevel, PlacedEdge, PlacedItem, SceneDocument } from '../types/editor'
 import { DESIGN_STORAGE_KEY } from './storageKey'
 import {
@@ -53,18 +54,18 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 function validatePersistedEditorState(value: unknown): ValidationResult {
-  if (!isRecord(value)) return { valid: false, reason: 'Saved state must be an object.' }
+  if (!isRecord(value)) return { valid: false, reason: '保存数据不是有效对象。请下载原件后恢复。' }
   for (const field of PERSISTED_FIELDS) {
     if (!Object.hasOwn(value, field)) {
-      return { valid: false, reason: `Saved state is missing ${field}.` }
+      return { valid: false, reason: `保存数据缺少必要字段“${field}”。请下载原件后恢复。` }
     }
   }
 
   if (!isRecord(value.placedItems) || !isRecord(value.placedEdges)) {
-    return { valid: false, reason: 'Saved items and edges must be objects.' }
+    return { valid: false, reason: '保存的物品或围栏数据格式无效。请下载原件后恢复。' }
   }
   if (!Number.isInteger(value.areaLevel) || (value.areaLevel as number) < 1 || (value.areaLevel as number) > 5) {
-    return { valid: false, reason: 'Saved area level is invalid.' }
+    return { valid: false, reason: '保存的场地等级无效。请下载原件后恢复。' }
   }
   if (
     !isRecord(value.gridSize) ||
@@ -73,26 +74,26 @@ function validatePersistedEditorState(value: unknown): ValidationResult {
     !Number.isInteger(value.gridSize.depth) ||
     (value.gridSize.depth as number) < 1
   ) {
-    return { valid: false, reason: 'Saved grid dimensions are invalid.' }
+    return { valid: false, reason: '保存的场地尺寸无效。请下载原件后恢复。' }
   }
   if (typeof value.isEditorReady !== 'boolean') {
-    return { valid: false, reason: 'Saved editor status is invalid.' }
+    return { valid: false, reason: '保存的编辑器状态无效。请下载原件后恢复。' }
   }
-  if (!isRecord(value.inventory)) return { valid: false, reason: 'Saved inventory is invalid.' }
+  if (!isRecord(value.inventory)) return { valid: false, reason: '保存的库存数据无效。请下载原件后恢复。' }
   for (const [materialId, quantity] of Object.entries(value.inventory)) {
     if (!/^[1-9]\d*$/.test(materialId) || !Number.isInteger(quantity) || (quantity as number) < 0) {
-      return { valid: false, reason: 'Saved inventory contains an invalid quantity.' }
+      return { valid: false, reason: '保存的库存数量无效。请下载原件后恢复。' }
     }
   }
   if (typeof value.catalogCollapsed !== 'boolean' || typeof value.costPanelOpen !== 'boolean') {
-    return { valid: false, reason: 'Saved display settings are invalid.' }
+    return { valid: false, reason: '保存的显示设置无效。请下载原件后恢复。' }
   }
-  if (!isFiniteNumber(value.catalogTop)) return { valid: false, reason: 'Saved catalogue position is invalid.' }
+  if (!isFiniteNumber(value.catalogTop)) return { valid: false, reason: '保存的目录位置无效。请下载原件后恢复。' }
   if (!isFiniteNumber(value.floatbarX) || value.floatbarX < 0 || value.floatbarX > 1) {
-    return { valid: false, reason: 'Saved toolbar position is invalid.' }
+    return { valid: false, reason: '保存的工具栏位置无效。请下载原件后恢复。' }
   }
   if (value.activeCategory !== 'all' && (!Number.isInteger(value.activeCategory) || (value.activeCategory as number) < 1)) {
-    return { valid: false, reason: 'Saved catalogue category is invalid.' }
+    return { valid: false, reason: '保存的目录分类无效。请下载原件后恢复。' }
   }
 
   const scene: SceneDocument = {
@@ -109,7 +110,7 @@ function validatePersistedEditorState(value: unknown): ValidationResult {
     const issue = validation.errors[0]
     return {
       valid: false,
-      reason: `Saved layout needs recovery: ${issue?.message ?? 'spatial validation failed'}`,
+      reason: `保存的设计不符合 7.1.1 空间规则：${spatialErrorMessage(issue?.message ?? '')}`,
     }
   }
 
@@ -171,11 +172,11 @@ export function migratePersistedEditorState(persistedState: unknown, fromVersion
 }
 
 function reasonForInvalidEnvelope(value: unknown): string | null {
-  if (!isRecord(value)) return 'The saved file is not a valid storage envelope.'
+  if (!isRecord(value)) return '保存文件格式无效，无法读取其版本和内容。请下载原件后恢复。'
   if (!Number.isInteger(value.version) || (value.version as number) < 0) {
-    return 'The saved file has no valid version number.'
+    return '保存文件缺少有效的版本号。请下载原件后恢复。'
   }
-  if (!Object.hasOwn(value, 'state')) return 'The saved file has no state payload.'
+  if (!Object.hasOwn(value, 'state')) return '保存文件缺少设计内容。请下载原件后恢复。'
   return null
 }
 
@@ -226,15 +227,15 @@ export function createDesignStorage(
       try {
         envelope = parseEnvelope(raw)
       } catch (error) {
-        quarantine(raw, error instanceof Error ? error.message : 'The saved file could not be read.')
+        quarantine(raw, error instanceof SyntaxError ? '保存文件不是有效 JSON，无法安全读取。请下载原件后恢复。' : error instanceof Error ? error.message : '保存文件无法读取。请下载原件后恢复。')
         return null
       }
       if (!envelope) {
-        quarantine(raw, 'The saved file could not be read.')
+        quarantine(raw, '保存文件无法读取。请下载原件后恢复。')
         return null
       }
       if ((envelope.version ?? 0) > DESIGN_STORAGE_VERSION) {
-        quarantine(raw, `This save uses newer version ${envelope.version}; this app cannot safely replace it.`)
+        quarantine(raw, `此保存文件来自较新版本 ${envelope.version}；当前应用不会覆盖它。请下载原件后再处理。`)
         return null
       }
       return envelope
@@ -289,11 +290,11 @@ export function createDesignStorage(
       return 'empty'
     }
 
-    let reason = 'A saved design was found after storage could not be checked. Back it up before replacing it.'
+    let reason = '检测到现有保存文件。替换前请先下载或备份原件。'
     try {
       const envelope = parseEnvelope(raw)
       if ((envelope?.version ?? 0) > DESIGN_STORAGE_VERSION) {
-        reason = `This save uses newer version ${envelope?.version}; it must be backed up before replacement.`
+        reason = `此保存文件来自较新版本 ${envelope?.version}；替换前必须先备份原件。`
       } else {
         const candidate = (envelope?.version ?? 0) < DESIGN_STORAGE_VERSION
           ? migratePersistedEditorState(envelope?.state, envelope?.version ?? 0)
@@ -302,7 +303,9 @@ export function createDesignStorage(
         if (!validation.valid) reason = validation.reason
       }
     } catch (error) {
-      reason = error instanceof Error ? error.message : reason
+      reason = error instanceof SyntaxError
+        ? '保存文件不是有效 JSON，无法安全读取。请下载原件后恢复。'
+        : error instanceof Error ? error.message : reason
     }
     quarantine(raw, reason)
     return 'occupied'
@@ -310,13 +313,13 @@ export function createDesignStorage(
 
   const archiveRecovery = (): string => {
     const recovery = useSaveStatus.getState().recovery
-    if (!recovery) throw new Error('There is no saved file to archive.')
+    if (!recovery) throw new Error('没有需要备份的保存文件。')
 
     const localStorage = getStorage()
     const currentRaw = localStorage.getItem(recovery.storageKey)
     if (currentRaw !== recovery.raw) {
-      if (currentRaw !== null) quarantine(currentRaw, 'The saved file changed. Download or archive the latest copy before replacing it.')
-      throw new Error('The saved file changed before it could be backed up. Review it and retry.')
+      if (currentRaw !== null) quarantine(currentRaw, '保存文件已变化。替换前请下载或备份最新原件。')
+      throw new Error('备份前保存文件已变化。请检查并重新尝试。')
     }
 
     const stamp = new Date().toISOString().replace(/[:.]/g, '-')
@@ -328,7 +331,7 @@ export function createDesignStorage(
     }
     localStorage.setItem(backupKey, recovery.raw)
     if (localStorage.getItem(backupKey) !== recovery.raw) {
-      throw new Error('The backup could not be verified; the saved design remains protected.')
+      throw new Error('无法验证备份内容；原始保存数据仍受到保护。')
     }
 
     // Writes to the design key remain blocked until the original has a verified backup.
