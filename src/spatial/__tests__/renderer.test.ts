@@ -138,12 +138,13 @@ function loadPublishedFenceModel(fixtureId: number): THREE.Group {
   }
 }
 
-function roadModel(sourceMap = new THREE.Texture()): THREE.Group {
+function roadModel(sourceMap = new THREE.Texture(), configureMaterial?: (material: THREE.MeshStandardMaterial) => void): THREE.Group {
   const root = new THREE.Group()
   for (const [x, z] of [[-0.125, -0.125], [-0.125, 0.125], [0.125, -0.125], [0.125, 0.125]]) {
     const materials = ['RD', 'LD', 'RU', 'LU'].map((corner) => {
       const material = new THREE.MeshStandardMaterial({ map: sourceMap })
       material.name = `mat_test_road_${corner}`
+      configureMaterial?.(material)
       return material
     })
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.008, 0.25), materials)
@@ -152,6 +153,16 @@ function roadModel(sourceMap = new THREE.Texture()): THREE.Group {
     root.add(mesh)
   }
   return root
+}
+
+function compileRoadShaderHook(material: THREE.Material) {
+  const shader = {
+    uniforms: {},
+    vertexShader: '#include <common>\nvoid main() {\n#include <project_vertex>\n}',
+    fragmentShader: '#include <common>\nvoid main() {\n#include <map_fragment>\n}',
+  } as Parameters<THREE.Material['onBeforeCompile']>[0]
+  material.onBeforeCompile(shader, {} as THREE.WebGLRenderer)
+  return shader
 }
 
 function visibleVariantNames(root: THREE.Object3D): string[] {
@@ -760,6 +771,62 @@ describe('SpatialRenderer scene previews', () => {
     const worldCenter = rotatedCell.getWorldPosition(new THREE.Vector3())
     expect(worldCenter.x).toBeCloseTo((10.5 - 50) * 0.25)
     expect(worldCenter.z).toBeCloseTo((11.5 - 50) * 0.25)
+  })
+
+  it('updates compiled road shader uniforms from world-space cells and preserves authored hooks across edits', async () => {
+    const authoredShaderHook = vi.fn((shader: Parameters<THREE.Material['onBeforeCompile']>[0]) => {
+      shader.fragmentShader += '\n// authored road shader hook'
+    })
+    const authoredProgramKey = vi.fn(() => 'authored-road')
+    loadGameModelMock.mockImplementation(async () => roadModel(new THREE.Texture(), (material) => {
+      material.onBeforeCompile = authoredShaderHook
+      material.customProgramCacheKey = authoredProgramKey
+    }))
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    const firstRoad = item('road-a', 111, 10, 10)
+    renderer.sync(scene([firstRoad]), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const cell = roadCell(renderer, 'road-a', 'road-cell-1-0')
+    const material = (cell.material as THREE.MeshStandardMaterial[])[2]
+    const shader = compileRoadShaderHook(material)
+
+    expect(authoredShaderHook).toHaveBeenCalledTimes(1)
+    expect(material.customProgramCacheKey()).toBe('authored-road|mysekai-road-edge-v1')
+    expect(shader.vertexShader).toContain('vRoadWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    expect(shader.fragmentShader).toContain('// authored road shader hook')
+    expect(shader.fragmentShader).toContain('vRoadWorldPosition.xz - uRoadCellCenter')
+    expect(shader.fragmentShader).toContain('roadEdgeAttenuation')
+
+    const cellCenter = shader.uniforms.uRoadCellCenter.value as THREE.Vector2
+    const connections = shader.uniforms.uRoadConnections.value as THREE.Vector4
+    expect(cellCenter.toArray()).toEqual([(11.5 - 50) * 0.25, (10.5 - 50) * 0.25])
+    expect(connections.toArray()).toEqual([0, 1, 1, 0])
+
+    renderer.sync(scene([firstRoad, item('road-b', 111, 12, 10)]), fixtures, null)
+    expect(shader.uniforms.uRoadConnections.value).toBe(connections)
+    expect(connections.toArray()).toEqual([1, 1, 1, 0])
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const adjacentCell = roadCell(renderer, 'road-b', 'road-cell-0-0')
+    const adjacentMaterial = (adjacentCell.material as THREE.MeshStandardMaterial[])[2]
+    const adjacentShader = compileRoadShaderHook(adjacentMaterial)
+    expect((adjacentShader.uniforms.uRoadConnections.value as THREE.Vector4).toArray()).toEqual([1, 1, 1, 0])
+
+    renderer.sync(scene([firstRoad, item('mixed-road', 544, 12, 10)]), fixtures, null)
+    expect(connections.toArray()).toEqual([0, 1, 1, 0])
+    const rotatedRoad = { ...item('rotated-road', 111, 10, 10), rotation: 90 as const }
+    renderer.sync(scene([rotatedRoad, item('north-road', 111, 10, 12)]), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const rotatedCell = roadCell(renderer, 'rotated-road', 'road-cell-1-1')
+    const rotatedMaterial = (rotatedCell.material as THREE.MeshStandardMaterial[])[2]
+    const rotatedShader = compileRoadShaderHook(rotatedMaterial)
+    const rotatedConnections = rotatedShader.uniforms.uRoadConnections.value as THREE.Vector4
+    expect(rotatedConnections.z).toBe(1)
+    expect((rotatedShader.uniforms.uRoadCellCenter.value as THREE.Vector2).toArray()).toEqual([
+      (10.5 - 50) * 0.25,
+      (11.5 - 50) * 0.25,
+    ])
   })
 
   it('keeps same-mesh road styles disconnected at mixed-style boundaries', async () => {
