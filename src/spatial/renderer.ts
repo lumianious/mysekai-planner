@@ -724,18 +724,25 @@ export class SpatialRenderer {
   private makeItem(item: PlacedItem, configurationDocument = this.document): THREE.Group {
     const spec = getSpatialSpec(item.fixtureId)
     const modelKey = getFixtureAppearance(item.fixtureId).assetKey
+    const isFixedHouse = item.fixtureId === 136
     const fixture = this.fixtures.get(item.fixtureId)
     const group = new THREE.Group()
     group.userData.instanceId = item.id
     const colors: Record<number, string> = { 595: '#d6fbff', 596: '#e66b6b', 604: '#6395dc', 612: '#f4f2e9', 111: '#a97952', 544: '#d95d62', 560: '#f0efe9' }
     const color = colors[item.fixtureId] ?? getFixtureColor(fixture?.mysekaiFixtureMainGenreId ?? 0, fixture?.colorCode)
-    const height = spec.underlay ? 0.008 : spec.height
+    const height = spec.underlay || isFixedHouse ? 0.008 : spec.height
     const placeholder = new THREE.Mesh(
       new THREE.BoxGeometry(spec.gridSize.width * WORLD_UNIT * 0.94, height, spec.gridSize.depth * WORLD_UNIT * 0.94),
-      new THREE.MeshStandardMaterial({ color: modelKey ? '#b6c5ce' : color, transparent: item.fixtureId === 595, opacity: item.fixtureId === 595 ? 0.35 : 1, roughness: 1 }),
+      new THREE.MeshStandardMaterial({
+        color: modelKey ? '#b6c5ce' : color,
+        transparent: item.fixtureId === 595 || isFixedHouse,
+        opacity: item.fixtureId === 595 || isFixedHouse ? 0.35 : 1,
+        depthWrite: !isFixedHouse,
+        roughness: 1,
+      }),
     )
     placeholder.position.y = height / 2
-    placeholder.castShadow = !spec.underlay && item.fixtureId !== 595
+    placeholder.castShadow = !spec.underlay && !isFixedHouse && item.fixtureId !== 595
     placeholder.receiveShadow = true
     group.add(placeholder)
     if (modelKey) {

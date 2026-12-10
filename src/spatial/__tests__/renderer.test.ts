@@ -11,7 +11,7 @@ import { PINNED_FIXTURES } from '../../data/fixtures'
 import { CAMERA_VIEW_STORAGE_KEY, saveCameraView } from '../cameraView'
 import { SpatialRenderer, type RendererCameraState } from '../renderer'
 import { planCommand, planFence } from '../interaction'
-import { getFixtureAppearance } from '../modelAvailability'
+import { getFixtureAppearance, requestModelRetry, useModelAvailability } from '../modelAvailability'
 import { getRuntimeAsset } from '../assetManifest'
 
 const loadGameModelMock = vi.hoisted(() => vi.fn())
@@ -123,19 +123,30 @@ function nativeFenceModel(): THREE.Group {
   return root
 }
 
-function loadPublishedFenceModel(fixtureId: number): THREE.Group {
+function loadPublishedModel(fixtureId: number): { root: THREE.Group; textureUrls: string[] } {
   const asset = getRuntimeAsset(fixtureId)
   const directory = asset?.key.split('/').pop()
   const modelFile = asset?.export?.model
-  if (!directory || !modelFile) throw new Error(`Fence ${fixtureId} has no published model`)
+  if (!directory || !modelFile) throw new Error(`Fixture ${fixtureId} has no published model`)
   const filename = resolve('public/spatial-assets', directory, modelFile)
   const buffer = readFileSync(filename)
-  const textureLoader = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockImplementation(() => new THREE.Texture())
+  const textureUrls: string[] = []
+  const textureLoader = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockImplementation((url) => {
+    textureUrls.push(url)
+    const texture = new THREE.Texture() as THREE.Texture<HTMLImageElement>
+    texture.name = url
+    return texture
+  })
   try {
-    return new FBXLoader().parse(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength), `${dirname(filename)}\\`)
+    const root = new FBXLoader().parse(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength), `${dirname(filename)}\\`)
+    return { root, textureUrls }
   } finally {
     textureLoader.mockRestore()
   }
+}
+
+function loadPublishedFenceModel(fixtureId: number): THREE.Group {
+  return loadPublishedModel(fixtureId).root
 }
 
 function roadModel(sourceMap = new THREE.Texture(), configureMaterial?: (material: THREE.MeshStandardMaterial) => void): THREE.Group {
@@ -256,13 +267,13 @@ let renderers: SpatialRenderer[] = []
 let hosts: Host[] = []
 let oldWindowWidth: number
 
-function createRenderer(host: Host, onCameraChange = vi.fn<(state: RendererCameraState) => void>()) {
-  const renderer = new SpatialRenderer(host.element, vi.fn(), onCameraChange)
+function createRenderer(host: Host, onCameraChange = vi.fn<(state: RendererCameraState) => void>(), onAssetError = vi.fn()) {
+  const renderer = new SpatialRenderer(host.element, onAssetError, onCameraChange)
   const canvasRect = () => ({ left: 0, top: 0, width: host.element.clientWidth, height: host.element.clientHeight, right: host.element.clientWidth, bottom: host.element.clientHeight, x: 0, y: 0, toJSON: () => ({}) })
   Object.defineProperty(renderer.canvas, 'getBoundingClientRect', { configurable: true, value: canvasRect })
   renderers.push(renderer)
   hosts.push(host)
-  return { renderer, onCameraChange }
+  return { renderer, onCameraChange, onAssetError }
 }
 
 interface RendererPreviewAccess {
@@ -292,6 +303,7 @@ function previewObject(renderer: SpatialRenderer, id: string): THREE.Group {
 beforeEach(() => {
   loadGameModelMock.mockReset()
   loadGameModelMock.mockImplementation(async () => new THREE.Group())
+  useModelAvailability.setState({ models: {} })
   vi.stubGlobal('ResizeObserver', TestResizeObserver)
   TestResizeObserver.instances = []
   oldWindowWidth = window.innerWidth
@@ -307,6 +319,7 @@ afterEach(() => {
   renderers = []
   hosts = []
   useEditorStore.temporal.getState().clear()
+  useModelAvailability.setState({ models: {} })
   localStorage.clear()
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: oldWindowWidth })
   vi.unstubAllGlobals()
@@ -479,6 +492,72 @@ describe('SpatialRenderer camera integration', () => {
     for (const placedItem of fixedItems) {
       expect(sceneAccess(renderer).items.get(placedItem.id)?.group.userData.modelLoaded).toBe(true)
     }
+  })
+
+  it('parses the fixed #136 house bundle with visible geometry and its default base texture', () => {
+    const asset = getRuntimeAsset(136)!
+    const { root, textureUrls } = loadPublishedModel(136)
+    const baseBinding = asset.export!.materials!.find((binding) => binding.texture)!
+    const textureFile = resolve('public/spatial-assets', asset.export!.directory, baseBinding.texture!)
+    const meshes: THREE.Mesh[] = []
+    root.traverse((node) => { if (node instanceof THREE.Mesh && node.visible) meshes.push(node) })
+    const baseMesh = meshes.find((mesh) => !Array.isArray(mesh.material) && mesh.material.name === baseBinding.name)
+
+    expect(asset.key).toBe('mysekai/fixture/mdl_ext0001_house_house1')
+    expect(asset.source?.modelPath).toContain('mdl_ext0001_house_house1/model.glb')
+    expect(readFileSync(textureFile).byteLength).toBeGreaterThan(0)
+    expect(meshes.length).toBeGreaterThan(0)
+    expect(baseMesh).toBeDefined()
+    expect(baseMesh!.geometry.getAttribute('position').count).toBeGreaterThan(0)
+    expect(baseMesh!.material).toMatchObject({ name: baseBinding.name, map: expect.any(THREE.Texture) })
+    expect(asset.export!.hiddenNodes).toContain('mdl_shadow')
+    expect(textureUrls.some((url) => url.endsWith(baseBinding.texture!))).toBe(true)
+  })
+
+  it('keeps the fixed house on its footprint while loading or failed, then swaps the native model after retry', async () => {
+    const asset = getRuntimeAsset(136)!
+    const document = scene([item('fixed-house', 136, 44, 44, { system: true })])
+    const nativeModel = new THREE.Group()
+    nativeModel.add(new THREE.Mesh(
+      new THREE.BoxGeometry(4, 4, 4),
+      new THREE.MeshStandardMaterial({ color: '#b6c5ce' }),
+    ))
+    loadGameModelMock.mockRejectedValueOnce(new Error('house bundle temporarily unavailable'))
+      .mockResolvedValueOnce(nativeModel)
+    const host = makeHost()
+    const { renderer, onAssetError } = createRenderer(host)
+    renderer.sync(document, fixtures, null)
+    renderer.setCameraState({ target: [0, 0, 0], view: 'top', pixelsPerCell: 24 })
+
+    const initialGroup = sceneAccess(renderer).items.get('fixed-house')!.group
+    const fallback = initialGroup.children[0] as THREE.Mesh
+    const fallbackGeometry = fallback.geometry as THREE.BoxGeometry
+    const fallbackMaterial = fallback.material as THREE.MeshStandardMaterial
+    expect(fallbackGeometry.parameters).toMatchObject({
+      width: 12 * 0.25 * 0.94,
+      height: 0.008,
+      depth: 12 * 0.25 * 0.94,
+    })
+    expect(fallback.position.y).toBeCloseTo(0.004)
+    expect(fallbackMaterial.transparent).toBe(true)
+    expect(fallbackMaterial.opacity).toBeLessThan(1)
+    expect(renderer.hit(640, 360)).toMatchObject({ x: 50, y: 50, id: 'fixed-house' })
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(onAssetError).toHaveBeenCalledWith(expect.stringContaining('模型加载失败'))
+    expect(fallback.parent).toBe(initialGroup)
+    expect(renderer.hit(640, 360)).toMatchObject({ x: 50, y: 50, id: 'fixed-house' })
+
+    requestModelRetry(asset.key)
+    renderer.sync(document, fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const recoveredGroup = sceneAccess(renderer).items.get('fixed-house')!.group
+    expect(recoveredGroup).not.toBe(initialGroup)
+    expect(recoveredGroup.userData.modelLoaded).toBe(true)
+    expect(recoveredGroup.children).toEqual([nativeModel])
+    expect(initialGroup.parent).toBeNull()
+    expect(renderer.hit(640, 360)).toMatchObject({ x: 50, y: 50, id: 'fixed-house' })
   })
 })
 
