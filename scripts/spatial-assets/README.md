@@ -1,62 +1,97 @@
 # MySEKAI spatial asset library
 
-`src/data/spatialAssets.json` maps all 1,414 pinned outdoor non-system fixture
-IDs to the native prefab exports in `public/spatial-assets/<assetbundleName>/`.
-The current pinned capture contains 1,392 unique indexed roots; five additional
-fixture roots are absent from that pinned index and remain explicit
-`missing-source` entries. Aliases share one output directory and runtime key.
+`src/data/spatialAssets.json` covers the 1,493 outdoor catalogue rows. It keeps
+the original per-model provenance for unchanged 7.0.0.20 exports and adds the
+authenticated 7.1.0.110 native GLB exports for all 79 catalogue additions,
+house 1, gate 900002, the alternate-path model 445, seven fence assets, and 26
+road assets. Gate 900002 is already one of the 1,493 catalogue rows; house 1 is
+the additional fixed system row. The four remaining model exceptions are 432,
+433, 434 and 437. The checked-in source index and tree inventory contain the
+exact .110 paths and SHA-256 digests.
 
-The output retains the exact prefab hierarchy and material references. Each
-record includes the source bundle/dependency SHA-256 values, model and texture
-hashes, `_MainTex` bindings, basic alpha/color settings, hidden name paths for
-inactive or shadow/effect-only nodes, and finite prefab bounds. Five assets
-whose source bundles contain malformed animation metadata use the same exact
-material Texture2D references with the existing Pillow encoder; their selected
-static prefabs still export successfully. Empty skin-cluster arrays are
-serialized as a zero-weight vertex-0 sentinel so Three.js's FBXLoader can parse
-the otherwise unchanged static/skinned geometry.
+The new GLB exports use Blender 4.5.3 LTS and the production Three.js FBXLoader.
+The browser check reports geometry/material/UV parity separately from runtime
+load validity, and retains node, texture, bounds and source-index mappings in
+`docs/research/issue-4-native-assets-provenance.json`. It preserves original
+source material indices, texture/image URI mappings, inactive-node names,
+source GLB hashes, output FBX hashes and thumbnail member hashes. Appearance is
+approximate; placement, rotation, stacking, road connections and fence variant
+rules remain provisional.
 
-All assets use static native geometry and approximate material handling.
-Appearance is accepted for catalogue use; shader/lighting differences are
-improvement items. Placement, rotation, stacking, collision, road connections,
-and fence variant rules remain provisional.
+## Rebuild the pinned .110 native sources
 
-## Rebuild from the pinned local cache
-
-The default command is offline. It verifies the pinned asset index and cached
-UnityFS bundle headers, converts each unique indexed root, resumes from the
-checkpoint outside the repository, and writes the runtime manifest and compact
-provenance file. It requires `unity-rs==0.5.3`; Pillow is used only for the
-five animation-metadata fallbacks.
+The source path is offline after acquisition. `fetch_issue4_native_assets.py`
+downloads and verifies all 115 fixture model manifests, 170 thumbnail
+manifests, their model/texture/thumbnail members, and every SHA-256 against the
+checked-in source index. It accepts an external cache directory so generated
+source files do not enter the repository.
 
 ```powershell
-$py = 'D:\Personal\.mysekai-model-probe-20261008\.venv\Scripts\python.exe'
-& $py scripts/spatial-assets/build_library.py
+$cache = Join-Path $env:TEMP 'mysekai-issue4-native'
+$converted = Join-Path $cache 'converted'
+$jobs = Join-Path $cache 'jobs.json'
+$report = Join-Path $cache 'qualification.json'
+python scripts/spatial-assets/fetch_issue4_native_assets.py --output $cache
+python scripts/spatial-assets/prepare_issue4_native_conversion.py `
+  --cache $cache --output $converted --jobs $jobs
 ```
 
-To fetch missing members of the same pinned dependency closure, pass
-`--download`. This uses the pinned `versions.json`, `game-version.json`, and
-`asset-index.json`, requests a temporary CDN signature, and downloads at most
-six bundles concurrently. It does not refresh the master data, versions, asset
-index, or account state. The downloaded decoded bundles are checked against
-their UnityFS declared stored size; the index's `fileSize` is retained as an
-estimate because some entries differ slightly.
+Use the official portable Blender 4.5.3 Windows x64 ZIP. Its published and
+local archive SHA-256 is
+`6b657c8bdd3a7b65b07b9e1ae17eb4be7dd4aa23121da7f3d3354fc2551330a7`.
+No machine-wide installation is required.
 
 ```powershell
-& $py scripts/spatial-assets/build_library.py --download
+$env:PYTHONHASHSEED = '0'
+$blender = 'C:\tools\blender-4.5.3-windows-x64\blender.exe'
+& $blender -b -t 2 -noaudio --factory-startup --python-use-system-env `
+  --python-exit-code 1 -P scripts/spatial-assets/convert_native_glb.py -- $jobs
+if ($LASTEXITCODE) { throw 'Native GLB conversion failed' }
+python scripts/spatial-assets/check_native_glb_fbx.py $jobs $report `
+  --three C:\path\to\mysekai-planner\node_modules\three `
+  --runtime-acceptance --write-exports
 ```
 
-## Reproduce selected exports offline
+The browser check uses headless Microsoft Edge and the project's pinned Three.js
+0.186.1. It loads the canonical source with GLTFLoader and the converted output
+with FBXLoader, checks referenced external images and all source node names,
+records full and default-visible triangle/material/UV comparisons, and measures
+visible bounds and mesh count. Any strict triangle differences stay visible in
+the report and are retained in provenance; they are not relabeled as parity.
+`--runtime-acceptance` selects the #4 gate: successful FBXLoader loads, resolved
+texture references, source nodes, finite visible bounds, and model/texture file
+sizes below 90 MB. `passed` continues to mean exact full and default-visible
+triangle/material/UV parity. In the pinned conversion, 115/115 models passed
+the runtime gate and 111/115 passed strict parity. Fixture 1790 omits 64
+coincident duplicate source faces; fixtures 1924–1926 each omit one
+near-degenerate source face. Their measured differences are retained in the
+provenance receipt.
 
-The selected extractor accepts any successful fixture ID declared in the
-manifest, verifies the root and transitive dependency hashes, then writes the
-same export paths under `public/spatial-assets` by default.
+The full published-library check follows `src/spatial/gameModels.ts`: it loads
+each FBX, resolves each exported material texture by an imported texture's
+basename or loads the declared PNG from the asset folder, verifies the decoded
+image, and checks that the named material receives that texture. This covers
+legacy models whose FBX has geometry and material names while the production
+loader attaches texture images from the JSON manifest.
+
+## Publish verified outputs
+
+After conversion, run the publisher with the same external paths:
 
 ```powershell
-& $py scripts/spatial-assets/extract_selected.py --fixture-id 7 --fixture-id 15
+python scripts/spatial-assets/publish_issue4_native_assets.py `
+  --cache $cache --converted $converted --jobs $jobs --qualification $report
 ```
 
-Use `--output <directory>` to write into a separate verification location. The
-conversion checkpoint and acquisition logs live under
-`D:\Personal\.mysekai-model-probe-20261008`; full type trees are not shipped
-with the web library.
+The publisher authenticates the source and conversion digests before writing
+`public/spatial-assets`, the local thumbnail set, both runtime manifests and the
+provenance receipt. It runs the existing manifest file/hash/reference/bounds
+validator before and after publication, preserves four explicit unavailable
+model statuses, verifies house 1 separately, and rejects any output file at or
+above 90 MB.
+
+`build_library.py` and `extract_selected.py` reproduce the earlier .7.0.0.20
+UnityFS capture from its local bundle cache. They are not the .110 source path;
+use the native GLB workflow above for current catalogue publication. The older
+builder's `source` record in `spatialAssets.json` remains the provenance for
+unchanged geometry.

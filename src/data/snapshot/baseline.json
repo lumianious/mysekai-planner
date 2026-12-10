@@ -1,48 +1,95 @@
 {
-  "checkedOn": "2026-10-08",
-  "masterRevision": "db430d712d9418d11977d7fa2b188b0babd30071",
-  "scope": "Selected October 2 master snapshot; deliberately pinned, not a claim of latest catalogue coverage.",
-  "outdoorCatalogueCount": 1414,
-  "outdoorIncludingSystemCount": 1508,
+  "checkedOn": "2026-12-10",
+  "masterRevision": "100ea878981049c0666a165abd4400df36c5d664",
+  "scope": "Pinned 7.1.1 master snapshot from the latest published .110 source revision.",
+  "outdoorCatalogueCount": 1493,
+  "outdoorIncludingSystemCount": 1595,
+  "outdoorSystemTypeCount": 102,
+  "fixedSystemObjectIds": [
+    1,
+    900002
+  ],
+  "fixedSystemCatalogueOverlapIds": [
+    900002
+  ],
   "files": [
     {
       "name": "mysekaiFixtures.json",
-      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiFixtures.json",
-      "records": 1686,
-      "sha256": "160f97f086a90cdddf3bccba11c33a10d0720447e27e72fae2561530013fe86f"
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtures.json",
+      "records": 1781,
+      "sha256": "0aae27644810409405a55ae0ba54dae96debe5d4d098b8bdf1c64e8c4b681086"
     },
     {
       "name": "mysekaiMaterials.json",
-      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiMaterials.json",
-      "records": 96,
-      "sha256": "fb333a686c330bd5392bca3039a2f3ab12fbb9bd1f76551afb5396706e908eac"
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiMaterials.json",
+      "records": 100,
+      "sha256": "04dc57bed5a89be9de72eaf091607d4b3b28e3ce1ccdb7943354f807adb1b751"
     },
     {
       "name": "mysekaiBlueprints.json",
-      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiBlueprints.json",
-      "records": 1643,
-      "sha256": "4cea5453b53e15bb62b9f3519940f38c7a8a9f30c8c8b9e3090c986fdfc0c0d0"
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiBlueprints.json",
+      "records": 1734,
+      "sha256": "5fdb73ff67946d863864620a0aa6de972c2d7608db52bb517c1273f69b286941"
     },
     {
       "name": "mysekaiBlueprintMysekaiMaterialCosts.json",
-      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiBlueprintMysekaiMaterialCosts.json",
-      "records": 4602,
-      "sha256": "233f4e60d950e6f108ce3979c6d3ec86bbe452df5bdef1748aa15cf44143d3b6"
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiBlueprintMysekaiMaterialCosts.json",
+      "records": 4831,
+      "sha256": "a795c972e412e4c83d479184316389db0373849365c76b4abfedad0177571106"
     },
     {
       "name": "mysekaiFixtureMainGenres.json",
-      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiFixtureMainGenres.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtureMainGenres.json",
       "records": 33,
       "sha256": "764e7686d9f4b26cfef239cc96085df9fc794c7acd38796379c0a34aa4818818"
     },
     {
       "name": "mysekaiFixtureSubGenres.json",
-      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/db430d712d9418d11977d7fa2b188b0babd30071/mysekaiFixtureSubGenres.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtureSubGenres.json",
       "records": 37,
       "sha256": "f7c68574074c9b2429f985224241a031c097dab1d0c4f6e3f702e26e5c3a895e"
     }
   ],
-  "assetVersion": "7.0.0.20",
-  "assetEvidence": "prototypes/spatial/assets/provenance.json",
-  "compatibility": "IDs and bundle names match selected fixtures. Material and spatial-rule certification remain open; thumbnail URLs are unversioned public references."
+  "appVersion": "7.1.1 (300132)",
+  "assetVersion": "7.1.0.110",
+  "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+  "assetTreeRevisionSha256": "a0581667198e822bcac4746ae83378e6b2edaf4c012a036fa9081fe49d3acb6d",
+  "assetTreeSha256": "f6a32316b59daee02ee1f1b1fbdf0eaa7739ab2c6e12a731c6e2fba5fa3902d7",
+  "assetEvidence": "docs/research/issue-3-7.1.1-ground-truth.md",
+  "supportMonoScriptSha256": "140e13a365faac727afc05d831ad6881d37d123e7603091c3c450d8044ba5e6b",
+  "supportDataSha256": "ecb3a688af3b590c9aa764ae9cf2dce3e22ea3a687e544b14e7ffaafed58f9b2",
+  "supportReceiptsSha256": "d09afc53993a7b40bfa7292a4cdef300a2eee26a6d9af808a8252e4c27dd9c7e",
+  "supportCounts": {
+    "authenticatedIds": 1541,
+    "noFixtureMetadataIds": 240
+  },
+  "compatibility": "The 1,493 outdoor catalogue rows include gate ID 900002; the 1,595 outdoor master rows add 102 system-type fixtures. Fixed house ID 1 is an additional system record; gate ID 900002 is the same catalogue row used by the fixed gate.",
+  "nativeAssetInventory": {
+    "sourceIndex": "scripts/spatial-assets/source-data/issue4-native-source-index.json",
+    "sourceIndexSha256": "16c1410c18992573e0485403c263ef24c6eceacdbeb3fbb92d8196ed0ae741f5",
+    "treeInventory": "scripts/spatial-assets/source-data/issue4-native-tree-inventory.json",
+    "treeInventorySha256": "5d3bcf929533b5902adb7cddabc1316c16f744bf7e9a468a91c5cc27b05aeb92",
+    "nativeModelRecords": 115,
+    "newCatalogueModels": 79,
+    "thumbnails": 170,
+    "newCatalogueThumbnails": 113,
+    "runtimeCatalogueRows": 1493,
+    "fixedSystemIds": [
+      1,
+      900002
+    ],
+    "fixedSystemCatalogueOverlapIds": [
+      900002
+    ],
+    "nativeAlternatePathIds": [
+      445
+    ],
+    "remainingMissingModelIds": [
+      432,
+      433,
+      434,
+      437
+    ]
+  },
+  "fixtureSpatialMetadataSha256": "5aecabf8075cb2cf871198968e502097bbbaddfe35b7b8e3fa471039c7bada89"
 }

@@ -1,0 +1,38 @@
+[
+  {
+    "file": "mysekaiFixtures.json",
+    "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtures.json",
+    "sha256": "0aae27644810409405a55ae0ba54dae96debe5d4d098b8bdf1c64e8c4b681086",
+    "records": 1781
+  },
+  {
+    "file": "mysekaiMaterials.json",
+    "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiMaterials.json",
+    "sha256": "04dc57bed5a89be9de72eaf091607d4b3b28e3ce1ccdb7943354f807adb1b751",
+    "records": 100
+  },
+  {
+    "file": "mysekaiBlueprints.json",
+    "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiBlueprints.json",
+    "sha256": "5fdb73ff67946d863864620a0aa6de972c2d7608db52bb517c1273f69b286941",
+    "records": 1734
+  },
+  {
+    "file": "mysekaiBlueprintMysekaiMaterialCosts.json",
+    "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiBlueprintMysekaiMaterialCosts.json",
+    "sha256": "a795c972e412e4c83d479184316389db0373849365c76b4abfedad0177571106",
+    "records": 4831
+  },
+  {
+    "file": "mysekaiFixtureMainGenres.json",
+    "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtureMainGenres.json",
+    "sha256": "764e7686d9f4b26cfef239cc96085df9fc794c7acd38796379c0a34aa4818818",
+    "records": 33
+  },
+  {
+    "file": "mysekaiFixtureSubGenres.json",
+    "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtureSubGenres.json",
+    "sha256": "f7c68574074c9b2429f985224241a031c097dab1d0c4f6e3f702e26e5c3a895e",
+    "records": 37
+  }
+]

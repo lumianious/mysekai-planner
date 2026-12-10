@@ -23,6 +23,10 @@ describe('catalogue model availability', () => {
   it('distinguishes extracted geometry from a schematic table before loading', () => {
     expect(getFixtureAppearance(7)).toMatchObject({ assetKey: 'table', geometryAvailable: true, label: '游戏模型 · 近似外观', rulesLabel: '规则待核验' })
     expect(getFixtureAppearance(15)).toMatchObject({ assetKey: 'lamp', geometryAvailable: true, label: '游戏模型 · 近似外观', rulesLabel: '规则待核验' })
+    expect(getFixtureAppearance(445)).toMatchObject({
+      assetKey: 'mysekai/fixture/mdl_cst0006_photo_type1stand1',
+      geometryAvailable: true,
+    })
     expect(getFixtureAppearance(-1)).toMatchObject({ geometryAvailable: false, label: '示意模型', rulesLabel: '规则待核验' })
     expect(useModelAvailability.getState().models.table?.status ?? 'idle').toBe('idle')
   })
@@ -36,14 +40,24 @@ describe('catalogue model availability', () => {
       expect(getFixtureAppearance(asset.fixtureId).geometryAvailable).toBe(false)
     }
     const coverage = getSpatialAssetCoverage()
-    expect(coverage.catalogueRevision).toBe('db430d712d9418d11977d7fa2b188b0babd30071')
-    expect(coverage.total).toBe(1414)
+    expect(coverage.catalogueRevision).toBe('100ea878981049c0666a165abd4400df36c5d664')
+    expect(coverage.total).toBe(1493)
+    expect(coverage.runtimeGeometry).toBe(1489)
+    expect(coverage.schematic).toBe(4)
+    expect(coverage.capturedSources).toBe(1489)
+    expect(coverage.uncaptured).toBe(4)
     expect(coverage.runtimeGeometry + coverage.schematic).toBe(coverage.total)
     expect(coverage.capturedSources + coverage.uncaptured).toBe(coverage.total)
     expect(coverage.appearanceVerified).toBe(0)
     expect(coverage.completeRulesVerified).toBe(0)
     expect(getSpatialSpec(7).assetKey).toBe('table')
     expect(getSpatialSpec(15).assetKey).toBe('lamp')
+    expect(SPATIAL_ASSET_MANIFEST.runtimeAssets).toHaveLength(1494)
+    expect(getRuntimeAsset(1)?.export?.model).toBe('model.fbx')
+    expect(getRuntimeAsset(900002)?.export?.model).toBe('model.fbx')
+    for (const fixtureId of [432, 433, 434, 437]) {
+      expect(getFixtureAppearance(fixtureId).geometryAvailable).toBe(false)
+    }
   })
 
   it('retries a failed request, applies manifest material bindings, and shares the cached template', async () => {
@@ -143,8 +157,8 @@ describe('catalogue model availability', () => {
       const mesh = loaded.children.find((node) => node.name === binding.name) as THREE.Mesh
       const material = mesh.material as THREE.MeshStandardMaterial
       expect(material.map).toBe(texture)
-      expect(material.alphaTest).toBe(binding.alphaTest)
-      expect(material.transparent).toBe(binding.transparent)
+      expect(material.alphaTest).toBe(binding.alphaTest ?? 0)
+      expect(material.transparent).toBe(binding.transparent ?? false)
     }
   })
 

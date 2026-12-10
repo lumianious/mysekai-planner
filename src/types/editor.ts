@@ -19,7 +19,7 @@ export interface Fixture {
   assetbundleName: string               // CDN 缩略图路径段
   gridSize: GridSize                    // 占地尺寸（格子数）
   colorCode: string                     // 颜色代码（可能为空）
-  mysekaiFixtureType: 'normal' | 'system' | 'surface_appearance'
+  mysekaiFixtureType: 'normal' | 'system' | 'surface_appearance' | 'plant' | 'house_plant' | 'custom' | 'canvas' | 'gate'
   mysekaiFixtureMainGenreId: number     // 主分类 FK（12=道 13=柵 31=カラータイル）
   mysekaiFixtureSubGenreId: number      // 子分类 FK
   // 交互句柄类型 — 用于 Brush 工具决定拖拽画刷 vs 线工具
@@ -46,7 +46,7 @@ export interface Fixture {
     | 'wall_appearance'
     | 'road'
     | 'floor_appearance'
-  mysekaiFixturePutType: 'none' | 'put_base' | 'put_target'
+  mysekaiFixturePutType: 'none' | 'put_base' | 'put_either' | 'put_target'
   firstPutCost?: number  // 占用 putCostLimit 的硬上限（gate/house 通常为 0）
   secondPutCost?: number // 第二次起的放置成本（暂未使用）
 }

@@ -62,24 +62,29 @@ without permitting additions or changing surviving objects. Stable IDs
 increase large blueprint lengths, so dense layouts should be shared as copied
 codes rather than short URLs.
 
-Catalogue footprints are bundled from master revision
-`db430d712d9418d11977d7fa2b188b0babd30071`; classification and material data load
-from that same revision. The selected snapshot contains 1,414 outdoor catalogue
-entries and 94 outdoor system records. This is a pinned development baseline,
-not a claim of current or verified model coverage. Source hashes and counts are
-in `src/data/snapshot/baseline.json`.
+Catalogue and classification data are pinned to master revision
+`100ea878981049c0666a165abd4400df36c5d664` (app 7.1.1, asset data .110). The
+snapshot contains 1,493 outdoor catalogue rows and 1,595 outdoor rows including
+102 system types. Gate ID 900002 is already part of the 1,493 catalogue rows;
+fixed house ID 1 is the separate system record. Source hashes and counts are in
+`src/data/snapshot/baseline.json`.
 
-The production [asset manifest](src/data/spatialAssets.json) accounts for the pinned
-1,414-fixture outdoor catalogue: 1,409 approximate native models across 1,392
-distinct model roots, with five schematic exceptions whose sources are absent
-from the pinned asset index (IDs 432, 433, 434, 437 and 445). The user accepted
-the table/lamp appearance for planning on October 9; exact shaders, lighting,
-emission, animation and road/fence connection behavior remain improvements.
-Placement rules remain provisional. Public thumbnails are unversioned references.
-Models and material-referenced textures load lazily from `public/spatial-assets`;
-the [offline conversion tools](scripts/spatial-assets/README.md) reproduce exports
-from hash-pinned roots and their dependency closures. The local generated library
-is about 241 MB; it is copied into the build, rather than eagerly loaded by the page.
+The production [asset manifest](src/data/spatialAssets.json) accounts for all
+1,493 catalogue rows: 1,489 have native geometry and four remain schematic (IDs
+432, 433, 434 and 437). It also includes the fixed house model. The 79 added
+catalogue models, selected fence/road assets, fixed house and gate, and the
+alternate-path model for ID 445 use authenticated .110 GLBs, textures and local
+PNG thumbnails. Unchanged model rows retain their earlier per-model source
+digests; source revisions are recorded separately in the manifest and
+[conversion provenance](docs/research/issue-4-native-assets-provenance.json).
+The [full-library FBXLoader report](docs/research/issue-4-fbxloader-check.json)
+passed for all 1,473 unique model files across 1,490 exported runtime rows,
+including all 2,174 declared material-texture bindings. The largest model or
+texture file is 389,784 bytes.
+The [spatial asset workflow](scripts/spatial-assets/README.md) reproduces and
+checks these files from the pinned inputs. Shader/lighting appearance and
+placement rules remain approximate or provisional. Models and their material
+textures load lazily from `public/spatial-assets`.
 See [prototype evidence](prototypes/spatial/README.md) and the
 [material audit](prototypes/spatial/assets/material-audit.json). The separate
 prototype remains an assessment reference; production commands live in

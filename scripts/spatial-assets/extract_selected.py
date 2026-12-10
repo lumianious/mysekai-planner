@@ -4,6 +4,8 @@ This module contains the shared native-export routine used by the bulk builder
 and the selected offline reproduction command. It never downloads bundles.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import importlib.metadata
@@ -14,9 +16,6 @@ import os
 import re
 import tempfile
 from pathlib import Path, PurePosixPath
-
-from unity_rs import UnityRs
-
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = ROOT / "src" / "data" / "spatialAssets.json"
@@ -271,6 +270,8 @@ def _prefab_path(studio: UnityRs, bundle_obj, bundle_name: str, expected: str | 
 
 def extract_asset(asset: dict, files: list[tuple[str, bytes]]) -> tuple[dict[str, bytes], dict]:
     """Return selected prefab files and its native hierarchy metadata."""
+    from unity_rs import UnityRs
+
     source = asset["source"]
     bundle_name = source["bundleName"]
     root_bytes = next((data for name, data in files if name == bundle_name), None)
