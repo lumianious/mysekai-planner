@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Fixture, PlacedEdge, PlacedItem, SceneDocument } from '../../types/editor'
 import { commitSceneDocument, useEditorStore } from '../../stores/editorStore'
-import { deriveElevations, getSpatialSpec, listEligibleSupports, registerSpatialFixtures } from '../../spatial/scene'
+import { deriveElevations, deriveGridBottomLevels, getPlacementRuleLabel, getSpatialSpec, listEligibleSupports, registerSpatialFixtures } from '../../spatial/scene'
+import { spatialErrorMessage } from '../../spatial/sceneErrors'
 import { destinationFields, overlappingItems, planCommand, planErase, planFence } from '../../spatial/interaction'
 import type { Destination, PreviewPlan } from '../../spatial/interaction'
 import { SpatialRenderer } from '../../spatial/renderer'
@@ -33,15 +34,6 @@ function sceneDocument(): SceneDocument {
 }
 function sameScene(a: SceneDocument, b: SceneDocument): boolean {
   return a.placedItems === b.placedItems && a.placedEdges === b.placedEdges && a.gridSize === b.gridSize && a.areaLevel === b.areaLevel
-}
-function sceneErrorCopy(error: string): string {
-  if (/capacity|putCost|placement cost/i.test(error)) return '放置容量不足，请删除物品或提高场地等级。'
-  if (/system item/i.test(error)) return '系统物品及其承托物品不能移动、删除或覆盖。'
-  if (/outside the grid|out.of.bounds|grid dimensions|area/i.test(error)) return '超出场地边界，请移到场地内。'
-  if (/coordinates|rotation/i.test(error)) return '请输入非负整数坐标；旋转角度须为 90° 的倍数。'
-  if (/occupy the same space|overlap|intersects placed edge|duplicate|already occupies/i.test(error)) return '空间被占用，请更换位置或先删除占用物品。'
-  if (/support|rest on/i.test(error)) return '承托面不完整或不支持该物品，请选择合适的承托物或地面。'
-  return '无法完成操作，请检查场地边界、占地和承托关系。'
 }
 function currentDestination(item: PlacedItem): Destination {
   return item.supportId ? { kind: 'support', id: item.supportId } : { kind: 'ground' }
@@ -78,7 +70,7 @@ type Pending = { plan: PreviewPlan; base: SceneDocument; kind: 'hover' | 'gestur
 
 function Appearance({ fixtureId }: { fixtureId: number }) {
   const appearance = getFixtureAppearance(fixtureId), status = useModelLoadState(fixtureId)
-  return <div className="spatial-appearance"><small>{appearance.label}</small><small>{appearance.rulesLabel}</small>
+  return <div className="spatial-appearance"><small>{appearance.label}</small><small>{getPlacementRuleLabel(fixtureId)}</small>
     {status === 'loading' && <small role="status">模型加载中…</small>}
     {status === 'error' && <div role="alert">模型加载失败，暂显示占位体。<button onClick={() => { void retryFixtureModel(fixtureId).catch(() => {}) }}>重试模型</button></div>}
   </div>
@@ -90,12 +82,14 @@ function SelectedPanel({ item, document, fixtures, close, destination, setDestin
 }) {
   const [x, setX] = useState(String(item.x)), [y, setY] = useState(String(item.y))
   const fixture = fixtures.get(item.fixtureId), height = deriveElevations(document.placedItems)[item.id] ?? 0
+  const gridBottom = deriveGridBottomLevels(document.placedItems)[item.id] ?? 0
+  const spec = getSpatialSpec(item.fixtureId)
   const support = item.supportId ? document.placedItems[item.supportId] : null
   return <section className="spatial-selection" aria-label="选中物品">
     <header><span>物品详情</span><button aria-label="关闭物品详情" onClick={close}>×</button></header>
     <div className="spatial-selection-title">{fixture && <img src={getThumbnailUrl(fixture.assetbundleName)} alt="游戏缩略图参考" referrerPolicy="no-referrer" />}<strong>{fixture?.name ?? '未知物品'}</strong></div>
     <Appearance fixtureId={item.fixtureId} />
-    <p data-testid="selection-height">{support ? `承托：${fixtures.get(support.fixtureId)?.name ?? '承托物'}` : '放置在地面'}<br />离地高度 {height.toFixed(2)}（暂定单位）</p>
+    <p data-testid="selection-height">{support ? `承托：${fixtures.get(support.fixtureId)?.name ?? '承托物'}` : '放置在地面'}<br />占用网格 Y{gridBottom}–{gridBottom + spec.gridHeight - 1} · 可视离地 {Number(height.toPrecision(6))} 场地单位（1格=0.25）</p>
     {support && <button onClick={() => select(support.id)}>选择承托物</button>}
     <div className="spatial-selection-actions"><button onClick={rotate} disabled={item.isSystem}>旋转</button><button onClick={remove} disabled={item.isSystem}>删除</button></div>
     {item.isSystem ? <small>系统物品不可编辑。</small> : <>
@@ -258,8 +252,13 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
   const heights = deriveElevations(placedItems)
   const previewItem = pending?.plan.rootId ? pending.plan.document.placedItems[pending.plan.rootId] : undefined
   const previewSupport = previewItem?.supportId ? pending?.plan.document.placedItems[previewItem.supportId] : null
-  let previewHeight = 0
-  if (previewItem && pending) { try { previewHeight = deriveElevations(pending.plan.document.placedItems)[previewItem.id] ?? 0 } catch { /* invalid support remains visibly rejected */ } }
+  let previewHeight = 0, previewGridBottom = 0
+  if (previewItem && pending) {
+    try {
+      previewHeight = deriveElevations(pending.plan.document.placedItems)[previewItem.id] ?? 0
+      previewGridBottom = deriveGridBottomLevels(pending.plan.document.placedItems)[previewItem.id] ?? 0
+    } catch { /* invalid support remains visibly rejected */ }
+  }
   const candidate: PlacedItem | null = activeId === null ? null : { id: '__placement__', fixtureId: activeId, x: 0, y: 0, rotation: previewRotation, layer: 'furniture', isSystem: false }
   return <div className="spatial-editor">
     <div className="spatial-view-controls" aria-label="视图控制">
@@ -280,19 +279,19 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
       <button aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}>帮助</button>
     </div>
     {(toolMode === 'stamp' || toolMode === 'brush') && activeId !== null && <div className="spatial-placement-info" aria-label="正在放置">
-      <span><strong>{fixtureMap.get(activeId)?.name ?? '物品'}</strong><small>{getFixtureAppearance(activeId).label} · {previewRotation}°</small></span>
+      <span><strong>{fixtureMap.get(activeId)?.name ?? '物品'}</strong><small>{getFixtureAppearance(activeId).label} · {getPlacementRuleLabel(activeId)} · {previewRotation}°</small></span>
       {candidate && <DestinationSelect label="放置目的地" value={toolMode === 'brush' ? { kind: 'ground' } : placementDestination} onChange={(value) => { cancel(); setPlacementDestination(value) }} supports={supportOptions(document, candidate)} fixtures={fixtureMap} disabled={toolMode === 'brush'} />}
       <button onClick={stopTool}>完成放置</button><button onClick={stopTool}>取消</button>
     </div>}
     {pending && <div className="spatial-preview-info" role="status" aria-label="操作预览">
-      <span>{previewItem ? `${pending.kind === 'form' ? '移动预览' : '预览'}：${previewSupport ? fixtureMap.get(previewSupport.fixtureId)?.name ?? '承托物' : '地面'} · 离地 ${previewHeight.toFixed(2)}（暂定单位）` : `预览：${pending.plan.affectedIds.length} 个物品 / 围栏`}
+      <span>{previewItem ? `${pending.kind === 'form' ? '移动预览' : '预览'}：${previewSupport ? fixtureMap.get(previewSupport.fixtureId)?.name ?? '承托物' : '地面'} · 网格 Y${previewGridBottom} · 可视离地 ${Number(previewHeight.toPrecision(6))} 场地单位` : `预览：${pending.plan.affectedIds.length} 个物品 / 围栏`}
         {previewItem && (pending.kind === 'hover' ? placementDestination : gestureRef.current && gestureRef.current.kind !== 'pan' ? gestureRef.current.destination : moveDestination).kind === 'auto' && ' · 自动选择'}
         {pending.plan.affectedIds.length > 1 && ` · 影响 ${pending.plan.affectedIds.length} 个物品 / 围栏`}
-        {!pending.plan.ok && <strong> · {sceneErrorCopy(pending.plan.error ?? '')} 此次操作不会保存。</strong>}
+        {!pending.plan.ok && <strong> · {spatialErrorMessage(pending.plan.error ?? '')} 此次操作不会保存。</strong>}
       </span>
       {pending.kind === 'form' && <><button disabled={!pending.plan.ok} onClick={commitPending}>确认移动</button><button onClick={cancel}>取消移动</button></>}
     </div>}
-    {(error || (assetError && failedModels)) && <div className="spatial-error" role="alert">{error ? sceneErrorCopy(error) : '模型加载失败，暂显示占位体。请在目录或物品详情中重试。'}<button aria-label="关闭提示" onClick={() => { useEditorStore.setState({ sceneError: null }); setAssetError(null) }}>×</button></div>}
+    {(error || (assetError && failedModels)) && <div className="spatial-error" role="alert">{error ? spatialErrorMessage(error) : '模型加载失败，暂显示占位体。请在目录或物品详情中重试。'}<button aria-label="关闭提示" onClick={() => { useEditorStore.setState({ sceneError: null }); setAssetError(null) }}>×</button></div>}
     <div className="spatial-canvas-body">
       <div className="spatial-stage" ref={hostRef} aria-label="规划画布" data-pixels-per-cell={camera?.pixelsPerCell} data-camera-target={camera?.target.join(',')} data-view={camera?.view}
         onContextMenu={(event) => event.preventDefault()}
@@ -383,7 +382,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
         <p>选择物品后拖动；放置模式点击空位，可连续放置。移动默认保留当前承托面；在详情中选择地面、其他承托物或自动选择。精确位置可预览后确认。</p>
         <p>画刷、围栏转角、擦除和拖动在松开时一起保存；无效操作全部拒绝。Esc、取消、换工具、第二根手指和失去焦点都会取消当前预览，不改变设计或撤销记录。</p>
         <p>手机单指编辑，双指平移和缩放。滚轮缩放；右键 / Alt 拖动平移。R 旋转，方向键微调，画布内 Tab 或“同位置物品”切换重叠物品，Ctrl / ⌘ Z 撤销。</p>
-        <p>转换模型采用静态近似外观，细节可后续改进；承托规则、尺寸比例与围栏连接仍待核验。尚未转换的物品显示示意模型。聚焦设计忽略系统物品；聚焦选中包含子物品。</p>
+        <p>场地占地、承托格、叠放高度和 15 格高度上限按 7.1.1 数据校验。模型采用近似外观，尚未转换的物品显示示意模型。聚焦设计忽略系统物品；聚焦选中包含承托物品。</p>
         <small>100% 对应桌面 24 像素 / 格，手机 20 像素 / 格。</small>
       </section>}
     </div>

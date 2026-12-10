@@ -8,6 +8,7 @@ import { PINNED_FIXTURES } from '../../data/fixtures'
 import { registerSpatialFixtures } from '../../spatial/scene'
 
 beforeEach(() => {
+  registerSpatialFixtures(new Map(PINNED_FIXTURES.map((entry) => [entry.id, entry])))
   useEditorStore.setState({
     areaLevel: 1,
     gridSize: { width: 36, depth: 36 },
@@ -37,7 +38,7 @@ describe('apply spatial blueprint', () => {
     expect(useEditorStore.getState().placedItems).toBe(before.placedItems)
     expect(useEditorStore.getState().inventory).toBe(before.inventory)
     expect(useEditorStore.temporal.getState().futureStates).toBe(future)
-    expect(useEditorStore.getState().sceneError).toMatch(/capacity/)
+    expect(useEditorStore.getState().sceneError).toMatch(/容量不足/)
     registerSpatialFixtures(new Map(PINNED_FIXTURES.map((entry) => [entry.id, entry])))
   })
   it('imports a validated support graph with stable ids and clears history', () => {
@@ -75,6 +76,6 @@ describe('apply spatial blueprint', () => {
     applyBlueprint(blueprint({ [table.id]: table, [lamp.id]: lamp }))
 
     expect(useEditorStore.getState().placedItems).toBe(previous)
-    expect(useEditorStore.getState().sceneError).toMatch(/cannot rest on fixture/)
+    expect(useEditorStore.getState().sceneError).toMatch(/supported under every occupied cell/)
   })
 })

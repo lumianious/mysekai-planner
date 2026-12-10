@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Fixture, PlacedEdge, SceneDocument } from '../../types/editor'
+import type { PlacedEdge, SceneDocument } from '../../types/editor'
+import { PINNED_FIXTURES } from '../../data/fixtures'
 import { registerSpatialFixtures, executeSpatialCommand } from '../scene'
 import {
   destinationFields,
@@ -21,25 +22,7 @@ function place(scene: SceneDocument, id: string, fixtureId: number, x: number, y
   return result.document
 }
 
-function fixture(id: number, width = 1, depth = 1): Fixture {
-  return {
-    id,
-    name: `fixture-${id}`,
-    pronunciation: '',
-    assetbundleName: `fixture-${id}`,
-    gridSize: { width, depth },
-    colorCode: '',
-    mysekaiFixtureType: 'normal',
-    mysekaiFixtureMainGenreId: 1,
-    mysekaiFixtureSubGenreId: 1,
-    mysekaiFixtureHandleType: 'none',
-    mysekaiSettableSiteType: 'home',
-    mysekaiSettableLayoutType: 'floor',
-    mysekaiFixturePutType: 'none',
-  }
-}
-
-beforeEach(() => registerSpatialFixtures(new Map([[900, fixture(900, 2, 1)]])))
+beforeEach(() => registerSpatialFixtures(new Map(PINNED_FIXTURES.map((fixture) => [fixture.id, fixture]))))
 
 describe('spatial interaction plans', () => {
   it('maps explicit destinations to command fields while auto placement keeps its default', () => {
@@ -139,7 +122,7 @@ describe('spatial interaction plans', () => {
   it('plans subtree and edge erasure together, but refuses a partial erase containing a system item', () => {
     let scene = place(emptyScene(), 'table', 7, 1, 1)
     scene = place(scene, 'lamp', 15, 1, 1)
-    scene = place(scene, 'system', 999, 5, 5, true)
+    scene = place(scene, 'system', 900002, 1, 5, true)
     scene = {
       ...scene,
       placedEdges: { fence: { id: 'fence', fixtureId: 116, x: 8, y: 8, orientation: 'h' } },
@@ -170,7 +153,7 @@ describe('spatial interaction plans', () => {
     const scene: SceneDocument = {
       ...emptyScene(),
       placedItems: {
-        rotated: { id: 'rotated', fixtureId: 900, x: 2, y: 2, rotation: 90, layer: 'furniture', isSystem: false },
+        rotated: { id: 'rotated', fixtureId: 183, x: 2, y: 2, rotation: 90, layer: 'furniture', isSystem: false },
       },
     }
 

@@ -18,6 +18,8 @@ async function freshStoreWithLocalStorage(seedState?: Record<string, unknown>) {
     )
   }
   vi.resetModules()
+  const spatialMetadata = await import('../spatial/fixtureSpatialMetadata')
+  await spatialMetadata.loadFixtureSpatialMetadata()
   const mod = await import('../stores/editorStore')
   const anyStore = mod.useEditorStore as unknown as {
     persist?: { rehydrate?: () => Promise<void> | void }
@@ -35,7 +37,7 @@ function baseSeed() {
     placedItems: {
       [SEED_ITEM_ID]: {
         id: SEED_ITEM_ID,
-        fixtureId: 1,
+        fixtureId: 6,
         x: 10,
         y: 10,
         rotation: 0,
@@ -95,7 +97,7 @@ describe('temporal composition survives persist rehydrate', () => {
     const mod = await freshStoreWithLocalStorage(baseSeed())
     mod.useEditorStore.getState().placeItem({
       fixtureId: 222,
-      // The pinned seed fixture 1 occupies 12×12 cells from (10,10).
+      // Fixture 6 occupies 4×6 cells from (10,10).
       x: 26,
       y: 26,
       rotation: 0,

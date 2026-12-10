@@ -193,7 +193,7 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
 
     expect(screen.getByRole('button', { name: /原生桌，游戏模型 · 近似外观/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /示意桌，示意模型/ })).toBeTruthy()
-    expect(screen.getAllByText('规则待核验').length).toBeGreaterThan(0)
+    expect(screen.getByText('空间规则数据未加载')).toBeTruthy()
     expect(screen.getByText(/可用模型 \d+\/\d+ 件 · 来源已捕获 \d+ 件/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /仅显示可用游戏模型/ }))
@@ -209,8 +209,8 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
       </Tooltip.Provider>,
     )
 
-    expect(screen.getByRole('button', { name: /原生桌，游戏模型 · 近似外观，规则待核验/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /示意桌，示意模型，规则待核验/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /原生桌，游戏模型 · 近似外观，可承托 · 不可叠放/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /示意桌，示意模型，空间规则数据未加载/ })).toBeTruthy()
   })
 
   it('CatalogItem separates thumbnail failure from model failure and retries an errored model', () => {

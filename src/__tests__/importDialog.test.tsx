@@ -39,7 +39,7 @@ function makeItem(overrides: Partial<PlacedItem> = {}): PlacedItem {
 }
 
 function validCode() {
-  const item = makeItem({ fixtureId: 99, x: 5, y: 6 })
+  const item = makeItem({ fixtureId: 6, x: 5, y: 6 })
   return encodeBlueprint({
     placedItems: { [item.id]: item },
     placedEdges: {},
@@ -76,13 +76,13 @@ describe('ImportButton + ImportDialog', () => {
     const state = useEditorStore.getState()
     const items = Object.values(state.placedItems)
     expect(items).toHaveLength(1)
-    expect(items[0].fixtureId).toBe(99)
+    expect(items[0].fixtureId).toBe(6)
     expect(state.areaLevel).toBe(2)
     expect(state.inventory).toEqual({ 71: 8 })
   })
 
   it('non-empty store + valid code + 替换: overwrites', async () => {
-    const existing = makeItem({ fixtureId: 1 })
+    const existing = makeItem({ fixtureId: 6 })
     useEditorStore.setState({ placedItems: { [existing.id]: existing } })
 
     render(<ImportButton />)
@@ -99,11 +99,11 @@ describe('ImportButton + ImportDialog', () => {
     const state = useEditorStore.getState()
     const items = Object.values(state.placedItems)
     expect(items).toHaveLength(1)
-    expect(items[0].fixtureId).toBe(99)
+    expect(items[0].fixtureId).toBe(6)
   })
 
   it('取消 on confirm dialog: store unchanged, dialogs closed', async () => {
-    const existing = makeItem({ fixtureId: 1 })
+    const existing = makeItem({ fixtureId: 6 })
     useEditorStore.setState({ placedItems: { [existing.id]: existing } })
 
     render(<ImportButton />)
@@ -121,11 +121,11 @@ describe('ImportButton + ImportDialog', () => {
     expect(state.placedItems[existing.id]).toBeDefined()
     const items = Object.values(state.placedItems)
     expect(items).toHaveLength(1)
-    expect(items[0].fixtureId).toBe(1)
+    expect(items[0].fixtureId).toBe(6)
   })
 
   it('malformed code: inline error shown, dialog stays open, store unchanged', async () => {
-    const existing = makeItem({ fixtureId: 1 })
+    const existing = makeItem({ fixtureId: 6 })
     useEditorStore.setState({ placedItems: { [existing.id]: existing } })
 
     render(<ImportButton />)
@@ -157,7 +157,7 @@ describe('ImportButton + ImportDialog', () => {
   })
 
   it('explains an unsupported version and keeps the current design unchanged', async () => {
-    const existing = makeItem({ fixtureId: 1 })
+    const existing = makeItem({ fixtureId: 6 })
     useEditorStore.setState({ placedItems: { [existing.id]: existing } })
 
     render(<ImportButton />)
