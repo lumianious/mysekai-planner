@@ -127,7 +127,3 @@ export async function validate(job) {
     fbxSkinnedMeshes:(()=>{let n=0;fbx.traverse(m=>{if(m.isSkinnedMesh)n++});return n})(),
     passed:runtimeValid&&exactParity};
 }
-
-
-
-\n

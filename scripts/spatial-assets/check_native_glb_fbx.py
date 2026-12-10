@@ -115,6 +115,3 @@ if __name__=='__main__':
             (directory/'export.json').write_text(json.dumps(export,indent=2),encoding='utf-8')
     accepted=lambda row: row.get('runtimeValid',False) if args.runtime_acceptance else row.get('passed',False)
     sys.exit(0 if all(accepted(row) for row in report) else 1)
-
-
-\n
