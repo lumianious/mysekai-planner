@@ -8,7 +8,7 @@
   "baselineCommit": "3506d25b79f7c591f0de43a8c364e4f7742dcda0",
   "baselineGitBlobSha256": "160f97f086a90cdddf3bccba11c33a10d0720447e27e72fae2561530013fe86f",
   "groups": {
-    "fixed": 2,
+    "fixed": 3,
     "road": 26,
     "fence": 7,
     "alternate": 1,
@@ -4124,6 +4124,269 @@
       },
       "glbImageUris": [
         "texture/0.png"
+      ]
+    },
+    {
+      "id": 136,
+      "assetbundleName": "mdl_ext0001_house_house1",
+      "groups": [
+        "fixed"
+      ],
+      "assets": {
+        "model": {
+          "path": "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1.asset.json",
+          "local": "136/model.asset.json",
+          "sha256": "140cf4a3db937229964adf1549c534b99007469ceaaeaa35ba4e43d181d4ebf2",
+          "size": 5475,
+          "fingerprint": "235d8628ea741ac9be2964d4197086721c01ceedb9f04c9fd354c17a0d52e7ee",
+          "form": "fixture-model",
+          "sources": [
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-5881235828558703716",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-8109424725241959444",
+              "class": "MonoBehaviour"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-7625205548952314948",
+              "class": "Texture2D"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-7588101650776385473",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-7464598355899303602",
+              "class": "Mesh"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-6891607075389047843",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-6836381542132676782",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-6591899974449149383",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-6571563314269297501",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-5955247454377216551",
+              "class": "MonoBehaviour"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-5865649664194145742",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-5618337878319643085",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-5345328863646751540",
+              "class": "Texture2D"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-3428144010443578821",
+              "class": "SkinnedMeshRenderer"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-3091067137920860486",
+              "class": "Material"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-2921494589943361481",
+              "class": "NavMeshObstacle"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-2856275232249755957",
+              "class": "SkinnedMeshRenderer"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-666675052221526073",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "-250820489357509494",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "909312463482644203",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "1139345638673604256",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "1625843847445292419",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "2263832834402908635",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "2598748998967508352",
+              "class": "NavMeshObstacle"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "2849069945958553774",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "3249993629029338664",
+              "class": "MeshCollider"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "4747812241032865455",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "4856148062632524274",
+              "class": "Mesh"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "5308108350354757115",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "5909440492512169782",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "6566479305690775448",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "6817761008878089411",
+              "class": "MonoBehaviour"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "6897190763278706560",
+              "class": "Animator"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "7033109144865683328",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "7073202159422501235",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "7697663023524641145",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "7815849758333982892",
+              "class": "Transform"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "8074716315003678877",
+              "class": "GameObject"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "8292232487919295967",
+              "class": "Material"
+            },
+            {
+              "bundle": "mysekai/fixture/mdl_ext0001_house_house1",
+              "path_id": "8581813374196858924",
+              "class": "NavMeshObstacle"
+            },
+            {
+              "bundle": "mysekai/shader",
+              "path_id": "-7991568628954730808",
+              "class": "Shader"
+            },
+            {
+              "bundle": "mysekai/shader",
+              "path_id": "-5041190957971276930",
+              "class": "Shader"
+            }
+          ],
+          "members": [
+            {
+              "path": "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1/model.glb",
+              "local": "136/model.glb",
+              "sha256": "af11ef15b8a5b016c6147ad6091d042cb27c2ff4d8245ae9d3accb271d1af087",
+              "size": 542220,
+              "role": "model"
+            },
+            {
+              "path": "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1/texture/0.png",
+              "local": "136/texture/0.png",
+              "sha256": "aabc33e4fea18a8b590039f3d167548477f024b931866f7b021de4544d5ba251",
+              "size": 1585,
+              "role": "texture/0"
+            },
+            {
+              "path": "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1/texture/1.png",
+              "local": "136/texture/1.png",
+              "sha256": "a5f680aff31b5adb79c9d3c6a795e6c9d40feca91b702e3e9bef41f42b37b7d1",
+              "size": 68942,
+              "role": "texture/1"
+            },
+            {
+              "path": "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1/attach-points.json",
+              "local": "136/attach-points.json",
+              "sha256": "b157421721c69479224543c724200b1988094ffe851dce0df2135ce9a1a94981",
+              "size": 366,
+              "role": "attach-points"
+            }
+          ]
+        }
+      },
+      "glbImageUris": [
+        "texture/0.png",
+        "texture/1.png"
       ]
     },
     {

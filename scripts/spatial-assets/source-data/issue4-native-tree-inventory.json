@@ -5,10 +5,10 @@
   "canonicalTreeRevision": "a0581667198e822bcac4746ae83378e6b2edaf4c012a036fa9081fe49d3acb6d",
   "masterSha256": "0aae27644810409405a55ae0ba54dae96debe5d4d098b8bdf1c64e8c4b681086",
   "masterCommit": "100ea878981049c0666a165abd4400df36c5d664",
-  "scope": "1493 outdoor non-system rows including gate 900002, plus fixed house 1",
+  "scope": "1,493 outdoor non-system catalogue rows including gate 900002, plus fixed system houses 1 and 136",
   "evidence": "Exact archive path presence and published byte lengths. See index.json for locally authenticated bulk media members.",
   "counts": {
-    "normal": 1489,
+    "normal": 1490,
     "absent": 4,
     "alternate": 1
   },
@@ -3815,6 +3815,26 @@
           }
         }
       ]
+    },
+    {
+      "id": 136,
+      "assetbundleName": "mdl_ext0001_house_house1",
+      "outdoorNonSystem": false,
+      "fixed": true,
+      "normalModelRoot": "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1",
+      "modelStatus": "normal",
+      "exactNameCanonicalModelRoots": [
+        "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1"
+      ],
+      "modelManifest": {
+        "path": "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1.asset.json",
+        "size": 5475
+      },
+      "model": {
+        "path": "mysekai/fixture/mdl_ext0001_house_house1/mdl_ext0001_house_house1/model.glb",
+        "size": 542220
+      },
+      "thumbnails": []
     },
     {
       "id": 141,

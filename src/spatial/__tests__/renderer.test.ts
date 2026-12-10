@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Object3D } from 'three'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import * as THREE from 'three'
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js'
 import type { Fixture, PlacedEdge, PlacedItem, SceneDocument } from '../../types/editor'
 import { DESIGN_STORAGE_KEY } from '../../persistence/storageKey'
 import { useEditorStore } from '../../stores/editorStore'
@@ -80,8 +83,149 @@ function item(id: string, fixtureId: number, x: number, y: number, options: { sy
   }
 }
 
-function edge(id: string, x: number, y: number, orientation: PlacedEdge['orientation'] = 'h'): PlacedEdge {
-  return { id, fixtureId: 116, x, y, orientation }
+function edge(id: string, x: number, y: number, orientation: PlacedEdge['orientation'] = 'h', fixtureId = 116): PlacedEdge {
+  return { id, fixtureId, x, y, orientation }
+}
+
+const FENCE_VARIANTS = [
+  'center', 'center_up', 'center_down', 'right', 'right_up', 'right_down', 'left', 'left_up', 'left_down',
+  'default', 'short_right', 'short_left', 'short_center_up', 'short_center_down',
+  'short_right_up', 'short_right_down', 'short_left_up', 'short_left_down',
+] as const
+
+function nativeFenceModel(): THREE.Group {
+  const root = new THREE.Group()
+  for (const name of FENCE_VARIANTS) {
+    const isPole = !name.startsWith('short') && name !== 'default'
+    const length = name === 'default' ? 0.5 : name.startsWith('short') ? 0.25 : 0.07
+    const geometry = new THREE.BoxGeometry(length, isPole ? 0.4 : 0.28, 0.02)
+    const material = new THREE.MeshStandardMaterial({ color: '#888888' })
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.name = name
+    mesh.userData.fenceKind = isPole ? 'pole' : 'wing'
+    mesh.visible = name === 'left' || name === 'right' || name === 'default'
+    if (name === 'left') mesh.position.x = 0.25
+    if (name === 'right') mesh.position.x = -0.25
+    if (name === 'short_left') mesh.position.x = 0.125
+    if (name === 'short_right') mesh.position.x = -0.125
+    if (name === 'center_up') mesh.position.z = 0.25
+    if (name === 'center_down') mesh.position.z = -0.25
+    if (name === 'short_center_up') { mesh.position.z = 0.125; mesh.rotation.y = -Math.PI / 2 }
+    if (name === 'short_center_down') { mesh.position.z = -0.125; mesh.rotation.y = Math.PI / 2 }
+    if (name.includes('_up')) mesh.position.z = 0.25
+    if (name.includes('_down')) mesh.position.z = -0.25
+    if (name.startsWith('short_') && name.includes('_up')) mesh.position.z = 0.125
+    if (name.startsWith('short_') && name.includes('_down')) mesh.position.z = -0.125
+    if (name.includes('right_up') || name.includes('right_down')) mesh.position.x = -0.25
+    if (name.includes('left_up') || name.includes('left_down')) mesh.position.x = 0.25
+    root.add(mesh)
+  }
+  return root
+}
+
+function loadPublishedFenceModel(fixtureId: number): THREE.Group {
+  const asset = getRuntimeAsset(fixtureId)
+  const directory = asset?.key.split('/').pop()
+  const modelFile = asset?.export?.model
+  if (!directory || !modelFile) throw new Error(`Fence ${fixtureId} has no published model`)
+  const filename = resolve('public/spatial-assets', directory, modelFile)
+  const buffer = readFileSync(filename)
+  const textureLoader = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockImplementation(() => new THREE.Texture())
+  try {
+    return new FBXLoader().parse(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength), `${dirname(filename)}\\`)
+  } finally {
+    textureLoader.mockRestore()
+  }
+}
+
+function roadModel(sourceMap = new THREE.Texture()): THREE.Group {
+  const root = new THREE.Group()
+  for (const [x, z] of [[-0.125, -0.125], [-0.125, 0.125], [0.125, -0.125], [0.125, 0.125]]) {
+    const materials = ['RD', 'LD', 'RU', 'LU'].map((corner) => {
+      const material = new THREE.MeshStandardMaterial({ map: sourceMap })
+      material.name = `mat_test_road_${corner}`
+      return material
+    })
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.008, 0.25), materials)
+    mesh.name = `road-cell-${x > 0 ? 1 : 0}-${z > 0 ? 1 : 0}`
+    mesh.position.set(x, 0, z)
+    root.add(mesh)
+  }
+  return root
+}
+
+function visibleVariantNames(root: THREE.Object3D): string[] {
+  const visible: string[] = []
+  root.traverse((node) => { if (FENCE_VARIANTS.includes(node.name as typeof FENCE_VARIANTS[number]) && node.visible) visible.push(node.name) })
+  return visible.sort()
+}
+
+function fenceAssemblies(renderer: SpatialRenderer): THREE.Group[] {
+  const result: THREE.Group[] = []
+  sceneAccess(renderer).edges.traverse((node) => {
+    if (node.userData.fenceVertexKey) result.push(node as THREE.Group)
+  })
+  return result
+}
+
+function roadCell(renderer: SpatialRenderer, itemId: string, cellName: string): THREE.Mesh {
+  let result: THREE.Mesh | null = null
+  sceneAccess(renderer).items.get(itemId)?.group.traverse((node) => {
+    if (node instanceof THREE.Mesh && node.name === cellName) result = node
+  })
+  if (!result) throw new Error(`Road cell ${cellName} was not rendered for ${itemId}`)
+  return result
+}
+
+function edgeBetween(id: string, a: [number, number], b: [number, number], fixtureId = 116): PlacedEdge {
+  return a[1] === b[1]
+    ? edge(id, Math.min(a[0], b[0]), a[1], 'h', fixtureId)
+    : edge(id, a[0], Math.min(a[1], b[1]), 'v', fixtureId)
+}
+
+function rotatePoint(point: [number, number], quarterTurns: number, origin: [number, number]): [number, number] {
+  let [x, y] = [point[0] - origin[0], point[1] - origin[1]]
+  for (let index = 0; index < quarterTurns; index++) [x, y] = [-y, x]
+  return [x + origin[0], y + origin[1]]
+}
+
+function assertEdgesHaveContinuousWings(assemblies: THREE.Group[], edges: PlacedEdge[], boardSize: number): void {
+  const boxes: THREE.Box3[] = []
+  for (const assembly of assemblies) {
+    assembly.updateWorldMatrix(true, true)
+    assembly.traverse((node) => {
+      if (!(node instanceof THREE.Mesh) || !node.visible || !node.name.startsWith('short') && node.name !== 'default') return
+      node.geometry.computeBoundingBox()
+      if (node.geometry.boundingBox) boxes.push(node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld))
+    })
+  }
+
+  for (const placedEdge of edges) {
+    const startX = (placedEdge.x - boardSize / 2) * 0.25
+    const startZ = (placedEdge.y - boardSize / 2) * 0.25
+    const horizontal = placedEdge.orientation === 'h'
+    const axisStart = horizontal ? startX : startZ
+    const axisEnd = axisStart + 0.25
+    const lineCoordinate = horizontal ? startZ : startX
+    const segments = boxes.flatMap((box) => {
+      const minimum = horizontal ? box.min.x : box.min.z
+      const maximum = horizontal ? box.max.x : box.max.z
+      const crossMinimum = horizontal ? box.min.z : box.min.x
+      const crossMaximum = horizontal ? box.max.z : box.max.x
+      const crossCenter = (crossMinimum + crossMaximum) / 2
+      if (Math.abs(crossCenter - lineCoordinate) > 0.016) return []
+      const clippedStart = Math.max(axisStart, minimum)
+      const clippedEnd = Math.min(axisEnd, maximum)
+      return clippedEnd > clippedStart ? [[clippedStart, clippedEnd] as const] : []
+    }).sort((left, right) => left[0] - right[0])
+    let coveredUntil = axisStart
+    for (const [segmentStart, segmentEnd] of segments) {
+      if (segmentStart > coveredUntil + 1e-4) continue
+      coveredUntil = Math.max(coveredUntil, segmentEnd)
+      if (coveredUntil >= axisEnd - 1e-4) break
+    }
+    expect(coveredUntil, `edge ${placedEdge.id} must have no wing gap`).toBeGreaterThanOrEqual(axisEnd - 1e-4)
+  }
 }
 
 function scene(placedItems: PlacedItem[], placedEdges: PlacedEdge[] = [], size = 100): SceneDocument {
@@ -118,6 +262,14 @@ interface RendererPreviewAccess {
 
 function previewAccess(renderer: SpatialRenderer): RendererPreviewAccess {
   return renderer as unknown as RendererPreviewAccess
+}
+
+interface RendererSceneAccess extends RendererPreviewAccess {
+  edges: THREE.Group
+}
+
+function sceneAccess(renderer: SpatialRenderer): RendererSceneAccess {
+  return renderer as unknown as RendererSceneAccess
 }
 
 function previewObject(renderer: SpatialRenderer, id: string): THREE.Group {
@@ -291,6 +443,31 @@ describe('SpatialRenderer camera integration', () => {
     expect(localStorage.getItem(DESIGN_STORAGE_KEY)).toBe(designSaveBefore)
     expect(localStorage.getItem(CAMERA_VIEW_STORAGE_KEY)).not.toBeNull()
     expect(useEditorStore.temporal.getState().pastStates).toHaveLength(historyBefore)
+  })
+
+  it('loads both real fresh-editor system anchors by their distinct fixture IDs', async () => {
+    useEditorStore.getState().startEditor(5)
+    const store = useEditorStore.getState()
+    const fixedItems = Object.values(store.placedItems).filter((placedItem) => placedItem.isSystem)
+    expect(fixedItems.map((placedItem) => placedItem.fixtureId).sort((a, b) => a - b)).toEqual([136, 900002])
+
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync({
+      placedItems: store.placedItems, placedEdges: store.placedEdges,
+      gridSize: store.gridSize, areaLevel: store.areaLevel,
+    }, fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const houseAsset = getRuntimeAsset(136)
+    const gateAsset = getRuntimeAsset(900002)
+    expect(houseAsset?.export?.model).toBeTruthy()
+    expect(houseAsset?.key).not.toBe(getRuntimeAsset(1)?.key)
+    expect(loadGameModelMock).toHaveBeenCalledWith(houseAsset!.key)
+    expect(loadGameModelMock).toHaveBeenCalledWith(gateAsset!.key)
+    for (const placedItem of fixedItems) {
+      expect(sceneAccess(renderer).items.get(placedItem.id)?.group.userData.modelLoaded).toBe(true)
+    }
   })
 })
 
@@ -543,28 +720,233 @@ describe('SpatialRenderer scene previews', () => {
     expect(originalGroup.position.x).toBeCloseTo((10 + 0.5 - 50) * 0.25)
   })
 
-  it.each(['h', 'v'] as const)('renders the default native fence model on a %s edge', async (orientation) => {
+  it.each([111, 544, 560])('maps four atlas slots and refreshes native connection state for road %i', async (fixtureId) => {
+    loadGameModelMock.mockImplementation(async () => roadModel())
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    const firstRoad = item('road-a', fixtureId, 10, 10)
+    renderer.sync(scene([firstRoad]), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const cell = roadCell(renderer, 'road-a', 'road-cell-1-0')
+    const originalRoadGroup = sceneAccess(renderer).items.get('road-a')?.group
+    const materials = cell.material as THREE.MeshStandardMaterial[]
+    expect(materials).toHaveLength(4)
+    expect(materials[0].map?.repeat.toArray()).toEqual([0.5, 0.5])
+    expect(materials[0].map?.offset.toArray()).toEqual([0, 0])
+    expect(materials[0].alphaTest).toBe(0.5)
+    expect(materials[2].map?.offset.toArray()).toEqual([0.5, 0.5])
+    expect(materials[2].alphaTest).toBe(0.5)
+    expect(new Set(materials.map((material) => material.map)).size).toBe(4)
+
+    const neighbor = item('road-b', fixtureId, 12, 10)
+    renderer.sync(scene([firstRoad, neighbor]), fixtures, null)
+    expect(sceneAccess(renderer).items.get('road-a')?.group).toBe(originalRoadGroup)
+    expect(materials[0].map?.offset.toArray()).toEqual([0.5, 0.5])
+    expect(materials[2].alphaTest).toBe(0)
+    expect(materials[2].userData.roadConnections).toMatchObject({ R: true, U: true })
+
+    renderer.sync(scene([firstRoad]), fixtures, null)
+    expect(materials[0].map?.offset.toArray()).toEqual([0, 0])
+    expect(materials[2].alphaTest).toBe(0.5)
+
+    const rotated = { ...item('rotated-road', fixtureId, 10, 10), rotation: 90 as const }
+    const northNeighbor = item('north-road', fixtureId, 10, 12)
+    renderer.sync(scene([rotated, northNeighbor]), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const rotatedCell = roadCell(renderer, 'rotated-road', 'road-cell-1-1')
+    const rotatedMaterial = (rotatedCell.material as THREE.MeshStandardMaterial[])[2]
+    expect(rotatedMaterial.userData.roadConnections.R).toBe(true)
+    const worldCenter = rotatedCell.getWorldPosition(new THREE.Vector3())
+    expect(worldCenter.x).toBeCloseTo((10.5 - 50) * 0.25)
+    expect(worldCenter.z).toBeCloseTo((11.5 - 50) * 0.25)
+  })
+
+  it('keeps same-mesh road styles disconnected at mixed-style boundaries', async () => {
+    loadGameModelMock.mockImplementation(async () => roadModel())
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync(scene([item('road-soil', 111, 10, 10), item('road-red-tile', 544, 12, 10)]), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const boundary = roadCell(renderer, 'road-soil', 'road-cell-1-0')
+    const materials = boundary.material as THREE.MeshStandardMaterial[]
+    expect(materials[0].userData.roadConnections.R).toBe(false)
+    expect(materials[2].userData.roadConnections.R).toBe(false)
+    expect(materials[2].alphaTest).toBe(0.5)
+  })
+
+  it('disposes per-cell road texture transforms when a road is erased', async () => {
+    const sourceMap = new THREE.Texture()
+    const disposeSource = vi.spyOn(sourceMap, 'dispose')
+    loadGameModelMock.mockImplementation(async () => roadModel(sourceMap))
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync(scene([item('road', 111, 10, 10)]), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const roadTextures = new Set<THREE.Texture>()
+    sceneAccess(renderer).items.get('road')?.group.traverse((node) => {
+      if (node instanceof THREE.Mesh && Array.isArray(node.material)) {
+        node.material.forEach((material) => {
+          const map = (material as THREE.MeshStandardMaterial).map
+          if (map) roadTextures.add(map)
+        })
+      }
+    })
+    expect(roadTextures.size).toBe(16)
+    const disposeRoadTexture = [...roadTextures].map((texture) => vi.spyOn(texture, 'dispose'))
+    renderer.sync(scene([]), fixtures, null)
+
+    expect(disposeRoadTexture.every((dispose) => dispose.mock.calls.length === 1)).toBe(true)
+    expect(disposeSource).not.toHaveBeenCalled()
+  })
+
+  it.each(['h', 'v'] as const)('renders the native fence assembly on a %s edge', async (orientation) => {
     const asset = getRuntimeAsset(116)
     expect(asset?.export?.model).toBeTruthy()
     expect(getFixtureAppearance(116).assetKey).toBe(asset?.key)
-    const model = new THREE.Group()
-    model.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()))
-    loadGameModelMock.mockResolvedValue(model)
+    loadGameModelMock.mockImplementation(async () => nativeFenceModel())
     const host = makeHost()
     const { renderer } = createRenderer(host)
     renderer.sync(scene([], [edge(`fence-${orientation}`, 5, 7, orientation)]), fixtures, null)
-    const edgeGroup = (renderer as unknown as { edges: THREE.Group }).edges.children[0] as THREE.Group
     await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(loadGameModelMock).toHaveBeenCalledWith(asset!.key)
-    expect(edgeGroup.userData.modelLoaded).toBe(true)
-    expect(edgeGroup.position.x).toBeCloseTo((5 + (orientation === 'h' ? 0.5 : 0) - 50) * 0.25)
-    expect(edgeGroup.position.z).toBeCloseTo((7 + (orientation === 'v' ? 0.5 : 0) - 50) * 0.25)
-    const bounds = asset!.export!.bounds!
-    const nativeAlongX = bounds.max[0] - bounds.min[0] >= bounds.max[2] - bounds.min[2]
-    const shouldTurn = nativeAlongX ? orientation === 'v' : orientation === 'h'
-    const loadedModel = edgeGroup.children[0] as THREE.Group
-    expect(loadedModel.rotation.y).toBeCloseTo(shouldTurn ? Math.PI / 2 : 0)
+    expect(sceneAccess(renderer).edges.children[0].userData.instanceId).toBe(`fence-${orientation}`)
+    const assemblies = fenceAssemblies(renderer)
+    expect(assemblies).toHaveLength(2)
+    expect(assemblies.every((assembly) => assembly.userData.modelLoaded)).toBe(true)
+    expect(assemblies.map((assembly) => visibleVariantNames(assembly))).toContainEqual(['center', 'short_left'])
+    expect(assemblies.map((assembly) => visibleVariantNames(assembly))).toContainEqual(['center', 'short_right'])
+    for (const assembly of assemblies) {
+      const model = assembly.children.find((child) => child.userData.fenceConnections) as THREE.Group
+      expect(assembly.rotation.y).toBeCloseTo(orientation === 'v' ? -Math.PI / 2 : 0)
+      expect(model.scale.x).toBeCloseTo(0.5)
+    }
+  })
+
+  it.each([114, 115, 116, 117, 701, 702, 703])('keeps the published fence %i geometry continuous through editor junctions', async (fixtureId) => {
+    const prototype = loadPublishedFenceModel(fixtureId)
+    loadGameModelMock.mockImplementation(async () => prototype.clone(true) as THREE.Group)
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    const lTurns = Array.from({ length: 4 }, (_, rotation) => {
+      const origin: [number, number] = [2 + rotation * 4, 14]
+      const segments: [[number, number], [number, number]][] = [
+        [origin, [origin[0] + 1, origin[1]]],
+        [[origin[0] + 1, origin[1]], [origin[0] + 1, origin[1] + 1]],
+      ]
+      return segments.map(([start, end], index) => edgeBetween(
+        `turn-${rotation}-${index}`, rotatePoint(start, rotation, origin), rotatePoint(end, rotation, origin), fixtureId,
+      ))
+    }).flat()
+    const edges = [
+      edge('isolated', 22, 14, 'h', fixtureId), ...lTurns,
+      edge('straight-west', 4, 6, 'h', fixtureId), edge('straight-east', 5, 6, 'h', fixtureId),
+      edge('turn-horizontal', 10, 6, 'h', fixtureId), edge('turn-vertical', 11, 6, 'v', fixtureId),
+      edge('tee-west', 17, 6, 'h', fixtureId), edge('tee-east', 18, 6, 'h', fixtureId), edge('tee-north', 18, 6, 'v', fixtureId),
+      edge('cross-west', 24, 6, 'h', fixtureId), edge('cross-east', 25, 6, 'h', fixtureId),
+      edge('cross-south', 25, 5, 'v', fixtureId), edge('cross-north', 25, 6, 'v', fixtureId),
+    ]
+    renderer.sync(scene([], edges, 40), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const assemblies = fenceAssemblies(renderer)
+    expect(assemblies.every((assembly) => assembly.userData.modelLoaded)).toBe(true)
+    expect(new Set(assemblies.map((assembly) => `${assembly.userData.vertexX}:${assembly.userData.vertexZ}`)).size).toBe(assemblies.length)
+    assertEdgesHaveContinuousWings(assemblies, edges, 40)
+    expect(sceneAccess(renderer).edges.children.every((group) => group.children.some((child) => child.userData.hitTarget))).toBe(true)
+  })
+
+  it('keeps real mixed fence styles disconnected while drawing one coincident post', async () => {
+    const woodAsset = getRuntimeAsset(114)!
+    const ironAsset = getRuntimeAsset(116)!
+    const models = new Map([
+      [woodAsset.key, loadPublishedFenceModel(114)],
+      [ironAsset.key, loadPublishedFenceModel(116)],
+    ])
+    loadGameModelMock.mockImplementation(async (key) => models.get(key)!.clone(true) as THREE.Group)
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    const edges = [edge('wood-edge', 9, 10, 'h', 114), edge('iron-edge', 10, 10, 'v', 116)]
+    renderer.sync(scene([], edges, 24), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const shared = fenceAssemblies(renderer).filter((assembly) => assembly.userData.vertexX === 10 && assembly.userData.vertexZ === 10)
+    expect(shared).toHaveLength(2)
+    expect(shared.map((assembly) => assembly.userData.fenceConnections)).toContainEqual({ R: true, L: false, U: false, D: false })
+    expect(shared.map((assembly) => assembly.userData.fenceConnections)).toContainEqual({ R: false, L: true, U: false, D: false })
+    expect(shared.flatMap(visibleVariantNames).filter((name) => name === 'center')).toHaveLength(1)
+    expect(shared.flatMap(visibleVariantNames).filter((name) => name.startsWith('short_'))).toHaveLength(2)
+    expect(sceneAccess(renderer).edges.children.map((group) => group.userData.instanceId).sort()).toEqual(['iron-edge', 'wood-edge'])
+    assertEdgesHaveContinuousWings(fenceAssemblies(renderer), edges, 24)
+  })
+
+  it.each([
+    { name: 'isolated', edges: [edge('solo', 5, 5)], poles: 2, defaultWings: 0, shortWings: 2 },
+    { name: 'horizontal straight', edges: [edge('left', 5, 5), edge('right', 6, 5)], poles: 2, defaultWings: 1, shortWings: 2 },
+    { name: 'vertical straight', edges: [edge('south', 5, 4, 'v'), edge('north', 5, 5, 'v')], poles: 2, defaultWings: 1, shortWings: 2 },
+    { name: 'L turn', edges: [edge('horizontal', 5, 5), edge('vertical', 6, 5, 'v')], poles: 3, defaultWings: 0, shortWings: 4 },
+    { name: 'T junction', edges: [edge('west', 5, 5), edge('east', 6, 5), edge('north', 6, 5, 'v')], poles: 4, defaultWings: 0, shortWings: 6 },
+    { name: 'cross', edges: [edge('west', 5, 5), edge('east', 6, 5), edge('south', 6, 4, 'v'), edge('north', 6, 5, 'v')], poles: 4, defaultWings: 1, shortWings: 8 },
+  ])('selects continuous native pole and wing pieces for a $name graph', async ({ edges, poles, defaultWings, shortWings }) => {
+    loadGameModelMock.mockImplementation(async () => nativeFenceModel())
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync(scene([], edges, 20), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const assemblies = fenceAssemblies(renderer)
+    const visibleNames = assemblies.flatMap(visibleVariantNames)
+    expect(visibleNames.filter((name) => name === 'center')).toHaveLength(poles)
+    expect(visibleNames.filter((name) => name === 'default')).toHaveLength(defaultWings)
+    expect(visibleNames.filter((name) => name.startsWith('short_') && !name.includes('_up') && !name.includes('_down') || name.startsWith('short_center_')))
+      .toHaveLength(shortWings)
+    expect(visibleNames.filter((name) => name === 'left' || name === 'right' || name.includes('right_up') || name.includes('left_up'))).toEqual([])
+    assertEdgesHaveContinuousWings(assemblies, edges, 20)
+  })
+
+  it('rotates L turns through four directions without gaps or duplicate posts', async () => {
+    loadGameModelMock.mockImplementation(async () => nativeFenceModel())
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    const origin: [number, number] = [10, 10]
+    const segments: [[number, number], [number, number]][] = [
+      [[10, 10], [11, 10]],
+      [[11, 10], [11, 11]],
+    ]
+
+    for (let rotation = 0; rotation < 4; rotation++) {
+      const edges = segments.map(([a, b], index) => edgeBetween(`turn-${rotation}-${index}`, rotatePoint(a, rotation, origin), rotatePoint(b, rotation, origin)))
+      renderer.sync(scene([], edges, 32), fixtures, null)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      const assemblies = fenceAssemblies(renderer)
+      const visibleNames = assemblies.flatMap(visibleVariantNames)
+      expect(assemblies).toHaveLength(3)
+      expect(visibleNames.filter((name) => name === 'center')).toHaveLength(3)
+      expect(visibleNames.filter((name) => name.startsWith('short_'))).toHaveLength(4)
+      expect(visibleNames.filter((name) => name === 'default')).toHaveLength(0)
+      assertEdgesHaveContinuousWings(assemblies, edges, 32)
+    }
+  })
+
+  it('keeps mixed fixture IDs disconnected and deterministically deduplicates coincident posts', async () => {
+    loadGameModelMock.mockImplementation(async () => nativeFenceModel())
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    const edges = [edge('a-soil', 9, 10, 'h', 114), edge('b-iron', 10, 10, 'v', 116)]
+    renderer.sync(scene([], edges, 24), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const assemblies = fenceAssemblies(renderer)
+    const shared = assemblies.filter((assembly) => assembly.userData.vertexX === 10 && assembly.userData.vertexZ === 10)
+    expect(shared).toHaveLength(2)
+    expect(shared.every((assembly) => assembly.userData.fenceConnections)).toBe(true)
+    expect(shared.reduce((count, assembly) => count + visibleVariantNames(assembly).filter((name) => name === 'center').length, 0)).toBe(1)
+    expect(shared.flatMap(visibleVariantNames).filter((name) => name.startsWith('short_'))).toHaveLength(2)
+    expect(sceneAccess(renderer).edges.children.map((group) => group.userData.instanceId).sort()).toEqual(['a-soil', 'b-iron'])
+    expect(sceneAccess(renderer).edges.children.every((group) => group.children.some((child) => child.userData.hitTarget))).toBe(true)
   })
 
   it('drops a late fence model after its edge has been removed', async () => {

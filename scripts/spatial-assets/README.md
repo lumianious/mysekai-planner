@@ -3,10 +3,10 @@
 `src/data/spatialAssets.json` covers the 1,493 outdoor catalogue rows. It keeps
 the original per-model provenance for unchanged 7.0.0.20 exports and adds the
 authenticated 7.1.0.110 native GLB exports for all 79 catalogue additions,
-house 1, gate 900002, the alternate-path model 445, seven fence assets, and 26
-road assets. Gate 900002 is already one of the 1,493 catalogue rows; house 1 is
-the additional fixed system row. The four remaining model exceptions are 432,
-433, 434 and 437. The checked-in source index and tree inventory contain the
+fixed houses 1 and 136, gate 900002, the alternate-path model 445, seven fence
+assets, and 26 road assets. Gate 900002 is already one of the 1,493 catalogue
+rows; houses 1 and 136 are distinct fixed system styles. The four remaining
+model exceptions are 432, 433, 434 and 437. The checked-in source index and tree inventory contain the
 exact .110 paths and SHA-256 digests.
 
 The new GLB exports use Blender 4.5.3 LTS and the production Three.js FBXLoader.
@@ -15,13 +15,14 @@ load validity, and retains node, texture, bounds and source-index mappings in
 `docs/research/issue-4-native-assets-provenance.json`. It preserves original
 source material indices, texture/image URI mappings, inactive-node names,
 source GLB hashes, output FBX hashes and thumbnail member hashes. Appearance is
-approximate; placement, rotation, stacking, road connections and fence variant
-rules remain provisional.
+approximate; placement, rotation and stacking remain provisional. The editor
+renderer applies the pinned road atlas and fence variant rules described in
+`docs/research/issue-3-7.1.1-ground-truth.md`.
 
 ## Rebuild the pinned .110 native sources
 
 The source path is offline after acquisition. `fetch_issue4_native_assets.py`
-downloads and verifies all 115 fixture model manifests, 170 thumbnail
+downloads and verifies all 116 fixture model manifests, 170 thumbnail
 manifests, their model/texture/thumbnail members, and every SHA-256 against the
 checked-in source index. It accepts an external cache directory so generated
 source files do not enter the repository.
@@ -61,8 +62,9 @@ the report and are retained in provenance; they are not relabeled as parity.
 `--runtime-acceptance` selects the #4 gate: successful FBXLoader loads, resolved
 texture references, source nodes, finite visible bounds, and model/texture file
 sizes below 90 MB. `passed` continues to mean exact full and default-visible
-triangle/material/UV parity. In the pinned conversion, 115/115 models passed
-the runtime gate and 111/115 passed strict parity. Fixture 1790 omits 64
+triangle/material/UV parity. The pinned conversion's runtime and strict parity
+counts are recorded in the generated qualification and provenance files.
+Fixture 1790 omits 64
 coincident duplicate source faces; fixtures 1924–1926 each omit one
 near-degenerate source face. Their measured differences are retained in the
 provenance receipt.
@@ -87,8 +89,8 @@ The publisher authenticates the source and conversion digests before writing
 `public/spatial-assets`, the local thumbnail set, both runtime manifests and the
 provenance receipt. It runs the existing manifest file/hash/reference/bounds
 validator before and after publication, preserves four explicit unavailable
-model statuses, verifies house 1 separately, and rejects any output file at or
-above 90 MB.
+model statuses, verifies both fixed house models and the gate, and rejects any
+output file at or above 90 MB.
 
 `build_library.py` and `extract_selected.py` reproduce the earlier .7.0.0.20
 UnityFS capture from its local bundle cache. They are not the .110 source path;

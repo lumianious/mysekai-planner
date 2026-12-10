@@ -65,21 +65,22 @@ codes rather than short URLs.
 Catalogue and classification data are pinned to master revision
 `100ea878981049c0666a165abd4400df36c5d664` (app 7.1.1, asset data .110). The
 snapshot contains 1,493 outdoor catalogue rows and 1,595 outdoor rows including
-102 system types. Gate ID 900002 is already part of the 1,493 catalogue rows;
-fixed house ID 1 is the separate system record. Source hashes and counts are in
+102 system types. Gate ID 900002 is already part of the 1,493 catalogue rows.
+Fixed house ID 136 is the seeded house anchor; ID 1 remains a distinct fixed
+house style. Source hashes and counts are in
 `src/data/snapshot/baseline.json`.
 
 The production [asset manifest](src/data/spatialAssets.json) accounts for all
 1,493 catalogue rows: 1,489 have native geometry and four remain schematic (IDs
-432, 433, 434 and 437). It also includes the fixed house model. The 79 added
-catalogue models, selected fence/road assets, fixed house and gate, and the
-alternate-path model for ID 445 use authenticated .110 GLBs, textures and local
-PNG thumbnails. Unchanged model rows retain their earlier per-model source
+432, 433, 434 and 437). It also includes fixed house models for IDs 1 and 136.
+The 79 added catalogue models, selected fence/road assets, fixed houses and gate,
+and the alternate-path model for ID 445 use authenticated .110 GLBs, textures
+and local PNG thumbnails. Unchanged model rows retain their earlier per-model source
 digests; source revisions are recorded separately in the manifest and
 [conversion provenance](docs/research/issue-4-native-assets-provenance.json).
 The [full-library FBXLoader report](docs/research/issue-4-fbxloader-check.json)
-passed for all 1,473 unique model files across 1,490 exported runtime rows,
-including all 2,174 declared material-texture bindings. The largest model or
+passed for all 1,474 unique model files across 1,491 exported runtime rows,
+including all 2,175 declared material-texture bindings. The largest model or
 texture file is 389,784 bytes.
 The [spatial asset workflow](scripts/spatial-assets/README.md) reproduces and
 checks these files from the pinned inputs. Shader/lighting appearance and

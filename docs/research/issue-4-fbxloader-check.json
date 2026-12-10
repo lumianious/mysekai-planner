@@ -5,25 +5,25 @@
   "nativeModelRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
   "threeVersion": "0.186.1",
   "scope": {
-    "uniqueModelFiles": 1473,
-    "runtimeRows": 1490,
-    "modelAndTextureBytes": 250428164,
+    "uniqueModelFiles": 1474,
+    "runtimeRows": 1491,
+    "modelAndTextureBytes": 250645519,
     "maxFileBytes": 389784
   },
   "checks": {
-    "modelsParsed": 1473,
-    "finiteBoundModels": 1473,
+    "modelsParsed": 1474,
+    "finiteBoundModels": 1474,
     "fileLimitBytes": 90000000,
     "allFilesWithinLimit": true,
     "modelFetchRetries": 0,
-    "materialTextureBindings": 2174,
-    "materialTextureBindingsAssigned": 2174,
+    "materialTextureBindings": 2175,
+    "materialTextureBindingsAssigned": 2175,
     "materialTextureBindingFailures": 0,
-    "decodedTextureImages": 1561,
-    "texturesLoadedFromFbx": 116,
+    "decodedTextureImages": 1562,
+    "texturesLoadedFromFbx": 117,
     "texturesLoadedFromManifest": 1445
   },
-  "passed": 1473,
+  "passed": 1474,
   "failed": 0,
   "records": [
     {
@@ -4806,6 +4806,60 @@
           "actualFile": null,
           "textureSource": null,
           "textureLoaded": null
+        }
+      ],
+      "passed": true,
+      "attempts": 1
+    },
+    {
+      "fixtureIds": [
+        136
+      ],
+      "directory": "mdl_ext0001_house_house1",
+      "model": "model.fbx",
+      "loaded": true,
+      "nodeCount": 16,
+      "meshCount": 2,
+      "skinnedMeshCount": 2,
+      "triangleCount": 3150,
+      "finiteBounds": true,
+      "bounds": {
+        "min": [
+          -1.622012853622436,
+          -3.2026066961657993e-07,
+          -1.9657459259033045
+        ],
+        "max": [
+          1.6220128536224565,
+          3.257107498797297,
+          1.4789671699330065
+        ]
+      },
+      "errors": [],
+      "badTextureBindings": [],
+      "loadedTextures": [
+        {
+          "file": "texture_1.png",
+          "source": "fbx",
+          "width": 512,
+          "height": 512,
+          "loaded": true
+        }
+      ],
+      "materials": [
+        {
+          "material": "mat_ext0001_house_house1_shadow",
+          "expectedFile": null,
+          "actualFile": null,
+          "textureSource": null,
+          "textureLoaded": null
+        },
+        {
+          "material": "mat_ext0001_house_house1_base",
+          "expectedFile": "texture_1.png",
+          "actualFile": "texture_1.png",
+          "textureSource": "fbx",
+          "textureLoaded": true
         }
       ],
       "passed": true,

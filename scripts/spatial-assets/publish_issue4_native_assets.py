@@ -242,8 +242,9 @@ def main() -> None:
     jobs = read_json(args.jobs)
     report = read_json(args.qualification)
     qualification_hash = file_sha256(args.qualification.resolve())
-    if len(index["records"]) != 115 or len(jobs) != 115 or len(report) != 115:
-        raise ValueError("Native publication requires all 115 pinned model rows and browser results")
+    expected_rows = baseline["nativeAssetInventory"]["nativeModelRecords"]
+    if len(index["records"]) != expected_rows or len(jobs) != expected_rows or len(report) != expected_rows:
+        raise ValueError(f"Native publication requires all {expected_rows} pinned model rows and browser results")
     runtime_failures = [i for i, row in enumerate(report) if not browser_runtime_valid(row)]
     if runtime_failures:
         raise ValueError(f"Native publication blocked by FBXLoader runtime failures at rows {runtime_failures}")
@@ -254,7 +255,7 @@ def main() -> None:
     old = read_json(SPATIAL_PATH)
     old_by_id = {row["fixtureId"]: row for row in old["runtimeAssets"]}
     record_by_id = {row["id"]: row for row in index["records"]}
-    if len(record_by_id) != 115:
+    if len(record_by_id) != expected_rows:
         raise ValueError("Native source index contains duplicate fixture IDs")
 
     pending_assets: dict[Path, tuple[Path, str]] = {}
@@ -335,9 +336,9 @@ def main() -> None:
 
         thumbnail_rows = []
         thumbnail_paths = []
-        for asset_key, thumbnail_asset in source_record["assets"].items():
-            if not asset_key.startswith("thumbnail_"):
-                continue
+        thumbnail_assets = [(asset_key, thumbnail_asset) for asset_key, thumbnail_asset in source_record["assets"].items()
+                            if asset_key.startswith("thumbnail_")]
+        for asset_key, thumbnail_asset in thumbnail_assets:
             texture_id = int(asset_key.removeprefix("thumbnail_"))
             manifest_path = safe_path(cache, thumbnail_asset["local"])
             verify_file(manifest_path, thumbnail_asset["sha256"], label="Native thumbnail manifest")
@@ -363,15 +364,16 @@ def main() -> None:
                 "previousLocalImageSha256": previous_image_sha256,
             })
         thumbnail_paths.sort(key=lambda path: int(Path(path).stem.rsplit("_", 1)[1]))
-        first_key = next(key for key in source_record["assets"] if key.startswith("thumbnail_"))
-        first_member = next(member for member in source_record["assets"][first_key]["members"]
-                            if member["role"] == "image")
-        width, height = png_dimensions(safe_path(cache, first_member["local"]))
-        sprite_entries[source_record["assetbundleName"]] = {
-            "mode": "3d",
-            "size_px": [width, height],
-            "thumbnails": thumbnail_paths,
-        }
+        if thumbnail_assets:
+            first_member = next(member for member in thumbnail_assets[0][1]["members"] if member["role"] == "image")
+            width, height = png_dimensions(safe_path(cache, first_member["local"]))
+            sprite_entries[source_record["assetbundleName"]] = {
+                "mode": "3d",
+                "size_px": [width, height],
+                "thumbnails": thumbnail_paths,
+            }
+        elif fixture_id not in set(baseline["fixedSystemObjectIds"]):
+            raise ValueError(f"Native catalogue fixture {fixture_id} has no pinned thumbnail")
 
         prior = None
         if previous:
@@ -475,7 +477,7 @@ def main() -> None:
         "catalogue": {
             **old.get("catalogue", {}),
             "masterRevision": baseline["masterRevision"],
-            "scope": "outdoor-non-system; fixed house 1 is separately included; fixed gate 900002 overlaps the catalogue",
+            "scope": "outdoor-non-system; fixed houses 1 and 136 are separately included; fixed gate 900002 overlaps the catalogue",
             "assetCompatibility": "mixed-legacy-native-prefab-and-7.1.0.110-native-GLB; appearance-approximate; spatial-rules-provisional",
             "fixtureCount": len(selected),
             "uniqueBundleCount": unique_bundle_count,
@@ -592,7 +594,7 @@ def main() -> None:
                 raise ValueError(f"Unrecognized stale file would be deleted: {path}")
 
     # The original builder validator expects exactly the filtered catalogue. Validate a shallow
-    # view without the one separately included system house row, then check the house output below.
+    # view without the separately included fixed system house rows, then check their outputs below.
     validation_view = {**new_manifest,
                        "runtimeAssets": [row for row in runtime_assets if row["fixtureId"] in catalogue_ids]}
     spec = importlib.util.spec_from_file_location(
@@ -602,7 +604,7 @@ def main() -> None:
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
     old_ids = set(old_by_id)
-    old_view = {**old, "runtimeAssets": [old_by_id[fixture_id] for fixture_id in sorted(old_ids)]}
+    old_view = {**old, "runtimeAssets": [old_by_id[fixture_id] for fixture_id in sorted(old_ids & catalogue_ids)]}
     old_selected = [row for row in selected if int(row["id"]) in old_ids]
     builder.validate_manifest_outputs(old_view, old_selected, OUTPUT_ROOT)
 
@@ -673,13 +675,14 @@ def main() -> None:
     atomic_write(PROVENANCE_PATH, provenance_bytes)
 
     builder.validate_manifest_outputs(validation_view, selected, OUTPUT_ROOT)
-    house = next(row for row in runtime_assets if row["fixtureId"] == 1)
-    house_export = house["export"]
-    verify_file(safe_path(OUTPUT_ROOT / house_export["directory"], house_export["model"]),
-                house_export["modelSha256"], label="Fixed house model")
+    for fixture_id in baseline["fixedSystemObjectIds"]:
+        system_item = next(row for row in runtime_assets if row["fixtureId"] == fixture_id)
+        system_export = system_item["export"]
+        verify_file(safe_path(OUTPUT_ROOT / system_export["directory"], system_export["model"]),
+                    system_export["modelSha256"], label=f"Fixed system model {fixture_id}")
     print(json.dumps({
         "catalogueRows": len(selected), "geometryRows": len(geometry_ids),
-        "runtimeRecordsIncludingHouse": len(runtime_assets),
+        "runtimeRecordsIncludingFixedSystems": len(runtime_assets),
         "uniqueModelRoots": len(unique_roots), "nativeSources": len(index["records"]),
         "nativeThumbnails": sum(len(row["source"]["thumbnails"]) for row in provenance_rows),
         "missingModelIds": [432, 433, 434, 437],

@@ -6,7 +6,6 @@ import { getFixtureColor } from '../utils/color'
 import { deriveElevations, getSpatialSpec, WORLD_UNIT } from './scene'
 import { disposeObject, loadGameModel } from './gameModels'
 import { getFixtureAppearance, getModelRetryVersion } from './modelAvailability'
-import { getRuntimeAsset } from './assetManifest'
 import {
   fitCameraBounds,
   findNearestEmptyGridAnchor,
@@ -29,6 +28,239 @@ import {
 const GRASS_TEXTURE_URL = new URL('../assets/grass-texture.png', import.meta.url).href
 const GRASS_TEXTURE_CELLS = 16
 
+type RoadConnectionKey = 'R' | 'L' | 'U' | 'D' | 'RU' | 'LU' | 'RD' | 'LD'
+type RoadConnections = Record<RoadConnectionKey, boolean>
+
+const ROAD_SLOT_RULES: readonly {
+  a: RoadConnectionKey
+  b: RoadConnectionKey
+  alphaClipDisabled: readonly RoadConnectionKey[]
+}[] = [
+  { a: 'D', b: 'R', alphaClipDisabled: ['R', 'D', 'RD'] },
+  { a: 'L', b: 'D', alphaClipDisabled: ['L', 'D', 'LD'] },
+  { a: 'R', b: 'U', alphaClipDisabled: ['R', 'U', 'RU'] },
+  { a: 'U', b: 'L', alphaClipDisabled: ['L', 'U', 'LU'] },
+]
+
+const ROAD_MATERIAL_CORNERS = ['RD', 'LD', 'RU', 'LU']
+
+function rotateGridOffset(rotation: PlacedItem['rotation'], x: number, z: number): [number, number] {
+  switch (rotation) {
+    case 90: return [-z, x]
+    case 180: return [-x, -z]
+    case 270: return [z, -x]
+    default: return [x, z]
+  }
+}
+
+function roadCellWorldCenter(item: PlacedItem, width: number, depth: number, localX: number, localZ: number): [number, number] {
+  const [offsetX, offsetZ] = rotateGridOffset(
+    item.rotation,
+    localX + 0.5 - width / 2,
+    localZ + 0.5 - depth / 2,
+  )
+  return [item.x + width / 2 + offsetX, item.y + depth / 2 + offsetZ]
+}
+
+function roadOccupancyKey(x: number, z: number): string { return `${x},${z}` }
+
+function collectRoadOccupancy(document: SceneDocument, fixtures: Map<number, Fixture>): Map<string, Set<number>> {
+  const occupancy = new Map<string, Set<number>>()
+  for (const item of Object.values(document.placedItems)) {
+    const fixture = fixtures.get(item.fixtureId)
+    if (fixture?.mysekaiFixtureHandleType !== 'road') continue
+    const { width, depth } = fixture.gridSize
+    if (width !== 2 || depth !== 2) continue
+    for (let localZ = 0; localZ < depth; localZ++) {
+      for (let localX = 0; localX < width; localX++) {
+        const [centerX, centerZ] = roadCellWorldCenter(item, width, depth, localX, localZ)
+        const key = roadOccupancyKey(Math.round(centerX - 0.5), Math.round(centerZ - 0.5))
+        const fixtureIds = occupancy.get(key) ?? new Set<number>()
+        fixtureIds.add(item.fixtureId)
+        occupancy.set(key, fixtureIds)
+      }
+    }
+  }
+  return occupancy
+}
+
+function getRoadConnections(
+  item: PlacedItem,
+  worldX: number,
+  worldZ: number,
+  occupancy: Map<string, Set<number>>,
+): RoadConnections {
+  const connected = (localX: number, localZ: number): boolean => {
+    const [worldDeltaX, worldDeltaZ] = rotateGridOffset(item.rotation, localX, localZ)
+    return occupancy.get(roadOccupancyKey(worldX + worldDeltaX, worldZ + worldDeltaZ))?.has(item.fixtureId) ?? false
+  }
+  return {
+    R: connected(1, 0), L: connected(-1, 0), U: connected(0, 1), D: connected(0, -1),
+    RU: connected(1, 1), LU: connected(-1, 1), RD: connected(1, -1), LD: connected(-1, -1),
+  }
+}
+
+interface RoadCellMesh {
+  mesh: THREE.Mesh
+  localX: number
+  localZ: number
+  materials: THREE.MeshStandardMaterial[]
+}
+
+type FenceDirection = 'east' | 'west' | 'north' | 'south'
+type NativeFenceDirection = 'R' | 'L' | 'U' | 'D'
+
+interface FenceVertexDraft {
+  key: string
+  fixtureId: number
+  x: number
+  z: number
+  edgeIds: Set<string>
+  directions: Set<FenceDirection>
+}
+
+interface FenceVertexAssembly {
+  key: string
+  fixtureId: number
+  x: number
+  z: number
+  ownerEdgeId: string
+  edgeIds: string[]
+  rotationY: number
+  connections: Record<NativeFenceDirection, boolean>
+  centerPole: boolean
+  wings: string[]
+}
+
+const FENCE_POLE_VARIANTS = ['center', 'center_up', 'center_down', 'right', 'right_up', 'right_down', 'left', 'left_up', 'left_down']
+const FENCE_WING_VARIANTS = ['default', 'short_right', 'short_left', 'short_center_up', 'short_center_down', 'short_right_up', 'short_right_down', 'short_left_up', 'short_left_down']
+const FENCE_TEMPLATE_NODES = ['mdl_pole_center', 'mdl_wing_long', 'mdl_wing_short']
+
+function fitFenceWing(model: THREE.Object3D, name: string, axis: number, rootInverse: THREE.Matrix4): void {
+  const variant = model.getObjectByName(name)
+  if (!variant) return
+  const bounds = new THREE.Box3().setFromObject(variant).applyMatrix4(rootInverse)
+  const sourceMin = bounds.min.getComponent(axis)
+  const sourceMax = bounds.max.getComponent(axis)
+  if (sourceMax - sourceMin < 1e-6) return
+  let targetMin: number
+  let targetMax: number
+  if (name === 'default') {
+    // At scale 0.5 the long prefab spans one editor cell, centered on its vertex.
+    targetMin = -WORLD_UNIT
+    targetMax = WORLD_UNIT
+  } else {
+    // Pin one short-piece endpoint to the vertex and the other to the edge midpoint.
+    const originEnd = Math.abs(sourceMin) <= Math.abs(sourceMax) ? sourceMin : sourceMax
+    const farEnd = originEnd === sourceMin ? sourceMax : sourceMin
+    const direction = Math.sign(farEnd - originEnd)
+    if (direction === 0) return
+    targetMin = direction < 0 ? -WORLD_UNIT : 0
+    targetMax = direction > 0 ? WORLD_UNIT : 0
+  }
+
+  const scale = (targetMax - targetMin) / (sourceMax - sourceMin)
+  const offset = targetMin - sourceMin * scale
+  const rootFit = new THREE.Matrix4().identity()
+  rootFit.elements[axis * 5] = scale
+  rootFit.elements[12 + axis] = offset
+  const parent = variant.parent
+  if (!parent) return
+  const rootToVariant = rootInverse.clone().multiply(variant.matrixWorld)
+  const desiredWorld = model.matrixWorld.clone().multiply(rootFit).multiply(rootToVariant)
+  const localMatrix = parent.matrixWorld.clone().invert().multiply(desiredWorld)
+  localMatrix.decompose(variant.position, variant.quaternion, variant.scale)
+  variant.matrixAutoUpdate = true
+  variant.updateMatrix()
+  model.updateMatrixWorld(true)
+}
+
+function fitFenceWingsToEditorSpans(model: THREE.Object3D): void {
+  model.updateMatrixWorld(true)
+  const rootInverse = model.matrixWorld.clone().invert()
+  const rootAxes = [0, 1, 2].map((axis) => new THREE.Vector3().setFromMatrixColumn(model.matrixWorld, axis).normalize())
+  const worldNorth = new THREE.Vector3(0, 0, 1)
+  // FBX styles keep side wings on root X; center wings follow the root axis mapped to world north.
+  const northAxis = rootAxes.reduce((best, axis, index, axes) =>
+    Math.abs(axis.dot(worldNorth)) > Math.abs(axes[best].dot(worldNorth)) ? index : best, 0)
+  for (const name of ['default', 'short_right', 'short_left']) fitFenceWing(model, name, 0, rootInverse)
+  for (const name of ['short_center_up', 'short_center_down']) fitFenceWing(model, name, northAxis, rootInverse)
+}
+
+function fenceVertexKey(fixtureId: number, x: number, z: number): string { return `${fixtureId}:${x}:${z}` }
+
+function compareIds(a: string, b: string): number { return a < b ? -1 : a > b ? 1 : 0 }
+
+function buildFenceVertexAssemblies(document: SceneDocument): FenceVertexAssembly[] {
+  const vertices = new Map<string, FenceVertexDraft>()
+  const addEndpoint = (edge: PlacedEdge, x: number, z: number, direction: FenceDirection) => {
+    const key = fenceVertexKey(edge.fixtureId, x, z)
+    const vertex = vertices.get(key) ?? { key, fixtureId: edge.fixtureId, x, z, edgeIds: new Set<string>(), directions: new Set<FenceDirection>() }
+    vertex.edgeIds.add(edge.id)
+    vertex.directions.add(direction)
+    vertices.set(key, vertex)
+  }
+
+  for (const edge of Object.values(document.placedEdges)) {
+    if (edge.orientation === 'h') {
+      addEndpoint(edge, edge.x, edge.y, 'east')
+      addEndpoint(edge, edge.x + 1, edge.y, 'west')
+    } else {
+      addEndpoint(edge, edge.x, edge.y, 'north')
+      addEndpoint(edge, edge.x, edge.y + 1, 'south')
+    }
+  }
+
+  const assemblies = [...vertices.values()].map((vertex): FenceVertexAssembly => {
+    const directions = [...vertex.directions]
+    const rotationY = directions.some((direction) => direction === 'east' || direction === 'west') ? 0 : -Math.PI / 2
+    const connections: Record<NativeFenceDirection, boolean> = { R: false, L: false, U: false, D: false }
+    for (const direction of directions) {
+      const [worldX, worldZ] = direction === 'east' ? [1, 0]
+        : direction === 'west' ? [-1, 0]
+          : direction === 'north' ? [0, 1]
+            : [0, -1]
+      // The converted prefab's short_right mesh points along local -X and
+      // short_left points along local +X; keep native predicates tied to those
+      // measured transforms instead of treating their names as world axes.
+      const localX = rotationY === 0 ? worldX : worldZ
+      const localZ = rotationY === 0 ? worldZ : -worldX
+      if (localX < 0) connections.R = true
+      if (localX > 0) connections.L = true
+      if (localZ > 0) connections.U = true
+      if (localZ < 0) connections.D = true
+    }
+    const centerPole = !(connections.R && connections.L) || connections.U !== connections.D
+    const wings: string[] = []
+    if (!centerPole) wings.push('default')
+    if (connections.U) wings.push('short_center_up')
+    if (connections.D) wings.push('short_center_down')
+    if (connections.R && (connections.U || connections.D || !connections.L)) wings.push('short_right')
+    if (connections.L && (connections.U || connections.D || !connections.R)) wings.push('short_left')
+    return {
+      key: vertex.key, fixtureId: vertex.fixtureId, x: vertex.x, z: vertex.z,
+      ownerEdgeId: [...vertex.edgeIds].sort(compareIds)[0], edgeIds: [...vertex.edgeIds].sort(compareIds),
+      rotationY, connections, centerPole, wings,
+    }
+  })
+
+  // Distinct styles do not connect, but coincident center posts should still
+  // render once. The lowest fixture ID, then stable edge ID, owns the post.
+  const atVertex = new Map<string, FenceVertexAssembly[]>()
+  for (const assembly of assemblies) {
+    const key = `${assembly.x}:${assembly.z}`
+    const group = atVertex.get(key) ?? []
+    group.push(assembly)
+    atVertex.set(key, group)
+  }
+  for (const group of atVertex.values()) {
+    const owner = group.filter((assembly) => assembly.centerPole)
+      .sort((a, b) => a.fixtureId - b.fixtureId || compareIds(a.ownerEdgeId, b.ownerEdgeId))[0]
+    for (const assembly of group) assembly.centerPole = assembly === owner
+  }
+  return assemblies.sort((a, b) => a.fixtureId - b.fixtureId || a.x - b.x || a.z - b.z)
+}
+
 export interface SpatialHit { x: number; y: number; id: string | null }
 export type { ViewMode } from './camera'
 export type GroundStyle = 'neutral' | 'grass'
@@ -44,6 +276,8 @@ export class SpatialRenderer {
   private scene = new THREE.Scene()
   private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 200)
   private items = new Map<string, { signature: string; group: THREE.Group }>()
+  private roadCells = new WeakMap<THREE.Object3D, RoadCellMesh[]>()
+  private roadOwnedTextures = new WeakMap<THREE.Object3D, THREE.Texture[]>()
   private edges = new THREE.Group()
   private board = new THREE.Group()
   private selection = new THREE.Group()
@@ -124,7 +358,7 @@ export class SpatialRenderer {
     for (const [id, entry] of this.items) {
       const item = document.placedItems[id]
       if (!item || this.itemSignature(item) !== entry.signature) {
-        disposeObject(entry.group)
+        this.disposeRendererObject(entry.group)
         this.items.delete(id)
       }
     }
@@ -146,6 +380,7 @@ export class SpatialRenderer {
       entry.group.rotation.y = -item.rotation * Math.PI / 180
       entry.group.visible = !this.previewIds.has(item.id) && (this.supportsVisible || item.fixtureId !== 595)
     }
+    this.updateRoadConnections(document)
     const edgeRetrySignature = Object.values(document.placedEdges)
       .map((edge) => `${edge.id}:${getModelRetryVersion(edge.fixtureId)}`)
       .join('|')
@@ -349,7 +584,7 @@ export class SpatialRenderer {
       const color = proposed ? (valid ? '#37b883' : '#e66969') : '#e66969'
       if (item) {
         const original = this.items.get(id)?.group
-        const group = original ? cloneWithSkeletons(original) as THREE.Group : this.makeItem(item)
+        const group = original ? cloneWithSkeletons(original) as THREE.Group : this.makeItem(item, document)
         group.visible = true
         // Cloned native meshes share resources; isolate the preview before tinting/disposal.
         if (original) group.traverse((node) => {
@@ -394,7 +629,7 @@ export class SpatialRenderer {
     group.add(mesh)
   }
 
-  private makeItem(item: PlacedItem): THREE.Group {
+  private makeItem(item: PlacedItem, configurationDocument = this.document): THREE.Group {
     const spec = getSpatialSpec(item.fixtureId)
     const modelKey = getFixtureAppearance(item.fixtureId).assetKey
     const fixture = this.fixtures.get(item.fixtureId)
@@ -438,8 +673,16 @@ export class SpatialRenderer {
         if (preview) {
           this.tintPreview(model, group.userData.previewColor)
         }
+        const fixture = this.fixtures.get(item.fixtureId)
+        if (fixture?.mysekaiFixtureHandleType === 'road') {
+          this.prepareRoadModel(item, model)
+        }
         group.add(model)
         group.userData.modelLoaded = true
+        if (this.roadCells.has(model)) {
+          const roadDocument = preview ? configurationDocument : this.document ?? configurationDocument
+          if (roadDocument) this.applyRoadConnections(item, model, collectRoadOccupancy(roadDocument, this.fixtures), roadDocument)
+        }
         this.render()
       }).catch(() => {
         if (this.alive && this.items.get(item.id)?.group === group) this.onAssetError('模型加载失败：当前显示占位体，请刷新重试。')
@@ -452,6 +695,102 @@ export class SpatialRenderer {
     const spec = getSpatialSpec(item.fixtureId)
     const fixture = this.fixtures.get(item.fixtureId)
     return `${item.fixtureId}:${spec.gridSize.width}:${spec.gridSize.depth}:${spec.height}:${fixture?.colorCode ?? ''}:${getModelRetryVersion(item.fixtureId)}`
+  }
+
+  private prepareRoadModel(item: PlacedItem, model: THREE.Object3D): void {
+    if (this.roadCells.has(model)) return
+    const fixture = this.fixtures.get(item.fixtureId)
+    if (fixture?.mysekaiFixtureHandleType !== 'road' || fixture.gridSize.width !== 2 || fixture.gridSize.depth !== 2) return
+
+    model.updateMatrixWorld(true)
+    const inverseRoot = model.matrixWorld.clone().invert()
+    const candidates: { mesh: THREE.Mesh; materials: THREE.MeshStandardMaterial[]; localX: number; localZ: number }[] = []
+    model.traverse((node) => {
+      if (!(node instanceof THREE.Mesh) || !Array.isArray(node.material) || node.material.length !== 4) return
+      const materials = node.material as THREE.MeshStandardMaterial[]
+      const suffixes = materials.map((material) => material.name.split(/[_/]/).pop())
+      if (suffixes.some((suffix, index) => suffix !== ROAD_MATERIAL_CORNERS[index])) return
+      const localCenter = node.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverseRoot)
+      const localX = Math.round(localCenter.x / WORLD_UNIT + 0.5)
+      const localZ = Math.round(localCenter.z / WORLD_UNIT + 0.5)
+      if (localX < 0 || localX > 1 || localZ < 0 || localZ > 1) return
+      candidates.push({ mesh: node, materials, localX, localZ })
+    })
+    if (candidates.length !== 4 || new Set(candidates.map(({ localX, localZ }) => `${localX},${localZ}`)).size !== 4) return
+
+    const ownedTextures: THREE.Texture[] = []
+    const cells = candidates.map(({ mesh, materials: sourceMaterials, localX, localZ }) => {
+      const materials = sourceMaterials.map((source, slot) => {
+        const material = source.clone() as THREE.MeshStandardMaterial
+        if (source.map) {
+          const map = source.map.clone()
+          map.wrapS = THREE.RepeatWrapping
+          map.wrapT = THREE.RepeatWrapping
+          map.repeat.set(0.5, 0.5)
+          map.needsUpdate = true
+          material.map = map
+          ownedTextures.push(map)
+        }
+        material.userData.roadLocalCell = [localX, localZ]
+        material.userData.roadAtlasSlot = ROAD_MATERIAL_CORNERS[slot]
+        return material
+      })
+      mesh.material = materials
+      mesh.userData.roadLocalCell = [localX, localZ]
+      return { mesh, localX, localZ, materials }
+    })
+    this.roadCells.set(model, cells)
+    this.roadOwnedTextures.set(model, ownedTextures)
+  }
+
+  private applyRoadConnections(
+    item: PlacedItem,
+    model: THREE.Object3D,
+    occupancy: Map<string, Set<number>>,
+    document: SceneDocument,
+  ): void {
+    const cells = this.roadCells.get(model)
+    const fixture = this.fixtures.get(item.fixtureId)
+    if (!cells || fixture?.mysekaiFixtureHandleType !== 'road') return
+    const { width, depth } = fixture.gridSize
+    for (const cell of cells) {
+      const [centerX, centerZ] = roadCellWorldCenter(item, width, depth, cell.localX, cell.localZ)
+      const worldX = Math.round(centerX - 0.5)
+      const worldZ = Math.round(centerZ - 0.5)
+      const connections = getRoadConnections(item, worldX, worldZ, occupancy)
+      for (const [slot, material] of cell.materials.entries()) {
+        const rule = ROAD_SLOT_RULES[slot]
+        const a = connections[rule.a]
+        const b = connections[rule.b]
+        const map = material.map
+        if (map) {
+          map.offset.set(b ? 0.5 : 0, a !== b ? 0.5 : 0)
+        }
+        const alphaTest = rule.alphaClipDisabled.every((key) => connections[key]) ? 0 : 0.5
+        if (material.alphaTest !== alphaTest) {
+          material.alphaTest = alphaTest
+          material.needsUpdate = true
+        }
+        const worldPosition: [number, number] = [
+          (centerX - document.gridSize.width / 2) * WORLD_UNIT,
+          (centerZ - document.gridSize.depth / 2) * WORLD_UNIT,
+        ]
+        material.userData.roadConnections = connections
+        material.userData.roadWorldPosition = worldPosition
+        material.userData.roadAtlasState = { a, b, offset: map?.offset.toArray() ?? [0, 0], alphaTest }
+      }
+    }
+  }
+
+  private updateRoadConnections(document: SceneDocument): void {
+    const occupancy = collectRoadOccupancy(document, this.fixtures)
+    for (const item of Object.values(document.placedItems)) {
+      const group = this.items.get(item.id)?.group
+      if (!group) continue
+      group.traverse((node) => {
+        if (this.roadCells.has(node)) this.applyRoadConnections(item, node, occupancy, document)
+      })
+    }
   }
 
   private initializeCamera(document: SceneDocument): void {
@@ -670,39 +1009,101 @@ export class SpatialRenderer {
   private rebuildEdges(): void {
     if (!this.document) return
     this.clearGroup(this.edges)
-    for (const edge of Object.values(this.document.placedEdges)) {
+    const edgeGroups = new Map<string, THREE.Group>()
+    for (const edge of Object.values(this.document.placedEdges).sort((a, b) => compareIds(a.id, b.id))) {
       const group = new THREE.Group()
-      const placeholder = new THREE.Mesh(new THREE.BoxGeometry(edge.orientation === 'h' ? WORLD_UNIT : 0.025, 0.2, edge.orientation === 'v' ? WORLD_UNIT : 0.025), new THREE.MeshStandardMaterial({ color: '#53626f' }))
-      placeholder.position.y = 0.1
-      group.add(placeholder)
-      group.position.set((edge.x + (edge.orientation === 'h' ? 0.5 : 0) - this.document.gridSize.width / 2) * WORLD_UNIT, 0, (edge.y + (edge.orientation === 'v' ? 0.5 : 0) - this.document.gridSize.depth / 2) * WORLD_UNIT)
       group.userData.instanceId = edge.id
+      group.userData.requiredVertexKeys = new Set<string>()
+      group.userData.loadedVertexKeys = new Set<string>()
+      const hitTarget = new THREE.Mesh(
+        new THREE.BoxGeometry(edge.orientation === 'h' ? WORLD_UNIT : 0.025, 0.22, edge.orientation === 'v' ? WORLD_UNIT : 0.025),
+        new THREE.MeshBasicMaterial({ color: '#ffffff', colorWrite: false, depthTest: false, depthWrite: false, transparent: true, opacity: 0 }),
+      )
+      hitTarget.position.set(
+        (edge.x + (edge.orientation === 'h' ? 0.5 : 0) - this.document.gridSize.width / 2) * WORLD_UNIT,
+        0.11,
+        (edge.y + (edge.orientation === 'v' ? 0.5 : 0) - this.document.gridSize.depth / 2) * WORLD_UNIT,
+      )
+      hitTarget.userData.hitTarget = true
+      group.add(hitTarget)
+      const placeholder = new THREE.Mesh(
+        new THREE.BoxGeometry(edge.orientation === 'h' ? WORLD_UNIT : 0.025, 0.2, edge.orientation === 'v' ? WORLD_UNIT : 0.025),
+        new THREE.MeshStandardMaterial({ color: '#53626f' }),
+      )
+      placeholder.position.copy(hitTarget.position)
+      placeholder.position.y = 0.1
+      placeholder.userData.fallback = true
+      group.add(placeholder)
       this.edges.add(group)
+      edgeGroups.set(edge.id, group)
+    }
 
-      const modelKey = getFixtureAppearance(edge.fixtureId).assetKey
+    const assemblies = buildFenceVertexAssemblies(this.document)
+    for (const assembly of assemblies) {
+      for (const edgeId of assembly.edgeIds) {
+        const group = edgeGroups.get(edgeId)
+        if (group) (group.userData.requiredVertexKeys as Set<string>).add(assembly.key)
+      }
+      const ownerGroup = edgeGroups.get(assembly.ownerEdgeId)
+      if (!ownerGroup) continue
+      const vertexGroup = new THREE.Group()
+      vertexGroup.userData.fenceVertexKey = assembly.key
+      vertexGroup.userData.fenceFixtureId = assembly.fixtureId
+      vertexGroup.userData.vertexX = assembly.x
+      vertexGroup.userData.vertexZ = assembly.z
+      vertexGroup.userData.ownerEdgeId = assembly.ownerEdgeId
+      vertexGroup.userData.fenceConnections = { ...assembly.connections }
+      vertexGroup.userData.activeWings = [...assembly.wings]
+      vertexGroup.position.set(
+        (assembly.x - this.document.gridSize.width / 2) * WORLD_UNIT,
+        0,
+        (assembly.z - this.document.gridSize.depth / 2) * WORLD_UNIT,
+      )
+      vertexGroup.rotation.y = assembly.rotationY
+      ownerGroup.add(vertexGroup)
+      const modelKey = getFixtureAppearance(assembly.fixtureId).assetKey
       if (!modelKey) continue
       void loadGameModel(modelKey).then((model) => {
-        if (!this.alive || group.parent !== this.edges || this.edges.children.find((child) => child.userData.instanceId === edge.id) !== group) {
-          disposeObject(model)
+        if (!this.alive || vertexGroup.parent !== ownerGroup || ownerGroup.parent !== this.edges) {
+          this.disposeRendererObject(model)
           return
         }
-        disposeObject(placeholder)
-        const bounds = getRuntimeAsset(edge.fixtureId)?.export?.bounds
-        const extentX = bounds ? bounds.max[0] - bounds.min[0] : 0
-        const extentZ = bounds ? bounds.max[2] - bounds.min[2] : 0
-        const nativeAlongX = extentX >= extentZ
-        const nativeLength = Math.max(extentX, extentZ)
-        // Fence rendering is an approximate fit to one world-grid edge using captured native bounds.
-        if (nativeLength > 0) model.scale.setScalar(WORLD_UNIT / nativeLength)
-        const needsQuarterTurn = nativeAlongX ? edge.orientation === 'v' : edge.orientation === 'h'
-        model.rotation.y = needsQuarterTurn ? Math.PI / 2 : 0
-        group.add(model)
-        group.userData.modelLoaded = true
+        model.scale.setScalar(0.5)
+        fitFenceWingsToEditorSpans(model)
+        const visibility = new Map<string, boolean>([
+          ...FENCE_POLE_VARIANTS.map((name) => [name, false] as [string, boolean]),
+          ...FENCE_WING_VARIANTS.map((name) => [name, false] as [string, boolean]),
+          ...FENCE_TEMPLATE_NODES.map((name) => [name, false] as [string, boolean]),
+        ])
+        visibility.set('center', assembly.centerPole)
+        for (const wing of assembly.wings) visibility.set(wing, true)
+        model.traverse((node) => {
+          const visible = visibility.get(node.name)
+          if (visible !== undefined) node.visible = visible
+        })
+        model.userData.fenceConnections = { ...assembly.connections }
+        model.userData.fenceWings = [...assembly.wings]
+        vertexGroup.add(model)
+        vertexGroup.userData.modelLoaded = true
+        for (const edgeId of assembly.edgeIds) {
+          const edgeGroup = edgeGroups.get(edgeId)
+          if (!edgeGroup) continue
+          ;(edgeGroup.userData.loadedVertexKeys as Set<string>).add(assembly.key)
+          this.updateFenceFallback(edgeGroup)
+        }
         this.render()
       }).catch(() => {
-        // Keep the schematic edge visible when the approximate asset cannot load.
+        // Keep the schematic spans visible when a native style cannot load.
       })
     }
+  }
+
+  private updateFenceFallback(group: THREE.Group): void {
+    const required = group.userData.requiredVertexKeys as Set<string>
+    const loaded = group.userData.loadedVertexKeys as Set<string>
+    if (![...required].every((key) => loaded.has(key))) return
+    const fallback = group.children.find((child) => child.userData.fallback)
+    if (fallback) this.disposeRendererObject(fallback)
   }
 
   private resize(): void {
@@ -734,14 +1135,26 @@ export class SpatialRenderer {
     if (referenceChanged) this.notifyCameraChange()
   }
 
-  private clearGroup(group: THREE.Group): void { [...group.children].forEach(disposeObject) }
+  private clearGroup(group: THREE.Group): void { [...group.children].forEach((child) => this.disposeRendererObject(child)) }
+
+  private disposeRendererObject(root: THREE.Object3D): void {
+    root.traverse((node) => {
+      const textures = this.roadOwnedTextures.get(node)
+      if (!textures) return
+      textures.forEach((texture) => texture.dispose())
+      this.roadOwnedTextures.delete(node)
+      this.roadCells.delete(node)
+    })
+    disposeObject(root)
+  }
+
   private render(): void { if (this.alive) this.renderer.render(this.scene, this.camera) }
   dispose(): void {
     if (!this.alive) return
     this.alive = false
     this.observer.disconnect()
     window.removeEventListener('resize', this.handleWindowResize)
-    disposeObject(this.scene)
+    this.disposeRendererObject(this.scene)
     this.grassTexture?.dispose()
     this.grassTexture = null
     this.renderer.dispose()
