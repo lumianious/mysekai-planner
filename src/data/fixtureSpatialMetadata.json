@@ -54,9 +54,9 @@
     "supportMetadata": {
       "monoScriptSha256": "140e13a365faac727afc05d831ad6881d37d123e7603091c3c450d8044ba5e6b",
       "supportDataPath": "scripts/spatial-assets/source-data/support-data.json",
-      "supportDataSha256": "ecb3a688af3b590c9aa764ae9cf2dce3e22ea3a687e544b14e7ffaafed58f9b2",
+      "supportDataSha256": "e96d64d54f199bbedf72fad78c89ca86c5f8ac7c63bc1407edc6fc277e44f8f7",
       "supportReceiptsPath": "scripts/spatial-assets/source-data/support-receipts.json",
-      "supportReceiptsSha256": "d09afc53993a7b40bfa7292a4cdef300a2eee26a6d9af808a8252e4c27dd9c7e"
+      "supportReceiptsSha256": "deaf5948db65f7b784bba7930cd7e0f3fcca1f966dbac845d259f0a5f4c82467"
     }
   },
   "counts": {

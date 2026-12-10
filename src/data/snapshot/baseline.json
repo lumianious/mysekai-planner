@@ -57,8 +57,8 @@
   "assetTreeSha256": "f6a32316b59daee02ee1f1b1fbdf0eaa7739ab2c6e12a731c6e2fba5fa3902d7",
   "assetEvidence": "docs/research/issue-3-7.1.1-ground-truth.md",
   "supportMonoScriptSha256": "140e13a365faac727afc05d831ad6881d37d123e7603091c3c450d8044ba5e6b",
-  "supportDataSha256": "ecb3a688af3b590c9aa764ae9cf2dce3e22ea3a687e544b14e7ffaafed58f9b2",
-  "supportReceiptsSha256": "d09afc53993a7b40bfa7292a4cdef300a2eee26a6d9af808a8252e4c27dd9c7e",
+  "supportDataSha256": "e96d64d54f199bbedf72fad78c89ca86c5f8ac7c63bc1407edc6fc277e44f8f7",
+  "supportReceiptsSha256": "deaf5948db65f7b784bba7930cd7e0f3fcca1f966dbac845d259f0a5f4c82467",
   "supportCounts": {
     "authenticatedIds": 1541,
     "noFixtureMetadataIds": 240
@@ -66,9 +66,9 @@
   "compatibility": "The 1,493 outdoor catalogue rows include gate ID 900002; the 1,595 outdoor master rows add 102 system-type fixtures. Fixed house ID 1 is an additional system record; gate ID 900002 is the same catalogue row used by the fixed gate.",
   "nativeAssetInventory": {
     "sourceIndex": "scripts/spatial-assets/source-data/issue4-native-source-index.json",
-    "sourceIndexSha256": "16c1410c18992573e0485403c263ef24c6eceacdbeb3fbb92d8196ed0ae741f5",
+    "sourceIndexSha256": "f746c186efb876a129971123894e8653ef26882348d7612665a54c2addb8cbaf",
     "treeInventory": "scripts/spatial-assets/source-data/issue4-native-tree-inventory.json",
-    "treeInventorySha256": "5d3bcf929533b5902adb7cddabc1316c16f744bf7e9a468a91c5cc27b05aeb92",
+    "treeInventorySha256": "814558bfeded91db04018b821a86f7bbcb806254210970ce6d7280c959e5288b",
     "nativeModelRecords": 115,
     "newCatalogueModels": 79,
     "thumbnails": 170,
@@ -91,5 +91,5 @@
       437
     ]
   },
-  "fixtureSpatialMetadataSha256": "5aecabf8075cb2cf871198968e502097bbbaddfe35b7b8e3fa471039c7bada89"
+  "fixtureSpatialMetadataSha256": "b4670d81f845eef75d1e9823ea89e9ddf304b1abb6e697fe7ba0fbfdf18ec58e"
 }

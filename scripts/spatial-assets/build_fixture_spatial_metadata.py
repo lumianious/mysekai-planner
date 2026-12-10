@@ -189,14 +189,15 @@ def main() -> int:
     if args.check:
         if not OUTPUT_PATH.is_file():
             raise SystemExit(f"Missing generated manifest: {OUTPUT_PATH}")
-        if OUTPUT_PATH.read_text(encoding="utf-8") != payload:
+        if OUTPUT_PATH.read_bytes() != payload.encode("utf-8"):
             raise SystemExit(f"Generated fixture metadata differs from {OUTPUT_PATH}")
         print("fixture spatial metadata verified")
         return 0
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     temporary = OUTPUT_PATH.with_suffix(".json.tmp")
-    temporary.write_text(payload, encoding="utf-8")
+    with temporary.open("w", encoding="utf-8", newline="\n") as output:
+        output.write(payload)
     temporary.replace(OUTPUT_PATH)
     print(f"wrote {OUTPUT_PATH}")
     return 0
