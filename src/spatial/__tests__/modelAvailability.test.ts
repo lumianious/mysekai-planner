@@ -52,8 +52,9 @@ describe('catalogue model availability', () => {
     expect(coverage.completeRulesVerified).toBe(0)
     expect(getSpatialSpec(7)).toMatchObject({ gridHeight: 2, putType: 'put_base' })
     expect(getSpatialSpec(15)).toMatchObject({ gridHeight: 2, putType: 'put_target' })
-    expect(SPATIAL_ASSET_MANIFEST.runtimeAssets).toHaveLength(1494)
+    expect(SPATIAL_ASSET_MANIFEST.runtimeAssets).toHaveLength(1495)
     expect(getRuntimeAsset(1)?.export?.model).toBe('model.fbx')
+    expect(getRuntimeAsset(136)?.export?.model).toBe('model.fbx')
     expect(getRuntimeAsset(900002)?.export?.model).toBe('model.fbx')
     for (const fixtureId of [432, 433, 434, 437]) {
       expect(getFixtureAppearance(fixtureId).geometryAvailable).toBe(false)

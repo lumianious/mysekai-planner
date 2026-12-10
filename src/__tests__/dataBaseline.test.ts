@@ -19,13 +19,13 @@ describe('pinned production data', () => {
       .toHaveLength(baseline.outdoorIncludingSystemCount)
     expect(fixtures.filter((fixture) => fixture.mysekaiSettableSiteType !== 'room'
       && fixture.mysekaiFixtureType === 'system')).toHaveLength(baseline.outdoorSystemTypeCount)
-    expect(baseline.fixedSystemObjectIds).toEqual([1, 900002])
+    expect(baseline.fixedSystemObjectIds).toEqual([1, 136, 900002])
     expect(baseline.fixedSystemCatalogueOverlapIds).toEqual([900002])
   })
 
   it('pins the native model tree and authenticated fixture spatial metadata', () => {
     const nativeInventory = baseline.nativeAssetInventory
-    expect(nativeInventory.nativeModelRecords).toBe(115)
+    expect(nativeInventory.nativeModelRecords).toBe(116)
     expect(nativeInventory.newCatalogueModels).toBe(79)
     expect(nativeInventory.thumbnails).toBe(170)
     expect(nativeInventory.newCatalogueThumbnails).toBe(113)

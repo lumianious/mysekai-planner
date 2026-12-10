@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { clone as cloneWithSkeletons } from 'three/addons/utils/SkeletonUtils.js'
-import type { Fixture, PlacedItem, SceneDocument } from '../types/editor'
+import type { Fixture, PlacedEdge, PlacedItem, SceneDocument } from '../types/editor'
 import { getEffectiveSize } from '../utils/grid'
 import { getFixtureColor } from '../utils/color'
 import { deriveElevations, getSpatialSpec, WORLD_UNIT } from './scene'
