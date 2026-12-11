@@ -1,10 +1,20 @@
 # MySekai Planner
 
-![Deploy](https://github.com/<owner>/mysekai-planner/actions/workflows/deploy.yml/badge.svg)
+![Deploy](https://github.com/lumianious/mysekai-planner/actions/workflows/deploy.yml/badge.svg)
 
-A spatial layout editor for Project Sekai's MySekai outdoor area, with overhead and angled views, material calculations, autosave and blueprint codes. The horizontal grid conversion and stacking eligibility remain provisional.
+A spatial layout editor for Project Sekai's MySekai outdoor area, with overhead and angled views, material calculations, autosave and blueprint codes. The v1 release candidate uses pinned 7.1.1 placement data and rule evidence. Its built desktop/mobile walkthroughs and visual comparison against 7.1.1 references are still pending.
 
-**Live site:** https://<owner>.github.io/mysekai-planner/
+**Repository:** [lumianious/mysekai-planner](https://github.com/lumianious/mysekai-planner)
+
+**GitHub Pages:** [lumianious.github.io/mysekai-planner](https://lumianious.github.io/mysekai-planner/)
+
+## Release status
+
+This release candidate is on `release/v1`; it has not been deployed. The Pages
+URL currently serves the last revision published from `main`. The remaining
+release checks are the built desktop and mobile workflows and a side-by-side
+visual review against 7.1.1 daytime references. No live-game or physical-device
+acceptance is claimed.
 
 ## Stack
 
@@ -70,6 +80,19 @@ Fixed house ID 136 is the seeded house anchor; ID 1 remains a distinct fixed
 house style. Source hashes and counts are in
 `src/data/snapshot/baseline.json`.
 
+Spatial validation uses the pinned 7.1.1 fixture metadata and placement
+contracts. Authored support data is authenticated for 1,541 of the 1,781
+snapshot rows; 240 rows are explicitly marked as having no fixture-specific
+metadata. Unknown support data does not grant stacking eligibility. The game
+contract and recovery tests cover support masks and rotation, placement bounds,
+capacity, strict import checks and preservation of invalid saved designs.
+
+The editor derives road connections from neighboring tiles and selects fence
+pole/wing variants from adjacent edges. House and gate use native models. The
+daytime material path handles cutouts, translucent glass, lamp surfaces and road
+blending, but visual parity has not been approved. Night lighting, physical
+device certification and synchronization with the live game are out of scope.
+
 The production [asset manifest](src/data/spatialAssets.json) accounts for all
 1,493 catalogue rows: 1,489 have native geometry and four remain schematic (IDs
 432, 433, 434 and 437). It also includes fixed house models for IDs 1 and 136.
@@ -83,19 +106,33 @@ passed for all 1,474 unique model files across 1,491 exported runtime rows,
 including all 2,175 declared material-texture bindings. The largest model or
 texture file is 389,784 bytes.
 The [spatial asset workflow](scripts/spatial-assets/README.md) reproduces and
-checks these files from the pinned inputs. Shader/lighting appearance and
-placement rules remain approximate or provisional. Models and their material
-textures load lazily from `public/spatial-assets`.
+checks these files from the pinned inputs. Placement behavior is limited to the
+evidenced 7.1.1 contracts; this code evidence does not replace the pending built
+walkthroughs or visual comparison. Models and their material textures load
+lazily from `public/spatial-assets`.
 See [prototype evidence](prototypes/spatial/README.md) and the
 [material audit](prototypes/spatial/assets/material-audit.json). The separate
 prototype remains an assessment reference; production commands live in
 `src/spatial/scene.ts`, and its demo presets do not own editor state.
 
+### Release candidate build evidence
+
+On Node 22.24.0 and pnpm 9.15.9, `pnpm lint` passed with zero errors and one
+TanStack Virtual compatibility warning; `pnpm test` passed 418 tests across 47
+files; and `pnpm build` passed. The build keeps the Three.js editor and asset
+manifest in a deferred editor chunk. The [production plan](PRODUCTION_PLAN.md)
+records the measured initial and pre-hydration chunk totals and the remaining
+release gates.
+
 ## Deployment
 
-The site is hosted on GitHub Pages and re-deploys automatically on every push to `main` via [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml).
+The site is hosted on [GitHub Pages](https://lumianious.github.io/mysekai-planner/)
+and re-deploys automatically on every push to `main` via
+[`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml).
 
-**Public URL:** `https://<owner>.github.io/mysekai-planner/` (replace `<owner>` with your GitHub username after first deploy)
+**Repository:** [github.com/lumianious/mysekai-planner](https://github.com/lumianious/mysekai-planner)
+
+**Public URL:** [https://lumianious.github.io/mysekai-planner/](https://lumianious.github.io/mysekai-planner/)
 
 **What triggers a redeploy:**
 - Any push to `main` (including merged PRs)
@@ -109,7 +146,7 @@ The site is hosted on GitHub Pages and re-deploys automatically on every push to
 5. Upload `dist/` as Pages artifact
 6. Deploy artifact to `github-pages` environment
 
-A failing test, type error, or build error blocks the deploy step entirely; the previous successful deployment continues serving until a green build replaces it.
+A failing test, type error, or build error blocks the deploy step entirely; the previous successful deployment continues serving until a green build replaces it. At the time of this release-candidate review (2026-12-11), this branch has not been merged to `main` or deployed.
 
 ### One-time setup for a fresh fork
 

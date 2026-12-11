@@ -1,8 +1,85 @@
 # MySEKAI Spatial Editor PRD and Production Phases
 
-Decision date: 2026-10-08; rendering acceptance revised by the user on 2026-10-09. Status: available-source approximate asset library delivered; release verification remains open.
+Initial plan date: 2026-10-08; initial rendering acceptance was revised on 2026-10-09. Current release status is summarized below; dated planning snapshots remain in place as historical evidence.
 
-## Readiness decision
+## Current v1 release candidate — 2026-12-11
+
+The integrated candidate is on `release/v1`; the code, documentation and
+nonvisual CI portion of issue #8 is complete. This branch has not been merged to
+`main` or deployed. The [repository](https://github.com/lumianious/mysekai-planner)
+and [GitHub Pages site](https://lumianious.github.io/mysekai-planner/) are the
+canonical project links; the Pages URL continues to serve the previous `main`
+deployment until an approved release merge.
+
+### Pinned coverage and implemented behavior
+
+- The pinned Sekai master snapshot is revision
+  `100ea878981049c0666a165abd4400df36c5d664`, paired with client app 7.1.1
+  (300132) and asset data .110. It contains 1,493 outdoor catalogue rows and
+  1,595 outdoor rows including 102 system types. Gate 900002 is included in the
+  catalogue; fixed house IDs 1 and 136 are tracked separately.
+- The 7.1.1-derived placement data authenticates authored support metadata for
+  1,541 of 1,781 snapshot rows; 240 have no fixture-specific metadata. The
+  application uses these pinned records for placement, stacking and recovery,
+  and does not treat missing support metadata as permission to stack.
+- The production asset manifest covers all 1,493 outdoor catalogue rows:
+  1,489 have native geometry and four remain schematic (432, 433, 434 and 437).
+  The refreshed set includes 79 added catalogue models, native house/gate
+  models and road/fence assets. Conversion and loader reports cover 1,474 unique
+  model files across 1,491 exported runtime rows and 2,175 declared texture
+  bindings.
+- Production code implements pinned placement validation, support-aware
+  movement/rotation, strict saved-design and blueprint recovery, neighbor-derived
+  road connections, fence variants, native house/gate rendering, and a daytime
+  material path for cutouts, glass, lamps and road blending. These are source and
+  automated-test claims. The built desktop/mobile and reference-frame visual
+  checks remain pending, so game-appearance parity is not claimed.
+- Night lighting, physical-device certification, live-game synchronization and
+  gameplay interaction are outside this release scope.
+
+### Nonvisual verification and bundle measurements
+
+On Node 22.24.0 x64 and pnpm 9.15.9, `pnpm lint`, `pnpm test` and `pnpm build`
+passed. Lint reported zero errors and one TanStack Virtual React Compiler
+compatibility warning. The suite passed 418 tests across 47 files. Vite still
+reports its expected large-chunk warning for the deferred spatial editor.
+
+The table measures unique JavaScript files from Vite's production output. Gzip
+values use the Vite build report. The pre-hydration row adds startup modules and
+data requested by `main.tsx` before `rehydrate()`; it excludes CSS, fonts and the
+deferred editor chunk.
+
+| Build | HTML-linked initial JS | JS requested before hydration | Fresh welcome path |
+| --- | ---: | ---: | ---: |
+| Immediate pre-polish base `4b0f2c3` | 5,745.83 kB / 862.95 kB gzip | 6,455.95 kB / 891.26 kB gzip, including spatial metadata | Editor code was part of initial entry |
+| Release candidate | 194.34 kB / 63.04 kB gzip | 2,562.87 kB / 215.37 kB gzip, including catalogue and spatial metadata | Same pre-hydration total; `EditorLayout` is deferred |
+
+The catalogue data is a separate 1,572.70 kB / 95.65 kB gzip chunk; spatial
+metadata data is a separate 710.12 kB / 28.31 kB gzip chunk. The welcome path
+does not request the 3,899.01 kB / 681.48 kB gzip `EditorLayout` chunk, which
+contains the editor, Three.js and asset manifest. A saved or newly started
+design requests it after hydration. The previous `d6e415e` report recorded a
+4,667,766-byte entry (722,249 gzip) and a 5,377,887-byte pre-hydration total
+(750,863 gzip); the immediate pre-polish comparison above is from the later
+integrated `4b0f2c3` base.
+
+The built `dist/` contains 288,068,880 bytes (274.72 MiB) across 5,575 files;
+the largest file is the deferred editor chunk at 3,899,015 bytes. The complete
+artifact is below GitHub Pages' [1 GB published-site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+No deployment or browser walk-through was performed for this nonvisual phase.
+
+### Remaining release gates
+
+- Run the built app at desktop 1280×720 and mobile 390×844 through the catalogue,
+  placement, stacking/rotation, roads/fences, house/gate, save/reload,
+  undo/redo and blueprint export/import journeys.
+- Compare the built daytime output with the retained 7.1.1 references for
+  material appearance, stacking alignment, road blending and fence variants.
+- Review and merge the release candidate to `main` only after the visual gates
+  are cleared. The deployment workflow is triggered from `main`; this work did
+  not deploy or update a remote pull request.
+
+## Historical readiness decision (2026-10-08)
 
 The architectural proof of concept is complete. The existing application now mounts the spatial canvas, uses one editable scene, carries supported objects through commands, and retains relationships through history, saving and blueprint exchange. Continue in this repository. A new project or another standalone editor experiment is unnecessary.
 
@@ -10,7 +87,7 @@ Discovery is not entirely complete. Faithful shader/lighting parity and game-com
 
 The current baseline is an integrated development build. Passing software tests establish implemented behavior; they do not establish that provisional rules match the game.
 
-## Evidence and outstanding defects
+## Historical evidence snapshot (2026-10-08)
 
 The implementation chat, **Build the MySEKAI spatial editor**, completed the initial integrated workflow. Saved logs at `D:/Personal/.mysekai-model-probe-20261008/integrated-tests.log` and `integrated-build.log` report 254 tests across 34 files passing and a successful production build on October 8. The chat also reports browser checks and scoped lint passing, with seven existing full-lint errors. These checks were not rerun for this planning assessment.
 
@@ -70,7 +147,7 @@ Indoor planning, characters and their reactions, animated gameplay simulation, m
 - Validate performance on the existing dense regression size of 200 items plus 500 fence edges and the largest supported field. This is a minimum engineering scenario, not a new game limit.
 - Initial performance targets: p95 scene-command latency at most 100 ms, and at least 30 fps during navigation of that scenario on recorded reference desktop and touch devices. These are targets to measure, not current claims. Asset loading is measured separately.
 
-## Production phases
+## Historical production plan and phase notes
 
 ### Phase 0 Integration proof
 

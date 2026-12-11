@@ -28,7 +28,9 @@ function saveEnvelope(placedItems: Record<string, unknown>) {
 beforeEach(() => {
   vi.resetModules()
   vi.doUnmock('../App')
+  vi.doUnmock('../data/fixtures')
   vi.doUnmock('../spatial/fixtureSpatialMetadata')
+  vi.doUnmock('../stores/editorStore')
   vi.doUnmock('react-dom/client')
   vi.doMock('../App', () => ({ default: () => null }))
   vi.doMock('react-dom/client', () => ({ createRoot }))
@@ -39,9 +41,12 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
   vi.doUnmock('../App')
+  vi.doUnmock('../data/fixtures')
   vi.doUnmock('../spatial/fixtureSpatialMetadata')
+  vi.doUnmock('../stores/editorStore')
   vi.doUnmock('react-dom/client')
 })
 
@@ -65,7 +70,7 @@ describe('production startup placement-data gate', () => {
       expect(element).not.toBeNull()
       return element!
     })
-    expect(alert.textContent).toContain('空间规则数据尚未加载')
+    expect(alert.textContent).toContain('启动数据尚未加载')
     expect(alert.textContent).toContain('本地保存数据尚未打开')
     expect(localStorage.getItem(DESIGN_STORAGE_KEY)).toBe(raw)
     expect(rehydrate).not.toHaveBeenCalled()
@@ -74,6 +79,32 @@ describe('production startup placement-data gate', () => {
     const retry = alert.querySelector('button') as HTMLButtonElement
     expect(retry.textContent).toBe('重新加载')
     expect(retry.onclick).toBeTypeOf('function')
+    const reload = vi.fn()
+    vi.stubGlobal('window', { location: { reload } })
+    retry.click()
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('preserves saved bytes if the pinned catalogue chunk cannot load before hydration', async () => {
+    const raw = saveEnvelope({})
+    localStorage.setItem(DESIGN_STORAGE_KEY, raw)
+    const rehydrate = vi.fn()
+    vi.doMock('../data/fixtures', () => { throw new Error('offline') })
+    vi.doMock('../stores/editorStore', () => ({
+      useEditorStore: { persist: { rehydrate } },
+    }))
+
+    await import('../main')
+
+    const alert = await waitFor(() => {
+      const element = document.querySelector('[role="alert"]')
+      expect(element).not.toBeNull()
+      return element!
+    })
+    expect(alert.textContent).toContain('启动数据尚未加载')
+    expect(localStorage.getItem(DESIGN_STORAGE_KEY)).toBe(raw)
+    expect(rehydrate).not.toHaveBeenCalled()
+    expect(createRoot).not.toHaveBeenCalled()
   })
 
   it('loads rules before hydrating and opens a valid saved scene', async () => {
