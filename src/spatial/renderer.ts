@@ -44,6 +44,9 @@ const ROAD_SLOT_RULES: readonly {
 ]
 
 const ROAD_MATERIAL_CORNERS = ['RD', 'LD', 'RU', 'LU']
+// _RoadTextureScale is supplied as a runtime global; this reference-calibrated
+// preview maps one full road image across a native two-cell fixture.
+const ROAD_WORLD_TEXTURE_SCALE = 2
 
 interface RoadShaderUniforms {
   worldCenter: THREE.Vector2
@@ -60,6 +63,7 @@ function installRoadShader(material: THREE.MeshStandardMaterial): RoadShaderUnif
     previousOnBeforeCompile(shader, renderer)
     shader.uniforms.uRoadCellCenter = { value: uniforms.worldCenter }
     shader.uniforms.uRoadConnections = { value: uniforms.worldConnections }
+    shader.uniforms.uRoadTextureScale = { value: ROAD_WORLD_TEXTURE_SCALE }
     shader.uniforms.uRoadShadowTint = { value: new THREE.Color('#686b5e') }
     shader.uniforms.uRoadShadowSize = { value: 0.5 }
     shader.uniforms.uRoadShadowIntensity = { value: 0.35 }
@@ -78,6 +82,7 @@ function installRoadShader(material: THREE.MeshStandardMaterial): RoadShaderUnif
 varying vec3 vRoadWorldPosition;
 uniform vec2 uRoadCellCenter;
 uniform vec4 uRoadConnections;
+uniform float uRoadTextureScale;
 uniform vec3 uRoadShadowTint;
 uniform float uRoadShadowSize;
 uniform float uRoadShadowIntensity;
@@ -91,6 +96,11 @@ uniform float uRoadEdgeShadowSize;
         '#include <map_fragment>',
         `#include <map_fragment>
 // Port of Mysekai/Fixture/Road Base fragment (7.1.0.100; see docs/research/issue-3-7.1.1-ground-truth.md).
+// The included map fragment keeps per-cell atlas alpha; road color uses one shared world-space image.
+#ifdef USE_MAP
+vec4 roadWorldSample = texture2D( map, vRoadWorldPosition.xz * uRoadTextureScale );
+diffuseColor.rgb = diffuse.rgb * roadWorldSample.rgb;
+#endif
 // Sample world XZ around this cell center, then attenuate the corner/edge shadow at connected sides.
 vec2 roadDelta = vRoadWorldPosition.xz - uRoadCellCenter;
 vec2 roadCorner = abs(roadDelta * 2.0) - vec2(0.5);

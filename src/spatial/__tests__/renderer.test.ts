@@ -935,6 +935,24 @@ describe('SpatialRenderer scene previews', () => {
     ])
   })
 
+  it('samples road color in world space while keeping cell-mapped alpha', async () => {
+    loadGameModelMock.mockImplementation(async () => roadModel())
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync(scene([item('road', 111, 10, 10)]), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const material = (roadCell(renderer, 'road', 'road-cell-0-0').material as THREE.MeshStandardMaterial[])[0]
+    const shader = compileRoadShaderHook(material)
+    const fragment = shader.fragmentShader
+
+    expect(fragment.indexOf('#include <map_fragment>')).toBeGreaterThanOrEqual(0)
+    expect(fragment.indexOf('#include <map_fragment>')).toBeLessThan(fragment.indexOf('vec4 roadWorldSample'))
+    expect(fragment).toContain('texture2D( map, vRoadWorldPosition.xz * uRoadTextureScale )')
+    expect(fragment).toContain('diffuseColor.rgb = diffuse.rgb * roadWorldSample.rgb;')
+    expect((shader.uniforms.uRoadTextureScale.value as number)).toBe(2)
+  })
+
   it('keeps same-mesh road styles disconnected at mixed-style boundaries', async () => {
     loadGameModelMock.mockImplementation(async () => roadModel())
     const host = makeHost()

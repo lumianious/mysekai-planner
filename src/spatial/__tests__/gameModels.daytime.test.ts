@@ -13,7 +13,7 @@ vi.mock('three/addons/loaders/FBXLoader.js', () => ({
   },
 }))
 
-const fixtureIds = [15, 136, 307, 595, 616, 1174]
+const fixtureIds = [15, 114, 115, 136, 307, 595, 616, 1174]
 
 function getAsset(fixtureId: number): SpatialAssetRecord {
   const asset = SPATIAL_ASSET_MANIFEST.runtimeAssets.find((record) => record.fixtureId === fixtureId)
@@ -31,10 +31,15 @@ function createFbxRoot(url: string): THREE.Group {
   })
   const root = new THREE.Group()
   const geometry = new THREE.BoxGeometry(1, 1, 1)
-  if (asset.fixtureId === 136) {
-    // The house FBX carries saturated vertex colors alongside its painted atlas.
+  if ([114, 115, 136].includes(asset.fixtureId)) {
+    // These FBXs carry vertex colors alongside their authored texture maps.
     const colors = new Float32Array(geometry.getAttribute('position').count * 3)
-    for (let i = 0; i < colors.length; i += 3) colors[i] = 1
+    const vertexColor = asset.fixtureId === 136 ? [1, 0, 0] : [1, 0.1, 0.05]
+    for (let i = 0; i < colors.length; i += 3) {
+      colors[i] = vertexColor[0]
+      colors[i + 1] = vertexColor[1]
+      colors[i + 2] = vertexColor[2]
+    }
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
   }
   root.add(new THREE.Mesh(geometry, materials))
@@ -186,6 +191,19 @@ describe('7.1.1 daytime material adaptation', () => {
     expect(shadow.r).toBeCloseTo(0.5 * 0.8248537, 6)
     expect(flat).toEqual(base)
     expect(unlit).toEqual(base)
+  })
+
+  it.each([114, 115])('keeps fence fixture %i color from its texture when COLOR_0 is shadow-only', async (fixtureId) => {
+    const asset = getAsset(fixtureId)
+    const binding = asset.export!.materials![0]
+    const model = await loadGameModel(asset.key)
+    const material = getMaterial(model, binding.name)
+
+    expect(binding.native?.shader).toBe('Mysekai/Fixture/Fence')
+    expect(binding.native?.floats?._UseVertexColorBlend ?? 0).toBe(0)
+    expect(binding.native?.floats?._UseVertexAlphaOpacity ?? 0).toBe(0)
+    expect(material.map?.name).toBe('texture_0.png')
+    expect(material.vertexColors).toBe(false)
   })
 
   it('uses authored picker color, intensity and base opacity without also applying the mask', () => {

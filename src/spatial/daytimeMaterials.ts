@@ -273,9 +273,10 @@ export function makeDaytimeMaterial(
   const blend = usesBlendPass(materialNative)
   const nativeVertexColorBlend = getNumber(native, '_UseVertexColorBlend')
   const useVertexAlpha = getNumber(native, '_UseVertexAlphaOpacity') === 1
-  // The Basic base pass samples albedo and opacity from _MainTex. Its fragment
-  // programs never multiply either by COLOR_0, even on meshes with painted RGB.
-  const useMeshColors = shader !== 'Mysekai/Fixture/Basic' && (hasVertexColorAttribute ?? sourceMaterial.vertexColors ?? false)
+  // Basic and Fence read RGB from _MainTex. Fence's native vertex shader only
+  // forwards COLOR_0.x, so treating that FBX attribute as an RGB tint is wrong.
+  const ignoresMeshColorRgb = shader === 'Mysekai/Fixture/Basic' || shader === 'Mysekai/Fixture/Fence'
+  const useMeshColors = !ignoresMeshColorRgb && (hasVertexColorAttribute ?? sourceMaterial.vertexColors ?? false)
   const alphaOnlyVertexColor = nativeVertexColorBlend === 1 && useVertexAlpha && useMeshColors
   const vertexColors = nativeVertexColorBlend === 1
     ? alphaOnlyVertexColor
