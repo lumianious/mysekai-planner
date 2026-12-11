@@ -23,8 +23,11 @@ export function spatialErrorMessage(error: string | SpatialValidationIssue): str
   if (/capacity|putcost|placement cost|容量不足|放置容量/.test(message)) {
     return '放置容量不足，请删除物品或提高场地等级。'
   }
+  if (/matching house or gate styles/.test(message)) {
+    return '只能更换同类型建筑的外观款式。'
+  }
   if (/system item|system fixture|system placement/.test(message)) {
-    return '系统物品及其承托物品不能移动、删除或覆盖。'
+    return '系统物品不能删除或覆盖。'
   }
   if (/site-height|height limit|exceeds the outdoor site|vertical grid size/.test(message)) {
     return '叠放后的家具超出户外场地 Y=0–14 的可用高度，请降低叠放层数或改为地面放置。'

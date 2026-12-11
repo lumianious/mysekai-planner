@@ -130,26 +130,24 @@ it('leaves native Space and Enter activation alone', () => {
   expect(useEditorStore.getState().toolMode).toBe('select')
 })
 
-it('only switches to stamp or brush when the active fixture supports that tool', () => {
+it('does not enter stamp or brush mode via B or P in selector mode, and clears activeFixtureId when switching back to select with V', () => {
   const onCancel = vi.fn()
   const road = { ...fixture, mysekaiFixtureHandleType: 'road' as const, mysekaiFixtureMainGenreId: 12 }
   render(<Harness onCancel={onCancel} fixtureMap={new Map([[fixture.id, fixture], [43, road]])} />)
 
   fireEvent.keyDown(window, { key: 'b' })
+  fireEvent.keyDown(window, { key: 'p' })
   expect(useEditorStore.getState().toolMode).toBe('select')
   expect(onCancel).not.toHaveBeenCalled()
 
   useEditorStore.setState({ activeFixtureId: fixture.id })
+  fireEvent.keyDown(window, { key: 'b' })
   fireEvent.keyDown(window, { key: 'p' })
   expect(useEditorStore.getState().toolMode).toBe('select')
+  expect(onCancel).not.toHaveBeenCalled()
 
-  fireEvent.keyDown(window, { key: 'b' })
-  expect(useEditorStore.getState().toolMode).toBe('stamp')
+  useEditorStore.setState({ activeFixtureId: 43, toolMode: 'brush' })
+  fireEvent.keyDown(window, { key: 'v' })
+  expect(useEditorStore.getState()).toMatchObject({ toolMode: 'select', activeFixtureId: null })
   expect(onCancel).toHaveBeenCalledOnce()
-
-  useEditorStore.setState({ activeFixtureId: 43 })
-  useEditorStore.getState().setToolMode('select')
-  fireEvent.keyDown(window, { key: 'p' })
-  expect(useEditorStore.getState().toolMode).toBe('brush')
-  expect(onCancel).toHaveBeenCalledTimes(2)
 })

@@ -28,7 +28,7 @@ export function AreaLevelDropdown() {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <button type="button" className="workspace-area-trigger" aria-label="更改区域大小">
-            <span className="workspace-area-level">区域 Lv.{areaLevel}</span>
+            <span className="workspace-area-level">Lv.{areaLevel}</span>
             <span className="workspace-area-size">{gridSize.width}×{gridSize.depth}</span>
             <ChevronDown size={14} aria-hidden="true" />
           </button>
@@ -54,7 +54,12 @@ export function AreaLevelDropdown() {
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
-      {notice && <div className="workspace-area-feedback" role="alert"><span>{notice}</span><button type="button" aria-label="关闭区域提示" onClick={() => { setNotice(null); useEditorStore.setState({ sceneError: null }) }}>×</button></div>}
+      {notice && (
+        <div className="workspace-area-feedback" role="alert">
+          <span>{notice}</span>
+          <button type="button" aria-label="关闭区域提示" onClick={() => { setNotice(null); useEditorStore.setState({ sceneError: null }) }}>×</button>
+        </div>
+      )}
     </div>
   )
 }

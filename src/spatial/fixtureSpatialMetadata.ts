@@ -1,3 +1,5 @@
+import { isGateVariantFixtureId } from '../data/gateStyles'
+
 export type FixturePutType = 'none' | 'put_base' | 'put_either' | 'put_target'
 export type FixtureType =
   | 'canvas'
@@ -90,5 +92,6 @@ export function isFixtureSpatialMetadataLoaded(): boolean {
 }
 
 export function getFixtureSpatialMetadata(id: number): FixtureSpatialMetadata | undefined {
+  if (isGateVariantFixtureId(id)) return recordsById?.get(900002)
   return recordsById?.get(id)
 }

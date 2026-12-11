@@ -3,6 +3,7 @@
 // CDN 缩略图: storage.sekai.best
 
 import type { Fixture, ItemLayer } from '../types/editor'
+import { GATE_STYLE_FIXTURES, getGateStyleFixture } from './gateStyles'
 import snapshot from './snapshot/mysekaiFixtures.json'
 
 // 同步提供脚印，避免 rehydrate 在目录网络请求完成前使用默认 1×1 校验。
@@ -128,6 +129,38 @@ export function isBrushEligible(fixture: Fixture): boolean {
 // 'drag-paint'      → 拖拽画刷（道、カラータイル）—— 目标是 tile 格子
 // 'drag-paint-edge' → 拖拽画刷（柵）—— 目标是网格边缘（格子之间），Plan 02/03 实现
 // null              → 非 Brush 目标（地毯走 Stamp，其他家具走 Stamp）
+
+export type SystemRole = 'house' | 'gate'
+
+const pinnedFixtureMap = new Map<number, Fixture>(PINNED_FIXTURES.map((fixture) => [fixture.id, fixture]))
+
+/** Classifies outdoor fixed system fixtures into editable house or gate style families. */
+export function getSystemRole(fixture: Fixture | undefined): SystemRole | null {
+  if (!fixture) return null
+  if (
+    fixture.mysekaiFixtureType === 'system' &&
+    fixture.mysekaiFixtureMainGenreId === 11 &&
+    fixture.mysekaiSettableSiteType === 'home'
+  ) {
+    return 'house'
+  }
+  if (fixture.mysekaiFixtureType === 'gate') return 'gate'
+  return null
+}
+
+export function getSystemRoleByFixtureId(fixtureId: number): SystemRole | null {
+  return getSystemRole(getGateStyleFixture(fixtureId) ?? pinnedFixtureMap.get(fixtureId))
+}
+
+/** Lists all style variants belonging to the given system role, ordered by fixture ID. */
+export function getSystemStyleCandidates(fixtures: Iterable<Fixture>, role: SystemRole): Fixture[] {
+  if (role === 'gate') return [...GATE_STYLE_FIXTURES]
+  const candidates: Fixture[] = []
+  for (const fixture of fixtures) {
+    if (getSystemRole(fixture) === role) candidates.push(fixture)
+  }
+  return candidates.sort((left, right) => left.id - right.id)
+}
 
 export function getBrushInteraction(
   fixture: Fixture,

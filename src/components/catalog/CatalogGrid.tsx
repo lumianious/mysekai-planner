@@ -1,6 +1,6 @@
 // ======== 虚拟化缩略图网格 ========
-// INPUT: filteredFixtures, activeFixtureId, mainGenres?（仅搜索激活时传入，用于渲染面包屑）
-// OUTPUT: 使用 TanStack Virtual 的 2 列虚拟化网格；搜索时显示主分类面包屑
+// INPUT: filteredFixtures, activeFixtureId, mainGenres?（仅搜索激活时传入，用于渲染面包屑）, columns
+// OUTPUT: 使用 TanStack Virtual 的 2/3 列虚拟化网格；搜索时显示主分类面包屑
 // POS: src/components/catalog/CatalogGrid.tsx — 家具缩略图虚拟滚动列表
 
 import { useMemo, useRef } from 'react'
@@ -14,18 +14,17 @@ interface CatalogGridProps {
   fixtures: Fixture[]
   activeFixtureId: number | null
   mainGenres?: FixtureMainGenre[]
+  columns?: 2 | 3
   onFixtureChoose?: () => void
 }
-
-const COLUMNS = 2
 
 export function CatalogGrid({
   fixtures,
   activeFixtureId,
   mainGenres,
+  columns = 3,
   onFixtureChoose,
 }: CatalogGridProps) {
-  // mainGenreId → name 索引（仅搜索激活时构建，避免 idle 路径开销）
   const mainGenreNameById = useMemo(() => {
     if (!mainGenres) return null
     const m = new Map<number, string>()
@@ -33,25 +32,22 @@ export function CatalogGrid({
     return m
   }, [mainGenres])
   const parentRef = useRef<HTMLDivElement>(null)
-  const rowCount = Math.ceil(fixtures.length / COLUMNS)
+  const rowCount = Math.ceil(fixtures.length / columns)
 
-  // jsdom 测试环境下 scroll element clientHeight=0，virtualizer 默认会用真实测量
-  // 把首屏 visible range 算空。在测试环境（typeof window.ResizeObserver 不可信、
-  // 元素 boundingRect 全 0）下提供一个非零 initialRect + 自定义 observeElementRect
-  // 让首屏至少渲染 overscan 行，使虚拟列表对 RTL 测试可见。
   const isTestEnv =
     typeof window !== 'undefined' && typeof process !== 'undefined' &&
     process.env?.NODE_ENV === 'test'
+  const rowHeight = columns === 3 ? 80 : 108
   const virtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 174,
+    estimateSize: () => rowHeight,
     overscan: 5,
-    initialRect: { width: 248, height: 740 },
+    initialRect: { width: 256, height: 740 },
     ...(isTestEnv
       ? {
           observeElementRect: (_instance, cb) => {
-            cb({ width: 240, height: 680 })
+            cb({ width: 248, height: 680 })
             return () => {}
           },
         }
@@ -59,11 +55,10 @@ export function CatalogGrid({
   })
 
   return (
-    <Tooltip.Provider delayDuration={400}>
+    <Tooltip.Provider delayDuration={350}>
       <div
         ref={parentRef}
-        className="workspace-catalog-scroll h-full overflow-auto px-2 pt-2"
-        style={{ scrollbarWidth: 'thin', scrollbarColor: '#3a3a56 transparent' }}
+        className="workspace-catalog-scroll"
       >
         <div
           style={{
@@ -73,8 +68,8 @@ export function CatalogGrid({
           }}
         >
           {virtualizer.getVirtualItems().map((virtualRow) => {
-            const startIdx = virtualRow.index * COLUMNS
-            const rowFixtures = fixtures.slice(startIdx, startIdx + COLUMNS)
+            const startIdx = virtualRow.index * columns
+            const rowFixtures = fixtures.slice(startIdx, startIdx + columns)
 
             return (
               <div
@@ -83,15 +78,16 @@ export function CatalogGrid({
                   position: 'absolute',
                   top: virtualRow.start,
                   width: '100%',
-                  height: virtualRow.size,
+                  height: rowHeight,
                 }}
               >
-                <div className="workspace-catalog-grid-row">
+                <div className={`workspace-catalog-grid-row cols-${columns}`}>
                   {rowFixtures.map((fixture) => (
                     <CatalogItem
                       key={fixture.id}
                       fixture={fixture}
                       isActive={fixture.id === activeFixtureId}
+                      compact={columns === 3}
                       breadcrumbMainGenreName={
                         mainGenreNameById?.get(
                           fixture.mysekaiFixtureMainGenreId,
@@ -107,7 +103,7 @@ export function CatalogGrid({
         </div>
 
         <p className="workspace-grid-count">
-          共 {fixtures.length} 件家具
+          共 {fixtures.length} 件 · 悬停按 1–9 放入快捷栏
         </p>
       </div>
     </Tooltip.Provider>

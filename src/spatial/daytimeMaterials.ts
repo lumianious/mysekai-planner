@@ -40,6 +40,14 @@ export const DAYTIME_LIGHTING = {
   preset: 'global-sunny-7.1.0.110' as const,
   historicalGpuStateVerified: false,
   backgroundColor: '#dbe8ee',
+  sunnySkyBackgroundColor: '#ccebff',
+  sunnyGrassLift: [1.16, 1.18, 1.06] as const,
+  sunnyGrassBaseEdgeColor: '#8cc65c',
+  neutralBaseColor: '#d9ddd8',
+  sunnyGrassGridColor: '#ffffff',
+  sunnyGrassGridOpacity: 0.30,
+  neutralGridColor: '#aeb8b1',
+  neutralGridOpacity: 0.50,
   direction: directionFromAngles(activeHomeAngle.angleXZ, activeHomeAngle.angleY),
   directionalColor: colorFromSrgb(GLOBAL_SUNNY.directionalLightColor),
   directionalColorAlpha: GLOBAL_SUNNY.directionalLightColor[3],
@@ -359,13 +367,53 @@ export function makeDaytimeMaterial(
 
   if (shader === 'Mysekai/Fixture/Basic' || shader === 'Mysekai/Site/Tree' || shader === 'Mysekai/Fixture/Fence') {
     installDaytimeToon(material, native, alphaOnlyVertexColor)
-  } else if (shader === 'Mysekai/Fixture/Rug') {
+  } else if (shader === 'Mysekai/Fixture/Rug' || shader === 'Mysekai/Fixture/Road') {
     installDaytimeDirectionalTint(material, native, alphaOnlyVertexColor)
   } else if (alphaOnlyVertexColor) {
     material.onBeforeCompile = installAlphaOnlyVertexColor
     material.customProgramCacheKey = () => `mysekai-daytime-alpha-v1:${native?.shader ?? ''}`
   }
   return material
+}
+
+export function installSunnyGrassShader(material: THREE.MeshStandardMaterial): void {
+  const [liftR, liftG, liftB] = DAYTIME_LIGHTING.sunnyGrassLift
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunnyGrassLift = { value: new THREE.Vector3(liftR, liftG, liftB) }
+    shader.uniforms.uSunnyShadowTint = { value: DAYTIME_LIGHTING.shadowColor.clone() }
+    shader.uniforms.uSunnyShadowIntensity = { value: DAYTIME_LIGHTING.shadowIntensity }
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <common>',
+      `#include <common>
+      uniform vec3 uSunnyGrassLift;
+      uniform vec3 uSunnyShadowTint;
+      uniform float uSunnyShadowIntensity;`,
+    )
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      float sunnyShadow = 1.0;
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+      DirectionalLightShadow sunnyDirShadow = directionalLightShadows[ 0 ];
+      sunnyShadow = receiveShadow
+        ? getShadow(
+            directionalShadowMap[ 0 ],
+            sunnyDirShadow.shadowMapSize,
+            sunnyDirShadow.shadowIntensity,
+            sunnyDirShadow.shadowBias,
+            sunnyDirShadow.shadowRadius,
+            vDirectionalShadowCoord[ 0 ]
+          )
+        : 1.0;
+      #endif
+      vec3 sunnyBase = diffuseColor.rgb * uSunnyGrassLift;
+      vec3 sunnyShadowTint = mix(vec3(1.0), uSunnyShadowTint, clamp(uSunnyShadowIntensity * 1.15, 0.0, 0.75));
+      float shadowFactor = clamp((1.0 - sunnyShadow) / max(uSunnyShadowIntensity, 0.001), 0.0, 1.0);
+      outgoingLight = mix(sunnyBase, sunnyBase * sunnyShadowTint, shadowFactor);
+      #include <opaque_fragment>`,
+    )
+  }
+  material.customProgramCacheKey = () => 'mysekai-sunny-grass-v1'
 }
 
 export function isClearSupportFixture(fixtureId: number): boolean {

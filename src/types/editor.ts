@@ -165,6 +165,7 @@ export interface EditorState {
     autoSupport?: boolean,
   ) => void
   rotateItem: (id: string, direction: 'cw' | 'ccw') => void
+  swapItemFixture: (id: string, fixtureId: number) => void
   removeItem: (id: string) => void
   clearSceneError: () => void
   // Phase 02.1 边操作

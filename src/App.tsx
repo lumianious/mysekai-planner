@@ -51,7 +51,7 @@ function App() {
     <div className="h-screen bg-surface text-primary">
       {isEditorReady ? <EditorLoadGate /> : <WelcomeScreen />}
       <SaveRecoveryPanel />
-      <Toaster position="bottom-center" richColors />
+      <Toaster position="top-center" richColors />
     </div>
   )
 }

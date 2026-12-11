@@ -117,6 +117,34 @@ export function planCommand(base: SceneDocument, command: SpatialCommand): Previ
   }
 }
 
+/** Plans a move combined with mid-drag 90-degree CW rotation steps as a single preview. */
+export function planMoveWithRotation(
+  base: SceneDocument,
+  command: Extract<SpatialCommand, { type: 'move' }>,
+  rotationSteps: 0 | 1 | 2 | 3,
+): PreviewPlan {
+  if (rotationSteps === 0) return planCommand(base, command)
+  let working = base
+  for (let step = 0; step < rotationSteps; step++) {
+    const rotated = executeSpatialCommand(working, { type: 'rotate', id: command.id, direction: 'cw' })
+    working = rotated.ok ? rotated.document : rotated.previewDocument ?? working
+  }
+  const result = executeSpatialCommand(working, command)
+  const document = result.ok ? result.document : result.previewDocument ?? working
+  const affectedIds = [...new Set([
+    ...changedIds(base, document),
+    ...(result.affectedIds ?? []),
+  ])].sort()
+  return {
+    ok: result.ok,
+    document,
+    affectedIds,
+    ...(result.ok ? {} : { error: result.error }),
+    ...(!result.ok && result.issue ? { issue: result.issue } : {}),
+    rootId: command.id,
+  }
+}
+
 function edgeLocationKey(edge: Pick<PlacedEdge, 'x' | 'y' | 'orientation'>): string {
   return `${edge.x},${edge.y},${edge.orientation}`
 }

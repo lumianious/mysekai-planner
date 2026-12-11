@@ -80,7 +80,7 @@ it('opens readable used, limit, remaining and active-fixture capacity details on
 
   fireEvent.click(screen.getByRole('button', { name: /放置成本/ }))
 
-  const panel = screen.getByRole('dialog', { name: '材料与库存' })
+  const panel = screen.getByRole('dialog', { name: '材料总计' })
   expect(panel.textContent).toContain(`22`)
   expect(panel.textContent).toContain((10_000).toLocaleString())
   expect(panel.textContent).toContain((9_978).toLocaleString())

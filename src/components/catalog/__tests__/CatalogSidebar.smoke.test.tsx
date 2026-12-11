@@ -184,7 +184,7 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
     expect(onSelect).toHaveBeenCalledWith(4)
   })
 
-  it('shows extracted geometry and schematic availability before placement and filters to geometry', () => {
+  it('shows extracted geometry and schematic availability before placement', () => {
     const catalogFixtures = [
       fx({ id: 7, name: '原生桌' }),
       fx({ id: -1, name: '示意桌' }),
@@ -193,12 +193,7 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
 
     expect(screen.getByRole('button', { name: /原生桌，游戏模型 · 近似外观/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /示意桌，示意模型/ })).toBeTruthy()
-    expect(screen.getByText('空间规则数据未加载')).toBeTruthy()
-    expect(screen.getByText(/可用模型 \d+\/\d+ 件 · 来源已捕获 \d+ 件/)).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button', { name: /仅显示可用游戏模型/ }))
-    expect(screen.getByRole('button', { name: /原生桌，游戏模型 · 近似外观/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /示意桌，示意模型/ })).toBeNull()
+    expect(screen.getByText('示意')).toBeTruthy()
   })
 
   it('CatalogItem distinguishes extracted geometry from schematic geometry before placement', () => {
@@ -220,12 +215,11 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
     } })
     const { container } = render(
       <Tooltip.Provider>
-        <CatalogItem fixture={fx({ id: 7, name: '原生桌' })} isActive={false} />
+        <CatalogItem fixture={fx({ id: 7, name: '原生桌' })} isActive={false} compact={false} />
       </Tooltip.Provider>,
     )
 
     expect(screen.getByText('模型加载失败')).toBeTruthy()
-    expect(screen.getByText('游戏模型 · 近似外观')).toBeTruthy()
     const thumbnail = container.querySelector('img')
     expect(thumbnail).toBeTruthy()
     fireEvent.error(thumbnail!)

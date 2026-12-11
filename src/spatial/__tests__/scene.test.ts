@@ -315,4 +315,74 @@ describe('catalogue-wide 7.1.1 spatial rules', () => {
       expect(validateSceneDocument(document)).toEqual({ valid: true })
     }
   })
+
+  it('allows moving, rotating, and swapping system house and gate styles while blocking removal and overwrite', () => {
+    const start: SceneDocument = {
+      ...emptyScene(),
+      placedItems: {
+        gate: {
+          id: 'gate', fixtureId: 900002, x: 14, y: 34,
+          rotation: 0, supportId: null, layer: 'furniture', isSystem: true,
+        },
+        house: {
+          id: 'house', fixtureId: 136, x: 12, y: 8,
+          rotation: 0, supportId: null, layer: 'furniture', isSystem: true,
+        },
+      },
+    }
+
+    const movedHouse = executeSpatialCommand(start, { type: 'move', id: 'house', x: 10, y: 6 })
+    expect(movedHouse.ok).toBe(true)
+    if (!movedHouse.ok) return
+    expect(movedHouse.document.placedItems.house).toMatchObject({ x: 10, y: 6, isSystem: true })
+
+    const movedGate = executeSpatialCommand(movedHouse.document, { type: 'move', id: 'gate', x: 14, y: 26 })
+    expect(movedGate.ok).toBe(true)
+    if (!movedGate.ok) return
+    const rotatedGate = executeSpatialCommand(movedGate.document, { type: 'rotate', id: 'gate', direction: 'cw' })
+    expect(rotatedGate.ok).toBe(true)
+    if (!rotatedGate.ok) return
+    expect(rotatedGate.document.placedItems.gate.rotation).toBe(90)
+
+    // 1470 is 16x12 vs 136's 12x12 -> recenters X by -2 cleanly
+    const swappedHouse = executeSpatialCommand(rotatedGate.document, { type: 'swapFixture', id: 'house', fixtureId: 1470 })
+    expect(swappedHouse.ok).toBe(true)
+    if (!swappedHouse.ok) return
+    expect(swappedHouse.document.placedItems.house).toMatchObject({
+      fixtureId: 1470, x: 8, y: 6, isSystem: true,
+    })
+
+    // Cross-role swap is rejected
+    const badSwap = executeSpatialCommand(swappedHouse.document, { type: 'swapFixture', id: 'house', fixtureId: 900002 })
+    expect(badSwap.ok).toBe(false)
+
+    // Colliding swap is rejected atomically
+    const backTo136 = executeSpatialCommand(swappedHouse.document, { type: 'swapFixture', id: 'house', fixtureId: 136 })
+    expect(backTo136.ok).toBe(true)
+    if (backTo136.ok) {
+      // 136 recentered to (10, 6); place chair at (8, 6), then swap back to wider 1470 (8..23) -> collides
+      const blocked = place(backTo136.document, { type: 'place', id: 'chair', fixtureId: 7, x: 8, y: 6, rotation: 0 })
+      const collidingSwap = executeSpatialCommand(blocked, { type: 'swapFixture', id: 'house', fixtureId: 1470 })
+      expect(collidingSwap.ok).toBe(false)
+      if (!collidingSwap.ok) expect(collidingSwap.document).toBe(blocked)
+    }
+
+    // Removal and overwrite still fail on system items
+    expect(executeSpatialCommand(swappedHouse.document, { type: 'remove', id: 'house' }).ok).toBe(false)
+    expect(executeSpatialCommand(swappedHouse.document, {
+      type: 'place', id: 'override', fixtureId: 7, x: 8, y: 6, rotation: 0, overwrite: true,
+    }).ok).toBe(false)
+
+    // Gate style swapping preserves position/rotation and system flag, while cross-role swaps reject
+    const gateSwapped = executeSpatialCommand(movedGate.document, { type: 'swapFixture', id: 'gate', fixtureId: 900003 })
+    expect(gateSwapped.ok).toBe(true)
+    if (!gateSwapped.ok) return
+    expect(gateSwapped.document.placedItems.gate).toMatchObject({ fixtureId: 900003, x: 14, y: 26, rotation: 0, isSystem: true })
+    const gateShuffle = executeSpatialCommand(gateSwapped.document, { type: 'swapFixture', id: 'gate', fixtureId: 900007 })
+    expect(gateShuffle.ok).toBe(true)
+    if (gateShuffle.ok) {
+      expect(gateShuffle.document.placedItems.gate).toMatchObject({ fixtureId: 900007, x: 14, y: 26, isSystem: true })
+      expect(executeSpatialCommand(gateShuffle.document, { type: 'swapFixture', id: 'gate', fixtureId: 136 }).ok).toBe(false)
+    }
+  })
 })

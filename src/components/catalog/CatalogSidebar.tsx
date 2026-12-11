@@ -1,13 +1,11 @@
 import { useMemo, useState } from 'react'
-import { X } from 'lucide-react'
+import { LayoutGrid, X } from 'lucide-react'
 import type { Fixture, FixtureMainGenre, FixtureSubGenre } from '../../types/editor'
 import { searchFixtures, filterByGenre } from '../../data/fixtures'
 import { CatalogSearch } from './CatalogSearch'
 import { CatalogGrid } from './CatalogGrid'
 import { CategoryFilter } from './CategoryFilter'
 import { useEditorStore } from '../../stores/editorStore'
-import { getFixtureAppearance } from '../../spatial/modelAvailability'
-import { getSpatialAssetCoverage } from '../../spatial/assetManifest'
 
 interface CatalogSidebarProps {
   fixtures: Fixture[]
@@ -33,20 +31,14 @@ export function CatalogSidebar({
   const setActiveSubGenreId = useEditorStore((state) => state.setActiveSubGenreId)
   const setSearchActiveBeforeQuery = useEditorStore((state) => state.setSearchActiveBeforeQuery)
   const [searchQuery, setSearchQuery] = useState('')
-  const [geometryOnly, setGeometryOnly] = useState(false)
+  const [columns, setColumns] = useState<2 | 3>(3)
   const isSearching = searchQuery.length > 0
   const mainId = activeCategory === 'all' ? null : activeCategory
 
-  const genreFixtures = useMemo(() => {
+  const visibleFixtures = useMemo(() => {
     if (isSearching) return searchFixtures(fixtures, searchQuery)
     return filterByGenre(fixtures, mainId, activeSubGenreId)
   }, [fixtures, isSearching, searchQuery, mainId, activeSubGenreId])
-
-  const visibleFixtures = useMemo(() => {
-    if (!geometryOnly) return genreFixtures
-    return genreFixtures.filter((fixture) => getFixtureAppearance(fixture.id).geometryAvailable)
-  }, [genreFixtures, geometryOnly])
-  const assetCoverage = getSpatialAssetCoverage()
 
   const visibleSubGenres = useMemo(() => {
     if (mainId === null) return []
@@ -79,18 +71,34 @@ export function CatalogSidebar({
   return (
     <div className="workspace-catalog-content">
       <div className="workspace-catalog-header">
-        <h2 className="workspace-catalog-heading">家具目录</h2>
-        <span className="workspace-catalog-count">{visibleFixtures.length} 件</span>
-        {onClose && (
+        <div className="workspace-catalog-title-group">
+          <h2 className="workspace-catalog-heading">家具目录</h2>
+          <span className="workspace-catalog-count">{visibleFixtures.length} 件</span>
+        </div>
+
+        <div className="workspace-catalog-header-actions">
           <button
             type="button"
-            className="workspace-catalog-close"
-            onClick={onClose}
-            aria-label="关闭家具目录"
+            className="workspace-catalog-icon-btn"
+            onClick={() => setColumns((current) => (current === 3 ? 2 : 3))}
+            aria-label={columns === 3 ? '切换为 2 列带名称视图' : '切换为 3 列紧凑视图'}
+            title={columns === 3 ? '当前 3 列紧凑视图，点击切换 2 列' : '当前 2 列带名称视图，点击切换 3 列'}
           >
-            <X size={18} />
+            <LayoutGrid size={14} aria-hidden="true" />
+            <span>{columns}列</span>
           </button>
-        )}
+
+          {onClose && (
+            <button
+              type="button"
+              className="workspace-catalog-close"
+              onClick={onClose}
+              aria-label="关闭家具目录"
+            >
+              <X size={17} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="workspace-catalog-search">
@@ -98,7 +106,7 @@ export function CatalogSidebar({
       </div>
 
       {!isSearching && (
-        <div className="workspace-category-strip" aria-label="家具分类">
+        <div className="workspace-category-strip workspace-main-strip-mobile" aria-label="家具分类">
           <CategoryFilter
             items={mainGenres}
             activeId={activeCategory === 'all' ? null : activeCategory}
@@ -121,30 +129,18 @@ export function CatalogSidebar({
         </div>
       )}
 
-      <div className="workspace-availability-filter">
-        <button
-          type="button"
-          aria-pressed={geometryOnly}
-          onClick={() => setGeometryOnly((current) => !current)}
-          title="只显示具有游戏模型几何的家具；外观仍可能未经核验"
-        >
-          <span className={`workspace-filter-check${geometryOnly ? ' is-on' : ''}`} aria-hidden="true" />
-          仅显示可用游戏模型
-        </button>
-        <small>可用模型 {assetCoverage.runtimeGeometry}/{assetCoverage.total} 件 · 来源已捕获 {assetCoverage.capturedSources} 件</small>
-      </div>
-
       <div className="workspace-catalog-results">
         {visibleFixtures.length === 0 ? (
           <div className="workspace-catalog-empty">
-            <p>{geometryOnly && genreFixtures.length > 0 ? '当前分类没有可用游戏模型' : '没有找到家具'}</p>
-            <span>{geometryOnly ? '请关闭模型筛选，或更换搜索词和分类。' : '请更换搜索词或分类。'}</span>
+            <p>没有找到家具</p>
+            <span>请更换搜索词或分类。</span>
           </div>
         ) : (
           <CatalogGrid
             fixtures={visibleFixtures}
             activeFixtureId={activeFixtureId}
             mainGenres={isSearching ? mainGenres : undefined}
+            columns={columns}
             onFixtureChoose={onFixtureChoose}
           />
         )}

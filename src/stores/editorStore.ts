@@ -26,10 +26,11 @@ import type {
 } from '../types/editor'
 import { getGridSize } from '../data/areaLevels'
 import { tileKey, getEffectiveSize, isInBounds } from '../utils/grid'
-import { getBrushInteraction, getGroundSubtype } from '../data/fixtures'
+import { getBrushInteraction, getGroundSubtype, getSystemRoleByFixtureId } from '../data/fixtures'
 import { getEdgesForTileFootprint } from '../utils/edgeRasterize'
 import {
   executeSpatialCommand,
+  getSpatialSpec,
   getSubtreeIds,
   validateSceneDocument,
   type SceneDocument,
@@ -206,27 +207,25 @@ function documentStateUpdate(
   return { ...document, selectedItemId, sceneError: null }
 }
 
-/** Move the existing house and gate anchors with the grid, preserving their IDs. */
+/** Move the existing house and gate anchors with the grid, preserving their IDs and styles. */
 function repositionSystemAnchors(
   placedItems: Record<string, PlacedItem>,
   gridSize: { width: number; depth: number },
 ): Record<string, PlacedItem> {
-  const anchors = [
-    { fixtureId: 900002, x: Math.floor((gridSize.width - 8) / 2), y: gridSize.depth - 2 },
-    {
-      fixtureId: 136,
-      x: Math.floor((gridSize.width - 12) / 2),
-      y: Math.floor((gridSize.depth - 12) / 2) - 4,
-    },
-  ]
   const next = { ...placedItems }
-  for (const anchor of anchors) {
+  for (const role of ['gate', 'house'] as const) {
     const root = Object.values(placedItems).find(
-      (item) => item.isSystem && item.fixtureId === anchor.fixtureId,
+      (item) => item.isSystem && getSystemRoleByFixtureId(item.fixtureId) === role,
     )
     if (!root) continue
-    const dx = anchor.x - root.x
-    const dy = anchor.y - root.y
+    const [w, d] = getEffectiveSize(getSpatialSpec(root.fixtureId).gridSize, root.rotation)
+    const targetX = Math.max(0, Math.floor((gridSize.width - w) / 2))
+    const targetY =
+      role === 'gate'
+        ? Math.max(0, gridSize.depth - d)
+        : Math.max(0, Math.floor((gridSize.depth - d) / 2) - 4)
+    const dx = targetX - root.x
+    const dy = targetY - root.y
     if (dx === 0 && dy === 0) continue
     for (const id of getSubtreeIds(placedItems, root.id)) {
       const item = placedItems[id]
@@ -329,6 +328,12 @@ export const useEditorStore = create<EditorState>()(
           return commandStateUpdate(state, result)
         }),
 
+      swapItemFixture: (id: string, fixtureId: number) =>
+        set((state) => {
+          const result = executeSpatialCommand(state as SceneDocument, { type: 'swapFixture', id, fixtureId })
+          return commandStateUpdate(state, result)
+        }),
+
       removeItem: (id: string) =>
         set((state) => {
           const result = executeSpatialCommand(state as SceneDocument, { type: 'remove', id })
@@ -372,7 +377,11 @@ export const useEditorStore = create<EditorState>()(
       })),
 
       setToolMode: (mode: ToolMode) =>
-        set({ toolMode: mode, selectedItemId: null }),
+        set((state) => ({
+          toolMode: mode,
+          selectedItemId: null,
+          activeFixtureId: mode === 'select' || mode === 'remove' ? null : state.activeFixtureId,
+        })),
 
       setAreaLevel: (level: AreaLevel) =>
         set((state) => {

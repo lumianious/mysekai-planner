@@ -4,8 +4,9 @@
 // POS: src/hooks/useKeyboard.ts — 编辑器全局键盘事件处理
 
 import { useEffect, useCallback } from 'react'
+import { toast } from 'sonner'
 import { useEditorStore, getHoveredFixtureId } from '../stores/editorStore'
-import { getBrushInteraction } from '../data/fixtures'
+import { endCatalogDrag, getActiveCatalogDrag, rotateCatalogDrag } from '../utils/catalogDrag'
 import type { Fixture } from '../types/editor'
 
 interface UseKeyboardOptions {
@@ -31,31 +32,30 @@ export function useKeyboard({
   // 键盘事件处理器 — 使用 getState() 避免选择器导致的频繁重渲染
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (getActiveCatalogDrag()) {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          endCatalogDrag(false)
+          return
+        }
+        if (e.key.toLowerCase() === 'r') {
+          e.preventDefault()
+          rotateCatalogDrag(e.shiftKey ? 'ccw' : 'cw')
+          return
+        }
+      }
+
       const target = e.target
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
+
       const state = useEditorStore.getState()
-      const activeFixture = state.activeFixtureId === null ? null : fixtureMap?.get(state.activeFixtureId) ?? null
       const { undo, redo } = useEditorStore.temporal.getState()
 
-      // ======== Phase 7 SC-6: V/B/P/X/O/⌘Z/⌘⇧Z ========
-      // 全局快捷键
+      // 全局快捷键（放置/画刷仅通过目录或快捷栏 1-9 进入，不使用 B/P 切换）
       switch (e.key.toLowerCase()) {
         case 'v':
           onCancel?.()
           state.setToolMode('select')
-          return
-        case 'b':
-          if (state.activeFixtureId === null) return
-          if (fixtureMap && !fixtureMap.has(state.activeFixtureId)) return
-          if (activeFixture && getBrushInteraction(activeFixture) !== null) return
-          onCancel?.()
-          state.setToolMode('stamp')
-          return
-        case 'p':
-          if (state.activeFixtureId === null) return
-          if (!activeFixture || getBrushInteraction(activeFixture) === null) return
-          onCancel?.()
-          state.setToolMode('brush')
           return
         case 'x':
           onCancel?.()
@@ -90,21 +90,19 @@ export function useKeyboard({
           return
       }
 
-      // 旋转（选中项目或预览）
+      // 旋转（选中项目、拖拽中或预览）
       if (e.key.toLowerCase() === 'r') {
         e.preventDefault()
         const direction = e.shiftKey ? 'ccw' : 'cw'
+        if (onRotate) {
+          onRotate(direction)
+          return
+        }
         if (state.toolMode === 'stamp' || state.toolMode === 'brush') {
-          if (state.activeFixtureId !== null) {
-            if (onRotate) onRotate(direction)
-            else state.rotatePreview(direction)
-          }
+          if (state.activeFixtureId !== null) state.rotatePreview(direction)
         } else if (state.selectedItemId) {
           const selected = state.placedItems[state.selectedItemId]
-          if (selected && !selected.isSystem) {
-            if (onRotate) onRotate(direction)
-            else state.rotateItem(state.selectedItemId, direction)
-          }
+          if (selected) state.rotateItem(state.selectedItemId, direction)
         }
         return
       }
@@ -115,7 +113,13 @@ export function useKeyboard({
         if (hoveredId !== null) {
           e.preventDefault()
           onCancel?.()
-          state.assignHotbar(parseInt(e.key), hoveredId)
+          const slot = parseInt(e.key)
+          state.assignHotbar(slot, hoveredId)
+          const hoveredFixture = fixtureMap?.get(hoveredId)
+          toast.success(`已将「${hoveredFixture?.name ?? '家具'}」放入快捷栏 ${slot}`, {
+            id: 'hotbar-assign',
+            duration: 1800,
+          })
         } else {
           // D-30: 解析 fixture 让 activateHotbar 根据 handleType 路由到 brush/stamp
           const slot = parseInt(e.key)

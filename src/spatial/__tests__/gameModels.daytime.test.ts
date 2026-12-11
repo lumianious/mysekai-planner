@@ -88,11 +88,11 @@ describe('7.1.1 daytime material adaptation', () => {
       Object.keys(binding.native?.textureBindings ?? {}).filter((name) => name === '_MainTex' || name === '_EmissionMaskTex'),
     )
 
-    expect(assets).toHaveLength(116)
-    expect(materials).toHaveLength(208)
-    expect(cutouts).toHaveLength(68)
-    expect(blends).toHaveLength(5)
-    expect(textureBindings).toHaveLength(230)
+    expect(assets).toHaveLength(143)
+    expect(materials).toHaveLength(264)
+    expect(cutouts).toHaveLength(104)
+    expect(blends).toHaveLength(6)
+    expect(textureBindings).toHaveLength(298)
 
     const houseAsset = getAsset(136)
     expect(houseAsset.export!.nativeMaterialSource).toMatchObject({

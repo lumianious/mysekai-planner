@@ -19,7 +19,7 @@ export function ToolButton({
   icon: Icon,
   label,
   isActive,
-  activeClassName = 'bg-accent text-surface',
+  activeClassName = 'bg-sky text-ink-on-sky',
   onClick,
   shortcut,
   disabled = false,
@@ -30,24 +30,25 @@ export function ToolButton({
     <Tooltip.Root>
       <Tooltip.Trigger asChild>
         <button
-          className={`h-8 w-8 rounded-lg flex items-center justify-center transition-all duration-100
+          type="button"
+          className={`h-8 w-8 rounded-xl flex items-center justify-center transition-all duration-100
             ${disabled ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer'}
-            ${isActive ? activeClassName : 'text-muted hover:text-primary hover:bg-surface-hover'}`}
+            ${isActive ? activeClassName : 'text-ink-2 hover:text-ink hover:bg-sky/15'}`}
           onClick={disabled ? undefined : onClick}
           aria-label={label}
           aria-pressed={isActive}
           disabled={disabled}
         >
-          <Icon size={18} strokeWidth={isActive ? 2.5 : 2} />
+          <Icon size={17} strokeWidth={isActive ? 2.5 : 2.1} />
         </button>
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Content
-          className="rounded-lg bg-surface-raised border border-default px-2.5 py-1.5 text-xs text-primary shadow-xl"
+          className="workspace-tool-tooltip"
           sideOffset={8}
         >
           {tooltipText}
-          <Tooltip.Arrow className="fill-surface-raised" />
+          <Tooltip.Arrow className="fill-white" />
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>

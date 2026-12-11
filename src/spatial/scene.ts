@@ -6,7 +6,8 @@ import type {
   Rotation,
   SceneDocument,
 } from '../types/editor'
-import { getGroundSubtype, PINNED_FIXTURES } from '../data/fixtures'
+import { getGroundSubtype, getSystemRole, getSystemRoleByFixtureId, PINNED_FIXTURES } from '../data/fixtures'
+import { getGateStyleFixture } from '../data/gateStyles'
 import { getPutCostLimit } from '../data/areaLevels'
 import { computeLayoutCost } from '../data/cost'
 import { getFixtureSpatialMetadata } from './fixtureSpatialMetadata'
@@ -56,6 +57,7 @@ export type SpatialCommand =
       autoSupport?: boolean
     }
   | { type: 'rotate'; id: string; direction: 'cw' | 'ccw' }
+  | { type: 'swapFixture'; id: string; fixtureId: number }
   | { type: 'remove'; id: string }
 
 export interface SpatialValidationIssue {
@@ -112,7 +114,7 @@ export function registerSpatialFixtures(fixtures: Map<number, Fixture>): void {
 }
 
 export function getSpatialSpec(fixtureId: number): SpatialSpec {
-  const fixture = fixtureResolver.get(fixtureId)
+  const fixture = fixtureResolver.get(fixtureId) ?? getGateStyleFixture(fixtureId)
   const metadata = getFixtureSpatialMetadata(fixtureId)
   const gridSize = metadata
     ? { width: metadata.gridSize.width, depth: metadata.gridSize.depth }
@@ -618,17 +620,6 @@ export function getSubtreeIds(items: Record<string, PlacedItem>, rootId: string)
   return result
 }
 
-function findSystemAncestor(items: Record<string, PlacedItem>, itemId: string): PlacedItem | undefined {
-  const visited = new Set<string>()
-  let item: PlacedItem | undefined = items[itemId]
-  while (item && !visited.has(item.id)) {
-    if (item.isSystem) return item
-    visited.add(item.id)
-    item = item.supportId == null ? undefined : items[item.supportId]
-  }
-  return undefined
-}
-
 function rotate(rotation: Rotation, direction: 'cw' | 'ccw'): Rotation {
   const index = ROTATIONS.indexOf(rotation)
   return ROTATIONS[(index + (direction === 'cw' ? 1 : 3)) % ROTATIONS.length]
@@ -904,13 +895,37 @@ export function executeSpatialCommand(
   }
 
   const ids = getSubtreeIds(document.placedItems, root.id)
-  const systemItem = [...ids].map((id) => document.placedItems[id]).find((item) => item?.isSystem)
-  const systemAncestor = findSystemAncestor(document.placedItems, root.id)
-  if (systemItem || systemAncestor) {
-    const protectedItem = systemItem ?? systemAncestor!
-    return failed(document, `System item ${protectedItem.id} cannot be moved or rotated`)
-  }
   const placedItems = { ...document.placedItems }
+  if (command.type === 'swapFixture') {
+    const currentRole =
+      getSystemRole(fixtureResolver.get(root.fixtureId) ?? getGateStyleFixture(root.fixtureId)) ?? getSystemRoleByFixtureId(root.fixtureId)
+    const targetRole =
+      getSystemRole(fixtureResolver.get(command.fixtureId) ?? getGateStyleFixture(command.fixtureId)) ?? getSystemRoleByFixtureId(command.fixtureId)
+    if (!root.isSystem || currentRole === null || currentRole !== targetRole) {
+      return failed(document, 'Only matching house or gate styles can be swapped')
+    }
+    if (root.fixtureId === command.fixtureId) {
+      return { ok: true, document, affectedIds: [] }
+    }
+    const oldSize = getEffectiveSize(root)
+    const newSize = getEffectiveSize({ ...root, fixtureId: command.fixtureId })
+    const fitsGrid = newSize.width <= document.gridSize.width && newSize.depth <= document.gridSize.depth
+    const nextX = fitsGrid
+      ? Math.max(0, Math.min(document.gridSize.width - newSize.width, root.x + Math.round((oldSize.width - newSize.width) / 2)))
+      : root.x
+    const nextY = fitsGrid
+      ? Math.max(0, Math.min(document.gridSize.depth - newSize.depth, root.y + Math.round((oldSize.depth - newSize.depth) / 2)))
+      : root.y
+    const dx = nextX - root.x
+    const dy = nextY - root.y
+    for (const id of ids) {
+      const item = document.placedItems[id]
+      placedItems[id] = { ...item, x: item.x + dx, y: item.y + dy }
+    }
+    placedItems[root.id] = { ...placedItems[root.id], fixtureId: command.fixtureId }
+    const next: SceneDocument = { ...document, placedItems }
+    return commit(document, next, [...ids])
+  }
   if (command.type === 'move') {
     if (!isNonnegativeInteger(command.x) || !isNonnegativeInteger(command.y)) {
       return failed(document, 'Item coordinates must be nonnegative integers')

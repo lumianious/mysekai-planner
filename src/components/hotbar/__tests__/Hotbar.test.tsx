@@ -32,7 +32,6 @@ afterEach(cleanup)
 
 it('disables empty slots without an active fixture and enables assignment after selection', () => {
   render(<Hotbar fixtureMap={new Map([[fixture.id, fixture]])} />)
-  fireEvent.click(screen.getByRole('button', { name: '展开快捷栏' }))
   const emptySlot = screen.getByRole('button', { name: /第1格空槽/ })
   expect((emptySlot as HTMLButtonElement).disabled).toBe(true)
 

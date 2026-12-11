@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import type { Fixture } from '../../types/editor'
 import { getThumbnailUrl } from '../../data/fixtures'
 import { getSpriteEntrySync } from '../../data/spriteManifest'
 import { getFixtureColor } from '../../utils/color'
+import { beginCatalogPointerDrag } from '../../utils/catalogDrag'
 import { useEditorStore, setHoveredFixtureId } from '../../stores/editorStore'
 import { getFixtureAppearance, useModelLoadState } from '../../spatial/modelAvailability'
 import { retryFixtureModel } from '../../spatial/gameModels'
@@ -12,6 +13,7 @@ import { getPlacementRuleLabel } from '../../spatial/scene'
 interface CatalogItemProps {
   fixture: Fixture
   isActive: boolean
+  compact?: boolean
   breadcrumbMainGenreName?: string | null
   onChoose?: () => void
 }
@@ -19,19 +21,35 @@ interface CatalogItemProps {
 export function CatalogItem({
   fixture,
   isActive,
+  compact = true,
   breadcrumbMainGenreName,
   onChoose,
 }: CatalogItemProps) {
   const [imgError, setImgError] = useState(false)
+  const draggedRef = useRef(false)
   const setActiveFixture = useEditorStore((state) => state.setActiveFixture)
   const appearance = getFixtureAppearance(fixture.id)
   const placementRules = getPlacementRuleLabel(fixture.id)
   const loadStatus = useModelLoadState(fixture.id)
 
   const handleClick = useCallback(() => {
+    if (draggedRef.current) {
+      draggedRef.current = false
+      return
+    }
     setActiveFixture(fixture.id, fixture)
     onChoose?.()
   }, [fixture, onChoose, setActiveFixture])
+
+  const handlePointerDown = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
+    draggedRef.current = false
+    beginCatalogPointerDrag(event, fixture, {
+      initialRotation: useEditorStore.getState().previewRotation,
+      onDragStarted: () => {
+        draggedRef.current = true
+      },
+    })
+  }, [fixture])
 
   const fallbackColor = getFixtureColor(
     fixture.mysekaiFixtureMainGenreId,
@@ -53,12 +71,16 @@ export function CatalogItem({
 
   return (
     <Tooltip.Root>
-      <article className={`workspace-catalog-card${isActive ? ' is-active' : ''}`} data-model-availability={appearance.geometryAvailable ? 'game-geometry' : 'schematic'}>
+      <article
+        className={`workspace-catalog-card${isActive ? ' is-active' : ''}`}
+        data-model-availability={appearance.geometryAvailable ? 'game-geometry' : 'schematic'}
+      >
         <Tooltip.Trigger asChild>
           <button
             type="button"
             className="workspace-catalog-card-select"
             onClick={handleClick}
+            onPointerDown={handlePointerDown}
             onMouseEnter={() => setHoveredFixtureId(fixture.id)}
             onMouseLeave={() => setHoveredFixtureId(null)}
             onFocus={() => setHoveredFixtureId(fixture.id)}
@@ -71,6 +93,7 @@ export function CatalogItem({
                 <img
                   src={thumbnailSrc}
                   alt=""
+                  draggable={false}
                   loading="lazy"
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
@@ -80,6 +103,17 @@ export function CatalogItem({
                   <span>{fixture.name}</span>
                 </span>
               )}
+
+              {!appearance.geometryAvailable && (
+                <span className="workspace-catalog-badge">示意</span>
+              )}
+              {failed && (
+                <span className="workspace-catalog-badge is-error" role="status">模型加载失败</span>
+              )}
+              {loading && (
+                <span className="workspace-catalog-badge" role="status">加载中</span>
+              )}
+
               <span className="workspace-catalog-size">
                 {fixture.gridSize.width}×{fixture.gridSize.depth}
               </span>
@@ -87,16 +121,10 @@ export function CatalogItem({
                 <span className="workspace-catalog-breadcrumb">{breadcrumbMainGenreName}</span>
               )}
             </span>
-            <span className="workspace-catalog-name" title={fixture.name}>{fixture.name}</span>
-            <span className={`workspace-catalog-status${failed ? ' is-error' : ''}`} role="status">
-            {appearance.label}
-            </span>
-          {modelStateLabel && (
-            <span className={`workspace-catalog-model-state${failed ? ' is-error' : ''}`} role="status">
-              {modelStateLabel}
-            </span>
-          )}
-            <span className="workspace-catalog-rules-status">{placementRules}</span>
+
+            {!compact && (
+              <span className="workspace-catalog-name" title={fixture.name}>{fixture.name}</span>
+            )}
           </button>
         </Tooltip.Trigger>
 
@@ -112,7 +140,7 @@ export function CatalogItem({
         )}
 
         <Tooltip.Portal>
-          <Tooltip.Content className="workspace-catalog-tooltip" sideOffset={6} side="right">
+          <Tooltip.Content className="workspace-catalog-tooltip" sideOffset={8} side="right">
             <strong>{fixture.name}</strong>
             <span>{fixture.gridSize.width}×{fixture.gridSize.depth} 格</span>
             {breadcrumbMainGenreName && <span>分类：{breadcrumbMainGenreName}</span>}

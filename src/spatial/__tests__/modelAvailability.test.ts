@@ -52,10 +52,13 @@ describe('catalogue model availability', () => {
     expect(coverage.completeRulesVerified).toBe(0)
     expect(getSpatialSpec(7)).toMatchObject({ gridHeight: 2, putType: 'put_base' })
     expect(getSpatialSpec(15)).toMatchObject({ gridHeight: 2, putType: 'put_target' })
-    expect(SPATIAL_ASSET_MANIFEST.runtimeAssets).toHaveLength(1495)
-    expect(getRuntimeAsset(1)?.export?.model).toBe('model.fbx')
-    expect(getRuntimeAsset(136)?.export?.model).toBe('model.fbx')
-    expect(getRuntimeAsset(900002)?.export?.model).toBe('model.fbx')
+    expect(SPATIAL_ASSET_MANIFEST.runtimeAssets).toHaveLength(1522)
+    for (const houseId of [1, 16, 31, 46, 61, 76, 136, 198, 469, 472, 473, 494, 522, 655, 742, 979, 1016, 1086, 1127, 1146, 1304, 1440, 1470, 1636]) {
+      expect(getRuntimeAsset(houseId)?.export?.model).toBe('model.fbx')
+    }
+    for (const gateId of [900002, 900003, 900004, 900005, 900006, 900007]) {
+      expect(getRuntimeAsset(gateId)?.export?.model).toBe('model.fbx')
+    }
     for (const fixtureId of [432, 433, 434, 437]) {
       expect(getFixtureAppearance(fixtureId).geometryAvailable).toBe(false)
     }

@@ -3,10 +3,12 @@ import { clone as cloneWithSkeletons } from 'three/addons/utils/SkeletonUtils.js
 import type { Fixture, PlacedEdge, PlacedItem, SceneDocument } from '../types/editor'
 import { getEffectiveSize } from '../utils/grid'
 import { getFixtureColor } from '../utils/color'
+import { getSystemRole } from '../data/fixtures'
+import { getGateStyleFixture } from '../data/gateStyles'
 import { deriveElevations, getSpatialSpec, WORLD_UNIT } from './scene'
 import { disposeObject, loadGameModel } from './gameModels'
 import { getFixtureAppearance, getModelRetryVersion } from './modelAvailability'
-import { DAYTIME_LIGHTING, isClearSupportFixture } from './daytimeMaterials'
+import { DAYTIME_LIGHTING, installSunnyGrassShader, isClearSupportFixture } from './daytimeMaterials'
 import {
   fitCameraBounds,
   findNearestEmptyGridAnchor,
@@ -44,121 +46,100 @@ const ROAD_SLOT_RULES: readonly {
 ]
 
 const ROAD_MATERIAL_CORNERS = ['RD', 'LD', 'RU', 'LU']
-// _RoadTextureScale is supplied as a runtime global; this reference-calibrated
-// preview maps one full road image across a native two-cell fixture.
-const ROAD_WORLD_TEXTURE_SCALE = 2
-// The shipped Road material defaults _UsePhenomenaLighting to 1.
-const ROAD_USE_PHENOMENA_LIGHTING = true
-// Road shadow shape globals are not captured in the local material snapshot;
-// these remain preview coefficients. Color tint values below come from the
-// available DAYTIME_LIGHTING contract.
-const ROAD_PREVIEW_SHADOW = {
-  size: 0.5,
-  intensity: 0.35,
-  exponent: 1.5,
-  cornerExponent: 1.5,
-  edgeIntensity: 0.6,
-  edgeSize: 0.2,
-} as const
 
 interface RoadShaderUniforms {
   worldCenter: THREE.Vector2
   worldConnections: THREE.Vector4
+  alphaTransform: THREE.Vector4
 }
 
 function installRoadShader(material: THREE.MeshStandardMaterial): RoadShaderUniforms {
   const uniforms: RoadShaderUniforms = {
     worldCenter: new THREE.Vector2(),
     worldConnections: new THREE.Vector4(),
+    alphaTransform: new THREE.Vector4(0.5, 0.5, 0, 0),
   }
   const previousOnBeforeCompile = material.onBeforeCompile.bind(material)
   material.onBeforeCompile = (shader, renderer) => {
     previousOnBeforeCompile(shader, renderer)
     shader.uniforms.uRoadCellCenter = { value: uniforms.worldCenter }
     shader.uniforms.uRoadConnections = { value: uniforms.worldConnections }
-    shader.uniforms.uRoadTextureScale = { value: ROAD_WORLD_TEXTURE_SCALE }
-    shader.uniforms.uRoadDropShadowColor = { value: DAYTIME_LIGHTING.shadowColor }
-    shader.uniforms.uRoadDropShadowAlpha = { value: DAYTIME_LIGHTING.shadowIntensity }
-    shader.uniforms.uRoadDirectionalColor = { value: DAYTIME_LIGHTING.directionalColor }
-    shader.uniforms.uRoadDirectionalAlpha = { value: DAYTIME_LIGHTING.directionalColorAlpha }
-    shader.uniforms.uRoadUsePhenomenaLighting = { value: ROAD_USE_PHENOMENA_LIGHTING ? 1 : 0 }
-    shader.uniforms.uRoadShadowSize = { value: ROAD_PREVIEW_SHADOW.size }
-    shader.uniforms.uRoadShadowIntensity = { value: ROAD_PREVIEW_SHADOW.intensity }
-    shader.uniforms.uRoadShadowExponent = { value: ROAD_PREVIEW_SHADOW.exponent }
-    shader.uniforms.uRoadCornerExponent = { value: ROAD_PREVIEW_SHADOW.cornerExponent }
-    shader.uniforms.uRoadEdgeShadowIntensity = { value: ROAD_PREVIEW_SHADOW.edgeIntensity }
-    shader.uniforms.uRoadEdgeShadowSize = { value: ROAD_PREVIEW_SHADOW.edgeSize }
+    shader.uniforms.uRoadAlphaTransform = { value: uniforms.alphaTransform }
+    shader.uniforms.uRoadTextureScale = { value: 2.0 }
+    shader.uniforms.uRoadShadowColor = {
+      value: new THREE.Vector4(
+        DAYTIME_LIGHTING.shadowColor.r,
+        DAYTIME_LIGHTING.shadowColor.g,
+        DAYTIME_LIGHTING.shadowColor.b,
+        DAYTIME_LIGHTING.shadowIntensity,
+      ),
+    }
+    shader.uniforms.uRoadShadowIntensity = { value: 0.35 }
+    shader.uniforms.uRoadShadowExponent = { value: 3.5 }
+    shader.uniforms.uRoadEdgeShadowIntensity = { value: 0.35 }
+    shader.uniforms.uRoadEdgeShadowSize = { value: 0.16 }
 
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vRoadWorldPosition;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvRoadWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRoadWorldPosition;\nvarying vec2 vRoadRawUv;')
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+vRoadWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;
+#ifdef USE_MAP
+vRoadRawUv = MAP_UV;
+#else
+vRoadRawUv = vec2(0.0);
+#endif`,
+      )
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vRoadWorldPosition;
+varying vec2 vRoadRawUv;
 uniform vec2 uRoadCellCenter;
 uniform vec4 uRoadConnections;
+uniform vec4 uRoadAlphaTransform;
 uniform float uRoadTextureScale;
-uniform vec3 uRoadDropShadowColor;
-uniform float uRoadDropShadowAlpha;
-uniform vec3 uRoadDirectionalColor;
-uniform float uRoadDirectionalAlpha;
-uniform float uRoadUsePhenomenaLighting;
-uniform float uRoadShadowSize;
+uniform vec4 uRoadShadowColor;
 uniform float uRoadShadowIntensity;
 uniform float uRoadShadowExponent;
-uniform float uRoadCornerExponent;
 uniform float uRoadEdgeShadowIntensity;
 uniform float uRoadEdgeShadowSize;
 `,
       )
       .replace(
         '#include <map_fragment>',
-        `#include <map_fragment>
-// Port of Mysekai/Fixture/Road Base fragment (7.1.0.100; see docs/research/issue-3-7.1.1-ground-truth.md).
-// The included map fragment keeps per-cell atlas alpha; road color uses one shared world-space image.
+        `// Port of Mysekai/Fixture/Road Base fragment (7.1.0.100; see docs/research/issue-3-7.1.1-ground-truth.md).
+// Sample continuous RGB in world XZ, sample alpha from the 2x2 quadrant atlas with inset + negative LOD bias
+// to prevent cross-quadrant seam bleed, then apply soft drop-shadow tint only along unconnected outer edges.
 #ifdef USE_MAP
-vec4 roadWorldSample = texture2D( map, vRoadWorldPosition.xz * uRoadTextureScale );
-vec3 roadWorldTexel = roadWorldSample.rgb;
-// Keep the quadrant map's alpha for native clipping; its RGB duplicates the
-// per-fixture image and must not multiply the shared world sample a second time.
-diffuseColor.rgb = diffuse.rgb;
-#else
-vec3 roadWorldTexel = vec3(1.0);
+vec2 roadColorUv = vRoadWorldPosition.xz * uRoadTextureScale;
+vec2 roadAlphaUv = clamp(vRoadRawUv, vec2(0.008), vec2(0.992)) * uRoadAlphaTransform.xy + uRoadAlphaTransform.zw;
+vec4 roadColorSample = texture2D( map, roadColorUv );
+float roadAlphaSample = texture2D( map, roadAlphaUv, -1.5 ).a;
+#ifdef DECODE_VIDEO_TEXTURE
+roadColorSample = sRGBTransferEOTF( roadColorSample );
 #endif
-// Sample world XZ around this cell center, then attenuate the corner/edge shadow at connected sides.
+diffuseColor.rgb *= roadColorSample.rgb;
+diffuseColor.a *= roadAlphaSample;
+#endif
 vec2 roadDelta = vRoadWorldPosition.xz - uRoadCellCenter;
-vec2 roadCorner = abs(roadDelta * 2.0) - vec2(0.5);
-float roadCornerCoverage = 1.0 - length(roadCorner);
-float roadCornerFactor = pow(max(roadCornerCoverage, 0.0001), uRoadShadowSize * uRoadCornerExponent);
 vec2 roadEdge = abs(roadDelta * 8.0);
 if (uRoadConnections.y > 0.5 && roadDelta.x <= 0.0) roadEdge.x -= 1.0;
 if (uRoadConnections.x > 0.5 && roadDelta.x >= 0.0) roadEdge.x -= 1.0;
 if (uRoadConnections.w > 0.5 && roadDelta.y <= 0.0) roadEdge.y -= 1.0;
 if (uRoadConnections.z > 0.5 && roadDelta.y >= 0.0) roadEdge.y -= 1.0;
 roadEdge = clamp(roadEdge, 0.0, 1.0);
-float roadEdgeCoverage = pow(max(roadEdge.x, 0.0001), uRoadShadowSize * uRoadShadowExponent)
-  + pow(max(roadEdge.y, 0.0001), uRoadShadowSize * uRoadShadowExponent);
-float roadShadowShape = max(roadCornerFactor, roadEdgeCoverage);
-float roadShadow = clamp(1.0 - roadShadowShape * uRoadShadowIntensity, 0.0, 1.0);
-float roadCornerMask = step(roadCornerCoverage, 1.0 - uRoadEdgeShadowSize * 0.5);
-float roadEdgeMask = roadCornerMask * step(roadEdge.x, 1.0 - uRoadEdgeShadowSize)
+float roadEdgeCoverage = pow(max(roadEdge.x, 0.0001), uRoadShadowExponent)
+  + pow(max(roadEdge.y, 0.0001), uRoadShadowExponent);
+float roadShadow = clamp(1.0 - roadEdgeCoverage * uRoadShadowIntensity, 0.0, 1.0);
+float roadEdgeMask = step(roadEdge.x, 1.0 - uRoadEdgeShadowSize)
   * step(roadEdge.y, 1.0 - uRoadEdgeShadowSize);
-float roadEdgeAttenuation = mix(roadShadow * (1.0 - uRoadEdgeShadowIntensity), roadShadow, roadEdgeMask);
+float roadEdgeAttenuation = roadShadow * mix(1.0 - uRoadEdgeShadowIntensity, 1.0, roadEdgeMask);
+vec3 roadShadowed = mix(diffuseColor.rgb, diffuseColor.rgb * uRoadShadowColor.rgb, uRoadShadowColor.a);
+diffuseColor.rgb = mix(roadShadowed, diffuseColor.rgb, roadEdgeAttenuation);
 `,
-      )
-      .replace(
-        '#include <opaque_fragment>',
-        `
-// The native Road shader returns tinted albedo directly instead of applying PBR lighting.
-vec3 roadAlbedo = diffuseColor.rgb * roadWorldTexel;
-vec3 roadShadowedColor = mix(roadAlbedo, roadAlbedo * uRoadDropShadowColor, uRoadDropShadowAlpha);
-vec3 roadDropShadowColor = mix(roadShadowedColor, roadAlbedo, roadEdgeAttenuation);
-vec3 roadDirectionalColor = mix(roadDropShadowColor, roadDropShadowColor * uRoadDirectionalColor, uRoadDirectionalAlpha);
-outgoingLight = uRoadUsePhenomenaLighting > 0.5 ? roadDirectionalColor : roadAlbedo;
-outgoingLight += totalEmissiveRadiance;
-#include <opaque_fragment>`,
       )
   }
   const previousProgramCacheKey = material.customProgramCacheKey.bind(material)
@@ -166,35 +147,21 @@ outgoingLight += totalEmissiveRadiance;
   return uniforms
 }
 
-function worldRoadConnections(rotation: PlacedItem['rotation'], connections: RoadConnections): RoadConnections {
-  const toWorld = (x: number, z: number): RoadConnectionKey => {
-    const [worldX, worldZ] = rotateGridOffset(rotation, x, z)
-    if (worldX > 0) return 'R'
-    if (worldX < 0) return 'L'
-    if (worldZ > 0) return 'U'
-    return 'D'
-  }
-  const result: RoadConnections = { R: false, L: false, U: false, D: false, RU: false, LU: false, RD: false, LD: false }
+function worldRoadConnections(
+  rotation: PlacedItem['rotation'],
+  connections: RoadConnections,
+): { posX: boolean; negX: boolean; posZ: boolean; negZ: boolean } {
+  const result = { posX: false, negX: false, posZ: false, negZ: false }
   for (const [key, x, z] of [
-    ['R', 1, 0], ['L', -1, 0], ['U', 0, 1], ['D', 0, -1],
+    ['R', -1, 0], ['L', 1, 0], ['U', 0, 1], ['D', 0, -1],
   ] as const) {
-    result[toWorld(x, z)] = connections[key]
+    const [worldX, worldZ] = rotateGridOffset(rotation, x, z)
+    if (worldX > 0) result.posX = connections[key]
+    else if (worldX < 0) result.negX = connections[key]
+    else if (worldZ > 0) result.posZ = connections[key]
+    else result.negZ = connections[key]
   }
   return result
-}
-
-function roadAtlasConnections(connections: RoadConnections): RoadConnections {
-  // Native road FBXs mirror X within each material group: native R is the
-  // geometric L edge, including the corresponding diagonal atlas quadrants.
-  return {
-    ...connections,
-    R: connections.L,
-    L: connections.R,
-    RU: connections.LU,
-    LU: connections.RU,
-    RD: connections.LD,
-    LD: connections.RD,
-  }
 }
 
 function rotateGridOffset(rotation: PlacedItem['rotation'], x: number, z: number): [number, number] {
@@ -248,8 +215,9 @@ function getRoadConnections(
     return occupancy.get(roadOccupancyKey(worldX + worldDeltaX, worldZ + worldDeltaZ))?.has(item.fixtureId) ?? false
   }
   return {
-    R: connected(1, 0), L: connected(-1, 0), U: connected(0, 1), D: connected(0, -1),
-    RU: connected(1, 1), LU: connected(-1, 1), RD: connected(1, -1), LD: connected(-1, -1),
+    // Published road FBX meshes mirror Unity's local X axis during glTF export: R faces -X, L faces +X.
+    R: connected(-1, 0), L: connected(1, 0), U: connected(0, 1), D: connected(0, -1),
+    RU: connected(-1, 1), LU: connected(1, 1), RD: connected(-1, -1), LD: connected(1, -1),
   }
 }
 
@@ -570,6 +538,44 @@ export interface SpatialHit { x: number; y: number; id: string | null }
 export type { ViewMode } from './camera'
 export type GroundStyle = 'neutral' | 'grass'
 
+export const PREVIEW_VALID_COLOR = '#38b6ff'
+export const PREVIEW_INVALID_COLOR = '#ff6275'
+export const SELECTION_COLOR = '#2ea8ee'
+
+function createRoundedRectShape(width: number, depth: number, radius: number): THREE.Shape {
+  const hw = width / 2
+  const hd = depth / 2
+  const r = Math.min(radius, hw, hd)
+  const shape = new THREE.Shape()
+  shape.moveTo(-hw + r, -hd)
+  shape.lineTo(hw - r, -hd)
+  shape.quadraticCurveTo(hw, -hd, hw, -hd + r)
+  shape.lineTo(hw, hd - r)
+  shape.quadraticCurveTo(hw, hd, hw - r, hd)
+  shape.lineTo(-hw + r, hd)
+  shape.quadraticCurveTo(-hw, hd, -hw, hd - r)
+  shape.lineTo(-hw, -hd + r)
+  shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd)
+  return shape
+}
+
+function createRoundedRectHole(width: number, depth: number, radius: number): THREE.Path {
+  const hw = width / 2
+  const hd = depth / 2
+  const r = Math.min(radius, hw, hd)
+  const path = new THREE.Path()
+  path.moveTo(-hw + r, -hd)
+  path.quadraticCurveTo(-hw, -hd, -hw, -hd + r)
+  path.lineTo(-hw, hd - r)
+  path.quadraticCurveTo(-hw, hd, -hw + r, hd)
+  path.lineTo(hw - r, hd)
+  path.quadraticCurveTo(hw, hd, hw, hd - r)
+  path.lineTo(hw, -hd + r)
+  path.quadraticCurveTo(hw, -hd, hw - r, -hd)
+  path.lineTo(-hw + r, -hd)
+  return path
+}
+
 export interface RendererCameraState extends CameraViewState {
   zoomPercent: number
 }
@@ -598,6 +604,8 @@ export class SpatialRenderer {
   private grassTexture: THREE.Texture | null = null
   private grassTexturePromise: Promise<THREE.Texture> | null = null
   private grassSurface: THREE.Mesh | null = null
+  private boardBase: THREE.Mesh | null = null
+  private gridLines: THREE.LineSegments | null = null
   private edgeRecord: SceneDocument['placedEdges'] | null = null
   private edgeRetrySignature = ''
   private view: ViewMode = 'top'
@@ -703,8 +711,9 @@ export class SpatialRenderer {
     }
     this.clearGroup(this.selection)
     const selected = selectedId ? document.placedItems[selectedId] : null
-    if (selected) this.addFootprint(this.selection, selected, heights[selected.id] ?? 0, '#309deb')
-    else if (selectedId && document.placedEdges[selectedId]) this.addPreviewEdge(this.selection, document.placedEdges[selectedId], '#309deb')
+    if (selected) this.addFootprint(this.selection, selected, heights[selected.id] ?? 0, SELECTION_COLOR)
+    else if (selectedId && document.placedEdges[selectedId]) this.addPreviewEdge(this.selection, document.placedEdges[selectedId], SELECTION_COLOR)
+    this.selection.visible = !this.selectedId || !this.previewIds.has(this.selectedId)
     const shouldRestoreOrInitialize = cameraNeedsInitialization || systemDesignChanged
     if (shouldRestoreOrInitialize) {
       const savedCamera = loadCameraView(document)
@@ -877,7 +886,7 @@ export class SpatialRenderer {
     this.previewIds.clear()
     this.clearGroup(this.preview)
     this.updateSupportVisibility()
-    if (item) this.addFootprint(this.preview, item, elevation, valid ? '#37b883' : '#e66969')
+    if (item) this.addFootprint(this.preview, item, elevation, valid ? PREVIEW_VALID_COLOR : PREVIEW_INVALID_COLOR, { showDirection: true })
     this.render()
   }
 
@@ -893,7 +902,7 @@ export class SpatialRenderer {
     for (const id of affectedIds) {
       const proposed = document.placedItems[id]
       const item = proposed ?? this.document.placedItems[id]
-      const color = proposed ? (valid ? '#37b883' : '#e66969') : '#e66969'
+      const color = proposed ? (valid ? PREVIEW_VALID_COLOR : PREVIEW_INVALID_COLOR) : PREVIEW_INVALID_COLOR
       if (item) {
         const original = this.items.get(id)?.group
         const group = original ? cloneWithSkeletons(original) as THREE.Group : this.makeItem(item, document)
@@ -912,22 +921,34 @@ export class SpatialRenderer {
         group.position.set((item.x + w / 2 - document.gridSize.width / 2) * WORLD_UNIT, height, (item.y + d / 2 - document.gridSize.depth / 2) * WORLD_UNIT)
         group.rotation.y = -item.rotation * Math.PI / 180
         this.preview.add(group)
-        this.addFootprint(this.preview, item, height, color)
+        this.addFootprint(this.preview, item, height, color, { showDirection: Boolean(proposed) })
       }
       const edge = document.placedEdges[id] ?? this.document.placedEdges[id]
-      if (edge) this.addPreviewEdge(this.preview, edge, document.placedEdges[id] && valid ? '#37b883' : '#e66969')
+      if (edge) this.addPreviewEdge(this.preview, edge, document.placedEdges[id] && valid ? PREVIEW_VALID_COLOR : PREVIEW_INVALID_COLOR)
     }
     this.render()
   }
 
   private tintPreview(group: THREE.Object3D, color: string): void {
+    const isInvalid = color === PREVIEW_INVALID_COLOR
+    const tint = new THREE.Color(isInvalid ? '#ff9aa8' : '#c7edff')
+    const emissiveTint = new THREE.Color(isInvalid ? '#ff4d66' : '#2ea8ee')
     group.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
+      node.castShadow = false
       const materials = Array.isArray(node.material) ? node.material : [node.material]
       for (const material of materials) {
-        if ('color' in material && material.color instanceof THREE.Color) material.color.set(color)
+        if ('color' in material && material.color instanceof THREE.Color) {
+          material.color.lerp(tint, isInvalid ? 0.52 : 0.32)
+        }
+        if ('emissive' in material && material.emissive instanceof THREE.Color) {
+          material.emissive.copy(emissiveTint)
+          if ('emissiveIntensity' in material && typeof material.emissiveIntensity === 'number') {
+            material.emissiveIntensity = isInvalid ? 0.24 : 0.16
+          }
+        }
         material.transparent = true
-        material.opacity = 0.6
+        material.opacity = isInvalid ? 0.74 : 0.82
         material.depthWrite = false
       }
     })
@@ -944,8 +965,8 @@ export class SpatialRenderer {
   private makeItem(item: PlacedItem, configurationDocument = this.document): THREE.Group {
     const spec = getSpatialSpec(item.fixtureId)
     const modelKey = getFixtureAppearance(item.fixtureId).assetKey
-    const isFixedHouse = item.fixtureId === 136
-    const fixture = this.fixtures.get(item.fixtureId)
+    const fixture = this.fixtures.get(item.fixtureId) ?? getGateStyleFixture(item.fixtureId)
+    const isFixedHouse = Boolean(modelKey) && (item.fixtureId === 136 || getSystemRole(fixture) === 'house')
     const group = new THREE.Group()
     group.userData.instanceId = item.id
     const colors: Record<number, string> = { 595: '#d6fbff', 616: '#d6fbff', 596: '#e66b6b', 604: '#6395dc', 612: '#f4f2e9', 111: '#a97952', 544: '#d95d62', 560: '#f0efe9' }
@@ -1023,18 +1044,15 @@ export class SpatialRenderer {
     if (fixture?.mysekaiFixtureHandleType !== 'road' || fixture.gridSize.width !== 2 || fixture.gridSize.depth !== 2) return
 
     model.updateMatrixWorld(true)
-    const rootOrigin = model.getWorldPosition(new THREE.Vector3())
+    const parentInverse = model.parent ? model.parent.matrixWorld.clone().invert() : new THREE.Matrix4()
     const candidates: { mesh: THREE.Mesh; materials: THREE.MeshStandardMaterial[]; localX: number; localZ: number }[] = []
     model.traverse((node) => {
       if (!(node instanceof THREE.Mesh) || !Array.isArray(node.material) || node.material.length !== 4) return
       const materials = node.material as THREE.MeshStandardMaterial[]
       const suffixes = materials.map((material) => material.name.split(/[_/]/).pop())
       if (suffixes.some((suffix, index) => suffix !== ROAD_MATERIAL_CORNERS[index])) return
-      // Keep the FBX root's up-axis correction: its world transform maps the
-      // authored road plane onto XZ, while subtracting its origin removes only
-      // the model translation. Inverting the whole root here maps centers back
-      // to authored XY and collapses the four road cells into two rows.
-      const localCenter = node.getWorldPosition(new THREE.Vector3()).sub(rootOrigin)
+      // Measure cell offsets in model's horizontal XZ plane so FBX root X rotation stays applied.
+      const localCenter = node.getWorldPosition(new THREE.Vector3()).applyMatrix4(parentInverse).sub(model.position)
       const localX = Math.round(localCenter.x / WORLD_UNIT + 0.5)
       const localZ = Math.round(localCenter.z / WORLD_UNIT + 0.5)
       if (localX < 0 || localX > 1 || localZ < 0 || localZ > 1) return
@@ -1088,7 +1106,6 @@ export class SpatialRenderer {
       const worldX = Math.round(centerX - 0.5)
       const worldZ = Math.round(centerZ - 0.5)
       const connections = getRoadConnections(item, worldX, worldZ, occupancy)
-      const atlasConnections = roadAtlasConnections(connections)
       const shaderConnections = worldRoadConnections(item.rotation, connections)
       const worldPosition: [number, number] = [
         (centerX - document.gridSize.width / 2) * WORLD_UNIT,
@@ -1096,13 +1113,15 @@ export class SpatialRenderer {
       ]
       for (const [slot, material] of cell.materials.entries()) {
         const rule = ROAD_SLOT_RULES[slot]
-        const a = atlasConnections[rule.a]
-        const b = atlasConnections[rule.b]
+        const a = connections[rule.a]
+        const b = connections[rule.b]
         const map = material.map
+        const offsetX = b ? 0.5 : 0
+        const offsetY = a !== b ? 0.5 : 0
         if (map) {
-          map.offset.set(b ? 0.5 : 0, a !== b ? 0.5 : 0)
+          map.offset.set(offsetX, offsetY)
         }
-        const alphaTest = rule.alphaClipDisabled.every((key) => atlasConnections[key]) ? 0 : 0.5
+        const alphaTest = rule.alphaClipDisabled.every((key) => connections[key]) ? 0 : 0.5
         if (material.alphaTest !== alphaTest) {
           material.alphaTest = alphaTest
           material.needsUpdate = true
@@ -1110,11 +1129,12 @@ export class SpatialRenderer {
         const shaderUniforms = cell.shaderUniforms[slot]
         shaderUniforms.worldCenter.set(...worldPosition)
         shaderUniforms.worldConnections.set(
-          shaderConnections.R ? 1 : 0,
-          shaderConnections.L ? 1 : 0,
-          shaderConnections.U ? 1 : 0,
-          shaderConnections.D ? 1 : 0,
+          shaderConnections.posX ? 1 : 0,
+          shaderConnections.negX ? 1 : 0,
+          shaderConnections.posZ ? 1 : 0,
+          shaderConnections.negZ ? 1 : 0,
         )
+        shaderUniforms.alphaTransform.set(0.5, 0.5, offsetX, offsetY)
         material.userData.roadConnections = connections
         material.userData.roadWorldPosition = worldPosition
         material.userData.roadAtlasState = { a, b, offset: map?.offset.toArray() ?? [0, 0], alphaTest }
@@ -1267,6 +1287,7 @@ export class SpatialRenderer {
       group.visible = !this.previewIds.has(id) && (this.supportsVisible || !item || !isClearSupportFixture(item.fixtureId))
     }
     for (const edge of this.edges.children) edge.visible = !this.previewIds.has(edge.userData.instanceId)
+    this.selection.visible = !this.selectedId || !this.previewIds.has(this.selectedId)
     this.render()
   }
 
@@ -1276,29 +1297,116 @@ export class SpatialRenderer {
     this.onCameraChange?.(state)
   }
 
-  private addFootprint(group: THREE.Group, item: PlacedItem, elevation: number, color: string): void {
+  private addFootprint(
+    group: THREE.Group,
+    item: PlacedItem,
+    elevation: number,
+    color: string,
+    options?: { showDirection?: boolean },
+  ): void {
     if (!this.document) return
-    const [w, d] = getEffectiveSize(getSpatialSpec(item.fixtureId).gridSize, item.rotation)
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w * WORLD_UNIT, 0.012, d * WORLD_UNIT), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.4, depthTest: false }))
-    mesh.position.set((item.x + w / 2 - this.document.gridSize.width / 2) * WORLD_UNIT, elevation + 0.014, (item.y + d / 2 - this.document.gridSize.depth / 2) * WORLD_UNIT)
-    mesh.renderOrder = 3
-    group.add(mesh)
+    const spec = getSpatialSpec(item.fixtureId)
+    const [w, d] = getEffectiveSize(spec.gridSize, item.rotation)
+    const specW = spec.gridSize.width * WORLD_UNIT
+    const specD = spec.gridSize.depth * WORLD_UNIT
+    const isInvalid = color === PREVIEW_INVALID_COLOR
+    const fillColor = isInvalid ? '#ff9aa8' : '#bfeaff'
+    const borderColor = isInvalid ? '#ff5a70' : '#2ea8ee'
+    const radius = Math.min(0.032, specW * 0.16, specD * 0.16)
+    const border = Math.min(0.022, specW * 0.14, specD * 0.14)
+    const innerW = Math.max(0.06, specW - 2 * border)
+    const innerD = Math.max(0.06, specD - 2 * border)
+    const innerRadius = Math.max(0.006, Math.min(radius - border * 0.6, innerW / 2, innerD / 2))
+
+    const footprint = new THREE.Group()
+    footprint.userData.footprint = true
+    footprint.position.set(
+      (item.x + w / 2 - this.document.gridSize.width / 2) * WORLD_UNIT,
+      elevation + 0.014,
+      (item.y + d / 2 - this.document.gridSize.depth / 2) * WORLD_UNIT,
+    )
+    footprint.rotation.y = -item.rotation * Math.PI / 180
+
+    const makeFlatMesh = (shape: THREE.Shape, hex: string, opacity: number, renderOrder: number) => {
+      const mesh = new THREE.Mesh(
+        new THREE.ShapeGeometry(shape),
+        new THREE.MeshBasicMaterial({
+          color: hex,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          depthTest: true,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+          side: THREE.DoubleSide,
+        }),
+      )
+      mesh.rotation.x = -Math.PI / 2
+      mesh.renderOrder = renderOrder
+      return mesh
+    }
+
+    const padShape = createRoundedRectShape(specW, specD, radius)
+    footprint.add(makeFlatMesh(padShape, fillColor, isInvalid ? 0.30 : 0.24, 3))
+
+    const haloShape = createRoundedRectShape(specW + 0.016, specD + 0.016, radius + 0.008)
+    haloShape.holes.push(createRoundedRectHole(Math.max(0.06, specW - 0.004), Math.max(0.06, specD - 0.004), Math.max(0.006, radius - 0.002)))
+    footprint.add(makeFlatMesh(haloShape, '#ffffff', 0.90, 4))
+
+    const borderShape = createRoundedRectShape(specW, specD, radius)
+    borderShape.holes.push(createRoundedRectHole(innerW, innerD, innerRadius))
+    footprint.add(makeFlatMesh(borderShape, borderColor, 0.95, 5))
+
+    if (options?.showDirection) {
+      const arrowWidth = Math.min(0.11, specW * 0.42)
+      const arrowHeight = Math.min(0.052, 0.045)
+      const baseY = -(specD / 2 + 0.014)
+
+      const arrowHalo = new THREE.Shape()
+      arrowHalo.moveTo(-arrowWidth / 2 - 0.012, baseY + 0.006)
+      arrowHalo.lineTo(0, baseY - arrowHeight - 0.012)
+      arrowHalo.lineTo(arrowWidth / 2 + 0.012, baseY + 0.006)
+      arrowHalo.closePath()
+      footprint.add(makeFlatMesh(arrowHalo, '#ffffff', 0.92, 4))
+
+      const arrowShape = new THREE.Shape()
+      arrowShape.moveTo(-arrowWidth / 2, baseY)
+      arrowShape.lineTo(0, baseY - arrowHeight)
+      arrowShape.lineTo(arrowWidth / 2, baseY)
+      arrowShape.closePath()
+      footprint.add(makeFlatMesh(arrowShape, borderColor, 0.96, 5))
+    }
+
+    group.add(footprint)
   }
 
   private rebuildBoard(): void {
     if (!this.document) return
     this.grassSurface = null
+    this.boardBase = null
+    this.gridLines = null
     this.clearGroup(this.board)
     const { width, depth } = this.document.gridSize
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width * WORLD_UNIT, 0.04, depth * WORLD_UNIT), new THREE.MeshStandardMaterial({ color: '#d9ddd8', roughness: 1, metalness: 0 }))
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(width * WORLD_UNIT, 0.04, depth * WORLD_UNIT),
+      new THREE.MeshStandardMaterial({ color: DAYTIME_LIGHTING.neutralBaseColor, roughness: 1, metalness: 0 }),
+    )
     mesh.position.y = -0.024
     mesh.receiveShadow = true
+    this.boardBase = mesh
     this.board.add(mesh)
     const points: number[] = []
     for (let x = 0; x <= width; x++) points.push((x - width / 2) * WORLD_UNIT, 0.002, -depth * WORLD_UNIT / 2, (x - width / 2) * WORLD_UNIT, 0.002, depth * WORLD_UNIT / 2)
     for (let z = 0; z <= depth; z++) points.push(-width * WORLD_UNIT / 2, 0.002, (z - depth / 2) * WORLD_UNIT, width * WORLD_UNIT / 2, 0.002, (z - depth / 2) * WORLD_UNIT)
-    this.board.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points, 3)), new THREE.LineBasicMaterial({ color: '#aeb8b1', transparent: true, opacity: 0.5 })))
+    const grid = new THREE.LineSegments(
+      new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points, 3)),
+      new THREE.LineBasicMaterial({ color: DAYTIME_LIGHTING.neutralGridColor, transparent: true, opacity: DAYTIME_LIGHTING.neutralGridOpacity }),
+    )
+    this.gridLines = grid
+    this.board.add(grid)
     if (this.groundStyle === 'grass' && this.grassTexture) this.addGrassSurface()
+    this.applyGroundAtmosphere()
     this.edgeRecord = null
   }
 
@@ -1330,7 +1438,8 @@ export class SpatialRenderer {
     const { width, depth } = this.document.gridSize
     const texture = this.grassTexture
     texture.repeat.set(width / GRASS_TEXTURE_CELLS, depth / GRASS_TEXTURE_CELLS)
-    const material = new THREE.MeshStandardMaterial({ map: texture, color: '#eef4e9', roughness: 1, metalness: 0 })
+    const material = new THREE.MeshStandardMaterial({ map: texture, color: '#ffffff', roughness: 1, metalness: 0 })
+    installSunnyGrassShader(material)
     const surface = new THREE.Mesh(new THREE.PlaneGeometry(width * WORLD_UNIT, depth * WORLD_UNIT), material)
     surface.rotation.x = -Math.PI / 2
     surface.position.y = -0.0025
@@ -1338,12 +1447,37 @@ export class SpatialRenderer {
     surface.userData.groundStyle = 'grass'
     this.grassSurface = surface
     this.board.add(surface)
+    this.applyGroundAtmosphere()
   }
 
   private removeGrassSurface(): void {
-    if (!this.grassSurface) return
-    disposeObject(this.grassSurface)
-    this.grassSurface = null
+    if (this.grassSurface) {
+      disposeObject(this.grassSurface)
+      this.grassSurface = null
+    }
+    this.applyGroundAtmosphere()
+  }
+
+  private applyGroundAtmosphere(): void {
+    const sunnyGrass = this.groundStyle === 'grass' && this.grassSurface !== null
+    this.scene.background = new THREE.Color(
+      sunnyGrass ? DAYTIME_LIGHTING.sunnySkyBackgroundColor : DAYTIME_LIGHTING.backgroundColor,
+    )
+    if (this.boardBase) {
+      const baseMaterial = this.boardBase.material as THREE.MeshStandardMaterial
+      baseMaterial.color.set(
+        sunnyGrass ? DAYTIME_LIGHTING.sunnyGrassBaseEdgeColor : DAYTIME_LIGHTING.neutralBaseColor,
+      )
+    }
+    if (this.gridLines) {
+      const gridMaterial = this.gridLines.material as THREE.LineBasicMaterial
+      gridMaterial.color.set(
+        sunnyGrass ? DAYTIME_LIGHTING.sunnyGrassGridColor : DAYTIME_LIGHTING.neutralGridColor,
+      )
+      gridMaterial.opacity = sunnyGrass
+        ? DAYTIME_LIGHTING.sunnyGrassGridOpacity
+        : DAYTIME_LIGHTING.neutralGridOpacity
+    }
   }
 
   private rebuildEdges(): void {

@@ -123,8 +123,9 @@ describe('Phase 2A camera controls', () => {
     render(<SpatialCanvas fixtureMap={fixtureMap} />)
     const before = useEditorStore.getState().placedItems
     fireEvent.click(screen.getByRole('button', { name: '斜视' }))
-    fireEvent.click(screen.getByRole('button', { name: '全场' }))
     fireEvent.click(screen.getByRole('button', { name: '放大' }))
+    fireEvent.click(screen.getByRole('button', { name: '视图设置' }))
+    fireEvent.click(screen.getByRole('button', { name: '全场' }))
     fireEvent.click(screen.getByLabelText('透明块'))
     expect(renderer.setView).toHaveBeenCalledWith('angled')
     expect(renderer.frame).toHaveBeenCalledWith('board')
@@ -134,9 +135,18 @@ describe('Phase 2A camera controls', () => {
     expect(screen.getByRole('button', { name: '聚焦选中' })).toBeDisabled()
   })
 
+  it('defaults to sunny grass when no saved ground preference exists', () => {
+    localStorage.removeItem(GROUND_APPEARANCE_STORAGE_KEY)
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    expect(renderer.setGroundStyle).toHaveBeenLastCalledWith('grass')
+    fireEvent.click(screen.getByRole('button', { name: '视图设置' }))
+    expect(screen.getByRole('combobox', { name: '地面外观' })).toHaveValue('grass')
+  })
+
   it('remembers the ground appearance as a UI-only preference', () => {
     localStorage.setItem(GROUND_APPEARANCE_STORAGE_KEY, 'grass')
     render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    fireEvent.click(screen.getByRole('button', { name: '视图设置' }))
     const appearance = screen.getByRole('combobox', { name: '地面外观' })
     expect(appearance).toHaveValue('grass')
 
@@ -420,6 +430,7 @@ describe('selected spatial editing', () => {
     }, {}, 'lamp')
     render(<SpatialCanvas fixtureMap={fixtureMap} />)
 
+    fireEvent.click(screen.getByRole('button', { name: '视图设置' }))
     fireEvent.click(screen.getByLabelText('透明块'))
     fireEvent.click(screen.getByRole('button', { name: '同位置物品（4）' }))
     const hiddenSupport = screen.getByRole('button', { name: /已隐藏/ })
@@ -437,6 +448,7 @@ describe('selected spatial editing', () => {
     }, {}, 'lamp')
     render(<SpatialCanvas fixtureMap={fixtureMap} />)
 
+    fireEvent.click(screen.getByRole('button', { name: '视图设置' }))
     fireEvent.click(screen.getByLabelText('透明块'))
     fireEvent.click(screen.getByRole('button', { name: '同位置物品（4）' }))
     const hiddenSupport = screen.getByRole('button', { name: /已隐藏/ })
@@ -469,5 +481,139 @@ describe('selected spatial editing', () => {
     expect(useEditorStore.getState().selectedItemId).toBe('table')
     expect(useEditorStore.getState().previewRotation).toBe(0)
     expect(useEditorStore.temporal.getState().pastStates).toHaveLength(1)
+  })
+
+  it('rotates a dragged placed item in place without bouncing back to its origin', () => {
+    setScene({
+      bench: { id: 'bench', fixtureId: 7, x: 10, y: 10, rotation: 0, layer: 'furniture', isSystem: false },
+    })
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    const stage = screen.getByLabelText('规划画布')
+    const beforeItems = useEditorStore.getState().placedItems
+
+    renderer.hit.mockReturnValueOnce({ x: 10, y: 10, id: 'bench' })
+      .mockReturnValueOnce({ x: 10, y: 10, id: 'bench' })
+    pointer(stage, 'pointerdown', 1, 10, 10, 'mouse')
+
+    renderer.hit.mockReturnValue({ x: 18, y: 14, id: null })
+    pointer(stage, 'pointermove', 1, 80, 60, 'mouse')
+    expect(lastScenePreview()?.placedItems.bench).toMatchObject({ x: 18, y: 14, rotation: 0 })
+
+    // Press R mid-drag: should rotate at (18, 14) instead of cancelling drag back to (10, 10)
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(lastScenePreview()?.placedItems.bench).toMatchObject({ x: 18, y: 14, rotation: 90 })
+    expect(useEditorStore.getState().placedItems).toBe(beforeItems)
+
+    // Keep moving after midair rotation
+    renderer.hit.mockReturnValue({ x: 22, y: 16, id: null })
+    pointer(stage, 'pointermove', 1, 100, 70, 'mouse')
+    expect(lastScenePreview()?.placedItems.bench).toMatchObject({ x: 22, y: 16, rotation: 90 })
+
+    pointer(stage, 'pointerup', 1, 100, 70, 'mouse')
+    expect(useEditorStore.getState().placedItems.bench).toMatchObject({ x: 22, y: 16, rotation: 90 })
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(1)
+
+    act(() => useEditorStore.temporal.getState().undo())
+    expect(useEditorStore.getState().placedItems.bench).toMatchObject({ x: 10, y: 10, rotation: 0 })
+  })
+
+  it('cancelling a rotated midair drag with Escape restores original position and rotation', () => {
+    setScene({
+      bench: { id: 'bench', fixtureId: 7, x: 10, y: 10, rotation: 0, layer: 'furniture', isSystem: false },
+    }, {}, 'bench')
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    const stage = screen.getByLabelText('规划画布')
+
+    renderer.hit.mockReturnValueOnce({ x: 10, y: 10, id: 'bench' })
+      .mockReturnValueOnce({ x: 10, y: 10, id: 'bench' })
+    pointer(stage, 'pointerdown', 1, 10, 10, 'mouse')
+    renderer.hit.mockReturnValue({ x: 18, y: 14, id: null })
+    pointer(stage, 'pointermove', 1, 80, 60, 'mouse')
+    fireEvent.keyDown(window, { key: 'r' })
+    fireEvent.keyDown(window, { key: 'Escape' })
+    pointer(stage, 'pointerup', 1, 80, 60, 'mouse')
+
+    expect(useEditorStore.getState().placedItems.bench).toMatchObject({ x: 10, y: 10, rotation: 0 })
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+  })
+
+  it('rotates stamp drag and hover previews midair with R', () => {
+    useEditorStore.getState().setActiveFixture(7, fixtureMap.get(7))
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    const stage = screen.getByLabelText('规划画布')
+
+    // Hover then press R
+    renderer.hit.mockReturnValue({ x: 15, y: 15, id: null })
+    pointer(stage, 'pointermove', 1, 40, 40, 'mouse')
+    expect(lastScenePreview()?.placedItems.__hover__).toMatchObject({ x: 15, y: 15, rotation: 0 })
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(useEditorStore.getState().previewRotation).toBe(90)
+    expect(lastScenePreview()?.placedItems.__hover__).toMatchObject({ x: 15, y: 15, rotation: 90 })
+
+    // Stamp hold then press R before release
+    pointer(stage, 'pointerdown', 1, 40, 40, 'mouse')
+    fireEvent.keyDown(window, { key: 'r' })
+    expect(lastScenePreview()?.placedItems).toBeDefined()
+    const previewStampItem = Object.values(lastScenePreview()!.placedItems)[0]
+    expect(previewStampItem).toMatchObject({ x: 15, y: 15, rotation: 180 })
+    pointer(stage, 'pointerup', 1, 40, 40, 'mouse')
+
+    const placed = Object.values(useEditorStore.getState().placedItems)
+    expect(placed).toHaveLength(1)
+    expect(placed[0]).toMatchObject({ x: 15, y: 15, rotation: 180 })
+  })
+
+  it('opens the house style drawer on selection, swaps styles in place, and allows moving/rotating without deleting', () => {
+    setScene({
+      house: { id: 'house', fixtureId: 136, x: 44, y: 40, rotation: 0, layer: 'furniture', isSystem: true },
+    }, {}, 'house')
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+
+    const drawer = screen.getByRole('region', { name: '更换住宅外观' })
+    expect(drawer).toBeVisible()
+    expect(screen.getByRole('button', { name: '删除' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: /きらめく流星の家/ }))
+    expect(useEditorStore.getState().placedItems.house).toMatchObject({
+      fixtureId: 1, x: 44, y: 40, isSystem: true,
+    })
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: '右转' }))
+    expect(useEditorStore.getState().placedItems.house.rotation).toBe(90)
+
+    const stage = screen.getByLabelText('规划画布')
+    renderer.hit.mockReturnValueOnce({ x: 44, y: 40, id: 'house' })
+      .mockReturnValueOnce({ x: 44, y: 40, id: 'house' })
+    pointer(stage, 'pointerdown', 1, 50, 50, 'mouse')
+    renderer.hit.mockReturnValue({ x: 48, y: 42, id: null })
+    pointer(stage, 'pointermove', 1, 90, 70, 'mouse')
+    fireEvent.keyDown(window, { key: 'r' })
+    pointer(stage, 'pointerup', 1, 90, 70, 'mouse')
+
+    expect(useEditorStore.getState().placedItems.house).toMatchObject({
+      fixtureId: 1, x: 48, y: 42, rotation: 180, isSystem: true,
+    })
+  })
+
+  it('opens the gate style drawer with all 6 unit gates, swaps gate styles in one undo step, and allows rotating while keeping delete disabled', () => {
+    setScene({
+      gate: { id: 'gate', fixtureId: 900002, x: 46, y: 88, rotation: 0, layer: 'furniture', isSystem: true },
+    }, {}, 'gate')
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+
+    const drawer = screen.getByRole('region', { name: '更换ゲート外观' })
+    expect(drawer).toBeVisible()
+    expect(screen.getByRole('button', { name: '删除' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /交わるセカイのゲート/ })).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: /ステージのセカイとのゲート/ }))
+    expect(useEditorStore.getState().placedItems.gate).toMatchObject({
+      fixtureId: 900003, x: 46, y: 88, isSystem: true,
+    })
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: '左转' }))
+    expect(useEditorStore.getState().placedItems.gate.rotation).toBe(270)
   })
 })

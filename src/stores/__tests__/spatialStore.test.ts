@@ -429,4 +429,33 @@ describe('spatial editor store', () => {
     useEditorStore.getState().removeEdge(edgeId)
     expect(useEditorStore.getState().selectedItemId).toBeNull()
   })
+
+  it('swaps house styles in a single undo step and repositions swapped houses across area changes', async () => {
+    useEditorStore.getState().startEditor(5)
+    const items = useEditorStore.getState().placedItems
+    const house = Object.values(items).find((item) => item.fixtureId === 136)!
+    useEditorStore.temporal.getState().clear()
+
+    useEditorStore.getState().swapItemFixture(house.id, 1470)
+    expect(useEditorStore.getState().placedItems[house.id]).toMatchObject({
+      fixtureId: 1470, x: 42, y: 40, isSystem: true,
+    })
+    await pause()
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(1)
+
+    useEditorStore.getState().setAreaLevel(1)
+    expect(useEditorStore.getState().placedItems[house.id]).toMatchObject({
+      fixtureId: 1470, x: 10, y: 8, isSystem: true,
+    })
+    await pause()
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().placedItems[house.id]).toMatchObject({
+      fixtureId: 1470, x: 42, y: 40,
+    })
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().placedItems[house.id]).toMatchObject({
+      fixtureId: 136, x: 44, y: 40,
+    })
+  })
 })

@@ -1,6 +1,6 @@
 // ======== 目录搜索输入框 ========
 // INPUT: value, onChange 回调
-// OUTPUT: 带图标的搜索输入框（Phase 7: 18px 圆角 + 浅蓝底 + Nunito 700 13px）
+// OUTPUT: 带图标的搜索输入框（圆角白底 + 天蓝聚焦高亮）
 // POS: src/components/catalog/CatalogSearch.tsx — 家具名搜索
 
 import { Search, X } from 'lucide-react'
@@ -14,13 +14,13 @@ export function CatalogSearch({ value, onChange }: CatalogSearchProps) {
   return (
     <div className="relative">
       <Search
-        size={14}
+        size={15}
         className="absolute pointer-events-none"
         style={{
-          left: 12,
+          left: 11,
           top: '50%',
           transform: 'translateY(-50%)',
-          color: '#4f6a8e',
+          color: '#7c94b3',
         }}
       />
       <input
@@ -28,16 +28,16 @@ export function CatalogSearch({ value, onChange }: CatalogSearchProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="搜索家具名称…"
-        className="w-full outline-none"
+        className="w-full outline-none transition"
         style={{
-          height: 44,
-          background: '#eaf6ff',
-          border: '1px solid rgba(60,80,140,.14)',
-          borderRadius: 'var(--radius-search, 18px)',
+          height: 38,
+          background: 'rgba(255, 255, 255, 0.92)',
+          border: '1px solid rgba(55, 84, 130, 0.14)',
+          borderRadius: 14,
           padding: '0 32px 0 32px',
-          fontFamily: 'Nunito, system-ui, sans-serif',
+          fontFamily: "'Nunito', 'M PLUS Rounded 1c', system-ui, sans-serif",
           fontWeight: 700,
-          fontSize: 13,
+          fontSize: 12,
           color: '#1f3556',
         }}
       />
@@ -47,14 +47,14 @@ export function CatalogSearch({ value, onChange }: CatalogSearchProps) {
           onClick={() => onChange('')}
           className="absolute"
           style={{
-            right: 10,
+            right: 8,
             top: '50%',
             transform: 'translateY(-50%)',
             color: '#4f6a8e',
             background: 'transparent',
             border: 'none',
             cursor: 'pointer',
-            padding: 0,
+            padding: 4,
             display: 'flex',
           }}
           aria-label="清除搜索"

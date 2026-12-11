@@ -115,11 +115,16 @@ describe('daytime renderer setup', () => {
     expect(grass.position.y).toBeLessThan(gridY)
     expect(grass.receiveShadow).toBe(true)
     expect(grassMaterial.map).toBe(texture)
+    expect(grassMaterial.customProgramCacheKey()).toBe('mysekai-sunny-grass-v1')
+    expect((access.scene.background as THREE.Color).getHexString()).toBe('ccebff')
+    expect((grid.material as THREE.LineBasicMaterial).color.getHexString()).toBe('ffffff')
     expect(texture.colorSpace).toBe(THREE.SRGBColorSpace)
     expect(grassMaterial.roughness).toBe(1)
     expect(grassMaterial.metalness).toBe(0)
     await expect(renderer.setGroundStyle('neutral')).resolves.toBe(true)
     expect(board.children.some((node) => node.userData.groundStyle === 'grass')).toBe(false)
+    expect((access.scene.background as THREE.Color).getHexString()).toBe('dbe8ee')
+    expect((grid.material as THREE.LineBasicMaterial).color.getHexString()).toBe('aeb8b1')
   })
 
   it.each([595, 616])('keeps transparent block %i toggleable and pickable in both views', async (fixtureId) => {

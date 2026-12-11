@@ -1231,6 +1231,178 @@
       "fixtureId": 15
     },
     {
+      "key": "mysekai/fixture/mdl_mis0002_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_mis0002_house_house1",
+        "sha256": "afefd185e88ebc1038e3ff643980fd21190004e3a1565ce8cc53002cefe6a18e",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_mis0002_house_house1/mdl_mis0002_house_house1.asset.json",
+        "manifestFingerprint": "c9c90a01caa40298bd7b2830dcbbe1ae9cb638aace32e02ca51055625c0c42d7",
+        "modelPath": "mysekai/fixture/mdl_mis0002_house_house1/mdl_mis0002_house_house1/model.glb",
+        "modelSha256": "61e67233b6b42248a0f13e148dcd5617e3d94bdd0a8d6b55c8c6f08b5041c958"
+      },
+      "export": {
+        "directory": "mdl_mis0002_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "f71105a81799e19f520f1ff1a9678292493177e2c2318d250a31f6f4c7ed2b6e",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "5f4b1f4c8912512d8ea35fcb3e530f92d20edcd06f7ffb5b720903c7f0f704e7",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "ac17905b6be6d33ca54121a4980963efac21c232f546f1b2aa519eef15330012",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_mis0002_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "61e67233b6b42248a0f13e148dcd5617e3d94bdd0a8d6b55c8c6f08b5041c958"
+              }
+            }
+          },
+          {
+            "name": "mat_mis0002_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "61e67233b6b42248a0f13e148dcd5617e3d94bdd0a8d6b55c8c6f08b5041c958"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.6223741769790754,
+            -3.1676109516167184e-07,
+            -1.9480550932696918
+          ],
+          "max": [
+            1.6220141649246416,
+            3.065846684411833,
+            1.4806934435904182
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 16
+    },
+    {
       "key": "mysekai/fixture/mdl_mis0002_fixture_bed1",
       "source": {
         "bundleName": "mysekai/fixture/mdl_mis0002_fixture_bed1",
@@ -2012,6 +2184,178 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 30
+    },
+    {
+      "key": "mysekai/fixture/mdl_mis0003_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_mis0003_house_house1",
+        "sha256": "f5793d34e38026a68cb8cf170f4c516102371f016b209a59520fa57fd9501c19",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_mis0003_house_house1/mdl_mis0003_house_house1.asset.json",
+        "manifestFingerprint": "2eb098064c24c43d750568ff3f16fa116e4b3cf665ba4ab8ba814da4d7e71ce3",
+        "modelPath": "mysekai/fixture/mdl_mis0003_house_house1/mdl_mis0003_house_house1/model.glb",
+        "modelSha256": "c66698e83a6fa74a277d2dbd42a616a8f563872c9d8f3a4c7032fee2f76bc667"
+      },
+      "export": {
+        "directory": "mdl_mis0003_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "e67969a0565c73a0866477ec24464a4e8e636e368338515ee5ac01eefcf051d3",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "5c5913842b04fecaffd904fc7a5c59a671be20875a3c0a8d8e63e98ece5948fa",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "f811a6aa21f62ddb64df4103ff25412f999934650b6ec01cc88fc8c7149579cb",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_mis0003_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "c66698e83a6fa74a277d2dbd42a616a8f563872c9d8f3a4c7032fee2f76bc667"
+              }
+            }
+          },
+          {
+            "name": "mat_mis0003_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "c66698e83a6fa74a277d2dbd42a616a8f563872c9d8f3a4c7032fee2f76bc667"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.6223741769790754,
+            -3.1676109516167184e-07,
+            -1.9480550932696918
+          ],
+          "max": [
+            1.6220141649246416,
+            3.065846684411833,
+            1.4806934435904182
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 31
     },
     {
       "key": "mysekai/fixture/mdl_mis0003_fixture_bed1",
@@ -2797,6 +3141,178 @@
       "fixtureId": 45
     },
     {
+      "key": "mysekai/fixture/mdl_mis0004_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_mis0004_house_house1",
+        "sha256": "3dfd1361bbfd4f7f575a3eb457fb0f2049014cef5bffa846b244b63d71a7d583",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_mis0004_house_house1/mdl_mis0004_house_house1.asset.json",
+        "manifestFingerprint": "6a2e61f0e4f39e67ba0ae33d9ec67725376b2d9ab77fac3ec99ee90a165d63f7",
+        "modelPath": "mysekai/fixture/mdl_mis0004_house_house1/mdl_mis0004_house_house1/model.glb",
+        "modelSha256": "6e0b27d3e3f4dff485b225a708569c5fcb079548a7941388f9da76476fc956f4"
+      },
+      "export": {
+        "directory": "mdl_mis0004_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "da8c262d902fa8a496b706c2190217545710a225504db8d7b1917b782f68b178",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "1a26776c8a137f526d068a920b5eea60d5964f142d8889b510b434fc1b41f993",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "15ce9db31d62379aa15a5ae3d9a6affcf05faab314838910c705a264223d8906",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_mis0004_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "6e0b27d3e3f4dff485b225a708569c5fcb079548a7941388f9da76476fc956f4"
+              }
+            }
+          },
+          {
+            "name": "mat_mis0004_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "6e0b27d3e3f4dff485b225a708569c5fcb079548a7941388f9da76476fc956f4"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.6223741769790754,
+            -3.1676109516167184e-07,
+            -1.9480550932696918
+          ],
+          "max": [
+            1.6220141649246416,
+            3.065846684411833,
+            1.4806934435904182
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 46
+    },
+    {
       "key": "mysekai/fixture/mdl_mis0004_fixture_bed1",
       "source": {
         "bundleName": "mysekai/fixture/mdl_mis0004_fixture_bed1",
@@ -3578,6 +4094,178 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 60
+    },
+    {
+      "key": "mysekai/fixture/mdl_mis0005_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_mis0005_house_house1",
+        "sha256": "ac6af223b2bad0d0fea4f561539e4ea77de4223b89821f347c3cc26b668ce5cf",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_mis0005_house_house1/mdl_mis0005_house_house1.asset.json",
+        "manifestFingerprint": "477f57eee5443b75fbba4a1e2d4edb790ecb55871fd085715b94c3afa6d31ee8",
+        "modelPath": "mysekai/fixture/mdl_mis0005_house_house1/mdl_mis0005_house_house1/model.glb",
+        "modelSha256": "27c653b309e1584cc2287a5a811cf4eb90dc74fec5f96dc250b654ee9b3f16e6"
+      },
+      "export": {
+        "directory": "mdl_mis0005_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "869c47325e25fe600ae281b8ff3544b19e7129f60b3227b27f525b06bc249a2e",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "66d591440040dcee440dc146a9a1dde2770aab783b7c9b0a57ef655095315729",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "c47cca67378f2e66aef588230834f424beef1722c7d3fdd590d3f16eea2a10ce",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_mis0005_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "27c653b309e1584cc2287a5a811cf4eb90dc74fec5f96dc250b654ee9b3f16e6"
+              }
+            }
+          },
+          {
+            "name": "mat_mis0005_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "27c653b309e1584cc2287a5a811cf4eb90dc74fec5f96dc250b654ee9b3f16e6"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.6223741769790754,
+            -3.1676109516167184e-07,
+            -1.9480550932696918
+          ],
+          "max": [
+            1.6220141649246416,
+            3.065846684411833,
+            1.4806934435904182
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 61
     },
     {
       "key": "mysekai/fixture/mdl_mis0005_fixture_bed1",
@@ -4387,6 +5075,178 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 75
+    },
+    {
+      "key": "mysekai/fixture/mdl_mis0006_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_mis0006_house_house1",
+        "sha256": "156309ca953a29b0c228535e1df7f3a49f1dd47cbc90e58a883be8dba9989c52",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_mis0006_house_house1/mdl_mis0006_house_house1.asset.json",
+        "manifestFingerprint": "c557a3463d7fb260c734282d35f37f1f8817dc4db35c12e6e1d469a60e98dcd6",
+        "modelPath": "mysekai/fixture/mdl_mis0006_house_house1/mdl_mis0006_house_house1/model.glb",
+        "modelSha256": "db84c0f9cf26d702b3cfbed3ef95811b08705408c78f386a643bd2f1b8c5630d"
+      },
+      "export": {
+        "directory": "mdl_mis0006_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "19a05d3df8d9965d3437a00e183294f96b59c8337d806a8873e5d7b54d8cc48e",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "2c428e74ce33eeb2f2065d692fc12e8c1fa3b94757d9bda983ce94ba330dd6fc",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "04a09f54356515986b4131c4042153d38da056fbe7bd623bb0a7693a5f9b5ad2",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_mis0006_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "db84c0f9cf26d702b3cfbed3ef95811b08705408c78f386a643bd2f1b8c5630d"
+              }
+            }
+          },
+          {
+            "name": "mat_mis0006_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "db84c0f9cf26d702b3cfbed3ef95811b08705408c78f386a643bd2f1b8c5630d"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.6223741769790754,
+            -3.1676109516167184e-07,
+            -1.9480550932696918
+          ],
+          "max": [
+            1.6220141649246416,
+            3.065846684411833,
+            1.4806934435904182
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 76
     },
     {
       "key": "mysekai/fixture/mdl_mis0006_fixture_bed1",
@@ -12677,6 +13537,178 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 197
+    },
+    {
+      "key": "mysekai/fixture/mdl_ext0006_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_ext0006_house_house1",
+        "sha256": "ab31c9b236900ad224b5253eaeaa8f9436a5e56e7e1f1d00f27f22212e9c5abf",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_ext0006_house_house1/mdl_ext0006_house_house1.asset.json",
+        "manifestFingerprint": "1875c08c53b6b784cdb57cdd22122c730dad05d1d6a1c3b9eecb1908e63e9f59",
+        "modelPath": "mysekai/fixture/mdl_ext0006_house_house1/mdl_ext0006_house_house1/model.glb",
+        "modelSha256": "f3d35ac4ff90a3b630cc3f90798cdfb9acd23b0c40741a4c2c7fc125d1f03d84"
+      },
+      "export": {
+        "directory": "mdl_ext0006_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "bb0f9732ef12416ee8da5e040a474e31c1438c4ff48a26f7472776f9e9efe534",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "5db5ac2832d63840b469dfb7953430be893a2a4661eacddce4d06c834ebea7b5",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "b761274eaa3576154e722e137b4e61deeb9fc68c96a56f65a5b536c42c32161d",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_ext0006_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "f3d35ac4ff90a3b630cc3f90798cdfb9acd23b0c40741a4c2c7fc125d1f03d84"
+              }
+            }
+          },
+          {
+            "name": "mat_ext0006_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "f3d35ac4ff90a3b630cc3f90798cdfb9acd23b0c40741a4c2c7fc125d1f03d84"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.6256138086318939,
+            -3.1747581219726054e-07,
+            -1.948652630052213
+          ],
+          "max": [
+            1.6256138086319143,
+            3.2026512563603093,
+            1.576431774395841
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 198
     },
     {
       "key": "mysekai/fixture/mdl_ext0006_fixture_table1",
@@ -31643,6 +32675,178 @@
       "fixtureId": 468
     },
     {
+      "key": "mysekai/fixture/mdl_env0001_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0001_house_house1",
+        "sha256": "4bd2a04c4b48830a460ce323b14a0d5d93f5c517168d785d36a2d21d58383695",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0001_house_house1/mdl_env0001_house_house1.asset.json",
+        "manifestFingerprint": "809544c0d89e32b1d2d4c7a6d122524c44ee2d6de6efe85d6b3257bd4cda230b",
+        "modelPath": "mysekai/fixture/mdl_env0001_house_house1/mdl_env0001_house_house1/model.glb",
+        "modelSha256": "ea479ab0ff4d1b172fed8e14b06a28e81807b98cb30a5555c5b5e2bfd4d5d226"
+      },
+      "export": {
+        "directory": "mdl_env0001_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "ed420486d9cb17fd9b2494c3a701aaaf8585654c6b15db25070313bbb331040d",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "2a5c9c3bf6898469e784d53425e31fdf299a904e6cea8a0cb9e73b8e59aab472",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "858e3e3666ffd5885b833380c1533e09e53ea11d7f8351516332a6dddee2550c",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0001_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "ea479ab0ff4d1b172fed8e14b06a28e81807b98cb30a5555c5b5e2bfd4d5d226"
+              }
+            }
+          },
+          {
+            "name": "mat_env0001_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "ea479ab0ff4d1b172fed8e14b06a28e81807b98cb30a5555c5b5e2bfd4d5d226"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.602547168731689,
+            -3.1653693276382555e-07,
+            -1.9428898145767528
+          ],
+          "max": [
+            1.603089451789876,
+            3.159920218512371,
+            1.481237786349597
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 469
+    },
+    {
       "key": "mysekai/fixture/mdl_env0001_fixture_chair2",
       "source": {
         "bundleName": "mysekai/fixture/mdl_env0001_fixture_chair2",
@@ -31818,6 +33022,350 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 471
+    },
+    {
+      "key": "mysekai/fixture/mdl_env0002_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0002_house_house1",
+        "sha256": "53a5ba8ddf76a748f2751ff7b6981a7cff6d6d0d1f8854848c1bccf0c8f34a90",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0002_house_house1/mdl_env0002_house_house1.asset.json",
+        "manifestFingerprint": "ddeec7da55a502eef2c5315ee35a5b196609bd8c900984bb8ed32378db3d409e",
+        "modelPath": "mysekai/fixture/mdl_env0002_house_house1/mdl_env0002_house_house1/model.glb",
+        "modelSha256": "dd955c41e182af0b5560617bd6fa35a92b5f1830f4a113693547b4045e10b07d"
+      },
+      "export": {
+        "directory": "mdl_env0002_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "e4646f5fa879c3762f012f131ab44d1196283aef89bf60f0ecc6c90b19ec09e6",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "a354ab3ec1d266410f500293ba048301982aac7028c6cd0334df622d593e1a36",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "86c34a53e9a341f014875618a998c165e992aa80a34a59241be1f94114699938",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0002_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "dd955c41e182af0b5560617bd6fa35a92b5f1830f4a113693547b4045e10b07d"
+              }
+            }
+          },
+          {
+            "name": "mat_env0002_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "dd955c41e182af0b5560617bd6fa35a92b5f1830f4a113693547b4045e10b07d"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.7545980215072647,
+            -3.199421963392555e-07,
+            -2.2412118750988075
+          ],
+          "max": [
+            1.7545979022979912,
+            3.535178660490506,
+            1.9028934887483528
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 472
+    },
+    {
+      "key": "mysekai/fixture/mdl_env0004_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0004_house_house1",
+        "sha256": "88c9d8ba960451878f90f5a29ad782c69d7d6c49e97d33b0c7f81f820a1bfb42",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0004_house_house1/mdl_env0004_house_house1.asset.json",
+        "manifestFingerprint": "884eb45edc23ae616df1f2afb63dcdd5d3f89efab0549e9c60dd869225c7ba2b",
+        "modelPath": "mysekai/fixture/mdl_env0004_house_house1/mdl_env0004_house_house1/model.glb",
+        "modelSha256": "6aed560f7af742d1d4d3287ff15a4b42941666f7699c86c64f14f19eba2fa3c0"
+      },
+      "export": {
+        "directory": "mdl_env0004_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "29db4d7f471458b7b64e4e94ca4ce7236dce9fc63402864bffdbaaf436398d2e",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "7c9d8c88d5ac9a386355b9510a7bf89e3ab96062d8e3c97221e2977aa172a1bc",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "3193f4d2733edde233e9c41bf872b757e949980619b71c06e2144a0bd601184b",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0004_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "6aed560f7af742d1d4d3287ff15a4b42941666f7699c86c64f14f19eba2fa3c0"
+              }
+            }
+          },
+          {
+            "name": "mat_env0004_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "6aed560f7af742d1d4d3287ff15a4b42941666f7699c86c64f14f19eba2fa3c0"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.8729723691940487,
+            -7.92043071438927e-07,
+            -1.9735003146871488
+          ],
+          "max": [
+            1.817466735839812,
+            4.740719317952767,
+            1.541323199126945
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 473
     },
     {
       "key": "mysekai/fixture/mdl_non1001_before_sprout1",
@@ -33578,6 +35126,178 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 493
+    },
+    {
+      "key": "mysekai/fixture/mdl_env0012_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0012_house_house1",
+        "sha256": "8d9cdb44b52a7a9e9adbe5500cd5bfc9775385002e35cfa367084769e087a1cd",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0012_house_house1/mdl_env0012_house_house1.asset.json",
+        "manifestFingerprint": "3e4fbc3bb43383c5bb70976d96aec1b7581e3809dd5a368c95d1f2e45a4db952",
+        "modelPath": "mysekai/fixture/mdl_env0012_house_house1/mdl_env0012_house_house1/model.glb",
+        "modelSha256": "c55d63fae92c17df1218837f159aa736d646e2985a1b160b4e1b6a430ca8a21a"
+      },
+      "export": {
+        "directory": "mdl_env0012_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "ea20542ff194bf652038e4f076ab73fa18f79c2b6f96cf3023e505607b45ccc2",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "cd423dd1930f553b24a5406f70f1d42cd2ea1b54b7580d7becfc82478f9c88f0",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "b7424cadffe4a041141bf00e8cb7321fdf69ff50921fb63291ac0451139e6377",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0012_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "c55d63fae92c17df1218837f159aa736d646e2985a1b160b4e1b6a430ca8a21a"
+              }
+            }
+          },
+          {
+            "name": "mat_env0012_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "c55d63fae92c17df1218837f159aa736d646e2985a1b160b4e1b6a430ca8a21a"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.703114748001117,
+            -7.682644337515007e-07,
+            -1.9142519798028035
+          ],
+          "max": [
+            1.7031147480010829,
+            3.1641448826886136,
+            1.5442918611640581
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 494
     },
     {
       "key": "mysekai/fixture/mdl_pas101_fixture_doll1small",
@@ -36054,6 +37774,235 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 521
+    },
+    {
+      "key": "mysekai/fixture/mdl_env0003_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0003_house_house1",
+        "sha256": "880bd2e3816ca6f3ad0b9a36b04b4713eb9ac1e6f2d124c6d573b1ee5f4b67b5",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0003_house_house1/mdl_env0003_house_house1.asset.json",
+        "manifestFingerprint": "e433af012fbd04121757aa12267b9de2204deecace82bf2abefe435fb71f6b02",
+        "modelPath": "mysekai/fixture/mdl_env0003_house_house1/mdl_env0003_house_house1/model.glb",
+        "modelSha256": "fb919bfdbaffe5d77967e31a48be7f224e83b94208a1c5bc0796aa1be235c4f5"
+      },
+      "export": {
+        "directory": "mdl_env0003_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "2543d76743750594ceec77cca0c2582e8b79a58dfe104040b5ad3db1e0a12933",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "c55d73fc859d9c3d74fe065a83bd7c702bea2bd37c295c40563f2ae581a11cef",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "b1895060532bef15df73784d34ea1d6a7a230684b9e342306778bd0ab60c3b8f",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0003_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "fb919bfdbaffe5d77967e31a48be7f224e83b94208a1c5bc0796aa1be235c4f5"
+              }
+            }
+          },
+          {
+            "name": "mat_env0003_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF"
+              ],
+              "textureBindings": {},
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 0.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 0.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "fb919bfdbaffe5d77967e31a48be7f224e83b94208a1c5bc0796aa1be235c4f5"
+              }
+            }
+          },
+          {
+            "name": "mat_env0003_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "fb919bfdbaffe5d77967e31a48be7f224e83b94208a1c5bc0796aa1be235c4f5"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.665676832199095,
+            -3.1526786132233586e-07,
+            -1.9351003219696334
+          ],
+          "max": [
+            1.6656768321991113,
+            3.5885786890604034,
+            1.639229914613261
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 522
     },
     {
       "key": "mysekai/fixture/mdl_env0003_fixture_torii1",
@@ -51142,6 +53091,248 @@
       "fixtureId": 654
     },
     {
+      "key": "mysekai/fixture/mdl_env0010_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0010_house_house1",
+        "sha256": "05cb395317fd02760426d2ec0990c9c82aa02e66e49eb6ba8f2144c319d3117f",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0010_house_house1/mdl_env0010_house_house1.asset.json",
+        "manifestFingerprint": "64ff6a820b58c57d4dbae0731f1e0e2e8c31e46c8051be2f3d1b34342961ff54",
+        "modelPath": "mysekai/fixture/mdl_env0010_house_house1/mdl_env0010_house_house1/model.glb",
+        "modelSha256": "41b9af37a2e6af8fe61550dcddb9808b5c99cb02aefae52100f1cbb4a10cdf88"
+      },
+      "export": {
+        "directory": "mdl_env0010_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "c3109dce620fc79e8c737c3bc7d7a234a85aa5e435addbd4e52c8d90f9536ba3",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "6d85d641d57069d55b1bcff22252769e26a058120903db6c2d8343eaedef728c",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "5cb00c0fe31c5031e14c0d14382f9c546ac6758a1e33e026313fba5e3ec4f0f3",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0010_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "41b9af37a2e6af8fe61550dcddb9808b5c99cb02aefae52100f1cbb4a10cdf88"
+              }
+            }
+          },
+          {
+            "name": "mat_env0010_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 0.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 0.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "41b9af37a2e6af8fe61550dcddb9808b5c99cb02aefae52100f1cbb4a10cdf88"
+              }
+            }
+          },
+          {
+            "name": "mat_env0010_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "41b9af37a2e6af8fe61550dcddb9808b5c99cb02aefae52100f1cbb4a10cdf88"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.6801049709320064,
+            -3.177663019445785e-07,
+            -1.950435643396024
+          ],
+          "max": [
+            1.6030894517898757,
+            3.1065359144726363,
+            1.590098968365117
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 655
+    },
+    {
       "key": "mysekai/fixture/mdl_env0010_fixture_chair1",
       "source": {
         "bundleName": "mysekai/fixture/mdl_env0010_fixture_chair1",
@@ -58787,6 +60978,249 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 741
+    },
+    {
+      "key": "mysekai/fixture/mdl_env0008_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0008_house_house1",
+        "sha256": "81bfef39b92dacb1b5a7de171838f2d764e8552b144e13c990243a0097eb6a7b",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0008_house_house1/mdl_env0008_house_house1.asset.json",
+        "manifestFingerprint": "c65cff14c73cd6013076d5fdd0bd536669506d6c4eeb7d0ab0e3ece7408e932d",
+        "modelPath": "mysekai/fixture/mdl_env0008_house_house1/mdl_env0008_house_house1/model.glb",
+        "modelSha256": "0dda5efda73b1ff1bc12fc3b748352733f8bb288d21647b57b5186fd9c387dc6"
+      },
+      "export": {
+        "directory": "mdl_env0008_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "1ed8977967837c00872ba68c6ef2bcbc879395aec7d01011719fe725e38dc8e3",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "32a573792480b9025ce38a0e31e74a096d44fbe5a1652cd94b55cb63de139d4e",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "e66deb3beed522192a84bb02fbe710db393a10294ecddceaa046a75c572586f7",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0008_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "0dda5efda73b1ff1bc12fc3b748352733f8bb288d21647b57b5186fd9c387dc6"
+              }
+            }
+          },
+          {
+            "name": "mat_env0008_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "0dda5efda73b1ff1bc12fc3b748352733f8bb288d21647b57b5186fd9c387dc6"
+              }
+            }
+          },
+          {
+            "name": "mat_env0008_house_house1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "0dda5efda73b1ff1bc12fc3b748352733f8bb288d21647b57b5186fd9c387dc6"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -1.6787683963775515,
+            -3.1821497464601904e-07,
+            -1.9458327343070996
+          ],
+          "max": [
+            1.6787683963775741,
+            3.3229678241996896,
+            1.5895311492495003
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 742
     },
     {
       "key": "mysekai/fixture/mdl_env0008_fixture_bed1",
@@ -74816,6 +77250,223 @@
       "fixtureId": 974
     },
     {
+      "key": "mysekai/fixture/mdl_env0007_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0007_house_house1",
+        "sha256": "dd3a2214359dc304ca9e3e54f829bac8f5046b468a98752b103025ad07899529",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0007_house_house1/mdl_env0007_house_house1.asset.json",
+        "manifestFingerprint": "49115467b02c68f28d6d2db22c3a7e885d5838f5b6a259ad7e9c7bc5c6e55fad",
+        "modelPath": "mysekai/fixture/mdl_env0007_house_house1/mdl_env0007_house_house1/model.glb",
+        "modelSha256": "9d5c7b99dc752439f2eab0b1662a135a801ee4ac17b2fd03e451d2d3bc92bc3e"
+      },
+      "export": {
+        "directory": "mdl_env0007_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "de762a50e829a8a3f6bd4cb0c223262da8034506550255702f368b7bd8dc3a50",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "3482d5656ef6a910e756d6d8a0ac5c1d27c43bf8853f59c832c46cd008aca043",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "a162f22c0ec4eccce9b608504767a3a6bc58aef0cca389230f8cab669bca8e43",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0007_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "9d5c7b99dc752439f2eab0b1662a135a801ee4ac17b2fd03e451d2d3bc92bc3e"
+              }
+            }
+          },
+          {
+            "name": "mat_env0007_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "9d5c7b99dc752439f2eab0b1662a135a801ee4ac17b2fd03e451d2d3bc92bc3e"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -1.4880541563034124,
+            -0.005871950551606911,
+            -1.9458439392246853
+          ],
+          "max": [
+            1.8676906824112056,
+            3.250702199669819,
+            1.499999999999995
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 979
+    },
+    {
       "key": "mysekai/fixture/mdl_env0007_rug_rug1",
       "source": {
         "bundleName": "mysekai/fixture/mdl_env0007_rug_rug1",
@@ -77510,6 +80161,223 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 1015
+    },
+    {
+      "key": "mysekai/fixture/mdl_ext0020_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_ext0020_house_house1",
+        "sha256": "502c6ad1b9878901d5ae492ac33ce82da52b992ca84e56af2254177e2654afbc",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_ext0020_house_house1/mdl_ext0020_house_house1.asset.json",
+        "manifestFingerprint": "c215dc2624815aa10c933381f866c32d03b83463d7534ad7d23ac041a36e1536",
+        "modelPath": "mysekai/fixture/mdl_ext0020_house_house1/mdl_ext0020_house_house1/model.glb",
+        "modelSha256": "f8e0cd8b2719db5d1adea8b75fdf6210bcbe818f7559f52dde4e49f433a15f11"
+      },
+      "export": {
+        "directory": "mdl_ext0020_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "2dc4e1c223dc13dd7e4955fef6c2b694729a1de988f35e9dbad3e6dc34ab6c12",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "091017978e026596a6a34fe883286da5a7d90a3d27b1971aa795ebd46740fb60",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "7bad21ae14163a901d586ad62203276306177549afe5e2a382f1edf06ed091d9",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_ext0020_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "f8e0cd8b2719db5d1adea8b75fdf6210bcbe818f7559f52dde4e49f433a15f11"
+              }
+            }
+          },
+          {
+            "name": "mat_ext0020_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "f8e0cd8b2719db5d1adea8b75fdf6210bcbe818f7559f52dde4e49f433a15f11"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -1.6250149011611847,
+            -0.08815982724522958,
+            -1.7619683398679082
+          ],
+          "max": [
+            1.6250149011612167,
+            4.715636428520794,
+            1.6250151277837792
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 1016
     },
     {
       "key": "mysekai/fixture/mdl_ext0020_fixture_carriage1",
@@ -82770,6 +85638,141 @@
       "fixtureId": 1085
     },
     {
+      "key": "mysekai/fixture/mdl_ext0022_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_ext0022_house_house1",
+        "sha256": "9942a81003c6b71ddaf10133e57ff126fc133292685e0dd85cf046b49f7b20d8",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_ext0022_house_house1/mdl_ext0022_house_house1.asset.json",
+        "manifestFingerprint": "110c354987d18d4cda7d72aefcd10ff77caa3c03af90cac6747df0a1dc680ab3",
+        "modelPath": "mysekai/fixture/mdl_ext0022_house_house1/mdl_ext0022_house_house1/model.glb",
+        "modelSha256": "32aeb942b92a777e08bf75d33a4830916844718da2d12b9678b6535502510910"
+      },
+      "export": {
+        "directory": "mdl_ext0022_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "ffcc663801810b516fd15c734e73a13f1298352027399c9f42a6b1b557f6f227",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "df041ec7aed52218ea3933e22460c6e7ea2232c9a411525eba58bebfa40eeefb",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "e1aa2d918b09e5e9a1ba79cf604b7ec85adc33edeec7b52cecee9a83d72bc1b1",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_ext0022_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "32aeb942b92a777e08bf75d33a4830916844718da2d12b9678b6535502510910"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -1.662499904632571,
+            -0.0043002281194651285,
+            -2.045773743535845
+          ],
+          "max": [
+            1.662499904632588,
+            4.114146127687533,
+            1.6624997106029793
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 1086
+    },
+    {
       "key": "mysekai/fixture/mdl_ext0022_pierce_outbath1",
       "source": {
         "bundleName": "mysekai/fixture/mdl_ext0022_pierce_outbath1",
@@ -86172,6 +89175,141 @@
       "fixtureId": 1126
     },
     {
+      "key": "mysekai/fixture/mdl_env0006_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0006_house_house1",
+        "sha256": "c6fa9b727b12912effd5705530c499fcd45f562a6f2191f360a6a3135799b820",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0006_house_house1/mdl_env0006_house_house1.asset.json",
+        "manifestFingerprint": "b6bfb5ac59c58f58b13973f631b58cfd4ec08292dc1c1e7ec695a60a9552d307",
+        "modelPath": "mysekai/fixture/mdl_env0006_house_house1/mdl_env0006_house_house1/model.glb",
+        "modelSha256": "2686717a6a5a6330625e5a119144c5946abecd72092cccb0fe1e6b768da03ea9"
+      },
+      "export": {
+        "directory": "mdl_env0006_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "caaa4fb349500b3fff0925b6b0fe140a09daa81d866ac18eb008d7f8a379f627",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "2e7eb84fbacc6f854351daab90e1d47027b9edcda52390f2ba31dbc4816e8204",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "f23fe026e5c6b3af9e2c46847c01b8068a9ab30cbd0abf25b6e152f3e5ea527a",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0006_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "2686717a6a5a6330625e5a119144c5946abecd72092cccb0fe1e6b768da03ea9"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -1.6915498971939102,
+            -3.152678613411639e-07,
+            -1.9351003219696334
+          ],
+          "max": [
+            1.691549897193927,
+            3.0610003167828292,
+            1.514577447013019
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 1127
+    },
+    {
       "key": "mysekai/fixture/mdl_env0006_fixture_bed1",
       "source": {
         "bundleName": "mysekai/fixture/mdl_env0006_fixture_bed1",
@@ -87455,6 +90593,223 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 1145
+    },
+    {
+      "key": "mysekai/fixture/mdl_ext0025_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_ext0025_house_house1",
+        "sha256": "34762fc5a26609917677acd6399f33854710c4bfcc8f7cb5f3ac2001c774ef13",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_ext0025_house_house1/mdl_ext0025_house_house1.asset.json",
+        "manifestFingerprint": "b9f2c09f4e58f3b9311b9fefde9d259dc4fe553c92802e71ff8bb39f3049a88a",
+        "modelPath": "mysekai/fixture/mdl_ext0025_house_house1/mdl_ext0025_house_house1/model.glb",
+        "modelSha256": "8145c378118ac0fa75674114fce5c1ab8d4d6915570b17e55a77594dbd60d9f7"
+      },
+      "export": {
+        "directory": "mdl_ext0025_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "dabb76306293c9ace7989dbca85d03e45bba64c1b8c2eebf3d42ada130bd45fa",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "985ee94cf487fccd59d9125f4eb22cea6eeb83c97e7310a95c0a41cd4ca3722b",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "90e294e41accf80ab8ef8016694134a4220e6e1e9585ed598b2d65bd2e27bb75",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_ext0025_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "8145c378118ac0fa75674114fce5c1ab8d4d6915570b17e55a77594dbd60d9f7"
+              }
+            }
+          },
+          {
+            "name": "mat_ext0025_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "8145c378118ac0fa75674114fce5c1ab8d4d6915570b17e55a77594dbd60d9f7"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -1.4759104251861503,
+            -2.6414842691749974e-07,
+            -1.6430546814859455
+          ],
+          "max": [
+            1.4781861305237058,
+            3.8304643879613898,
+            1.3069537848231398
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 1146
     },
     {
       "key": "mysekai/fixture/mdl_ext0025_fixture_boutique1",
@@ -105904,6 +109259,304 @@
       "fixtureId": 1303
     },
     {
+      "key": "mysekai/fixture/mdl_env0005_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0005_house_house1",
+        "sha256": "40344298660c402e786bf4193d34daa0ec1b7503eee843b95116676ae2e48878",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0005_house_house1/mdl_env0005_house_house1.asset.json",
+        "manifestFingerprint": "ad0f5393005252056f0942aa2e940251a58cfd820e512ef3aade0b353bc50030",
+        "modelPath": "mysekai/fixture/mdl_env0005_house_house1/mdl_env0005_house_house1/model.glb",
+        "modelSha256": "288d80fed05b8237baa262618d8694b652456edab14d6cff22249b217e273eb1"
+      },
+      "export": {
+        "directory": "mdl_env0005_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "7922ad8bae80152ae9868d7e3a8b27dc57501178949fb5ae8c8bc9b5ef54c675",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "339dd612e7dde6c657c5af72ec85b524afc3c62c46c8b44ed93aa9a43a0119b8",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "3d783496eb4f0cf379d7af45e16e780e1e3a5574c9bcb63a53326e4ccab71ec4",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0005_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "288d80fed05b8237baa262618d8694b652456edab14d6cff22249b217e273eb1"
+              }
+            }
+          },
+          {
+            "name": "mat_env0005_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "288d80fed05b8237baa262618d8694b652456edab14d6cff22249b217e273eb1"
+              }
+            }
+          },
+          {
+            "name": "mat_env0005_house_house1_alpha",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 3020,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 10.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 5.0,
+                "_UseAlphaClip": 0.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 0.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "288d80fed05b8237baa262618d8694b652456edab14d6cff22249b217e273eb1"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -1.7531762123107872,
+            -2.851885516087568e-07,
+            -1.7504748155685785
+          ],
+          "max": [
+            1.753176808357253,
+            3.089186485402997,
+            1.2840613264274168
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 1304
+    },
+    {
       "key": "mysekai/fixture/mdl_env0005_rug_rug1",
       "source": {
         "bundleName": "mysekai/fixture/mdl_env0005_rug_rug1",
@@ -118296,6 +121949,212 @@
       "fixtureId": 1439
     },
     {
+      "key": "mysekai/fixture/mdl_ext0027_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_ext0027_house_house1",
+        "sha256": "6990fd31ef2da8e0b6ecb32f9e96dd1b2946a5fe96902d9d93eb3dfaa568da56",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_ext0027_house_house1/mdl_ext0027_house_house1.asset.json",
+        "manifestFingerprint": "32b40531e634706cf861b29fe0f2698b580bc93f4d6c692b6ba27bc455ccc235",
+        "modelPath": "mysekai/fixture/mdl_ext0027_house_house1/mdl_ext0027_house_house1/model.glb",
+        "modelSha256": "4bdcb116a36541117517b0acbbf3f65166b511e8eb6757347f0bac5c967eda04"
+      },
+      "export": {
+        "directory": "mdl_ext0027_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "c3bbe78ab466b5157e1939ab06a5d8e0de1968b1263c9b9b9edc2be3b653bc19",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "c505b7bf477b03f159fc28f9a5223fa57bd2c53ef6b3204ad5b3bb1922f7f790",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "556a199b40a8f348e8102ad14bada9d8b956326db992defaf792dea15e6924be",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_ext0027_house_house1_doll",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.22,
+                "_LocalEdgeThreshold": 0.22,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "4bdcb116a36541117517b0acbbf3f65166b511e8eb6757347f0bac5c967eda04"
+              }
+            }
+          },
+          {
+            "name": "mat_ext0027_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "4bdcb116a36541117517b0acbbf3f65166b511e8eb6757347f0bac5c967eda04"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -1.6691269874572654,
+            -3.0331270606339497e-07,
+            -1.8617200901123372
+          ],
+          "max": [
+            1.606622219085703,
+            4.312743230588833,
+            1.61260530976224
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 1440
+    },
+    {
       "key": "mysekai/fixture/mdl_ext0027_fixture_fountain1",
       "source": {
         "bundleName": "mysekai/fixture/mdl_ext0027_fixture_fountain1",
@@ -120676,6 +124535,305 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 1469
+    },
+    {
+      "key": "mysekai/fixture/mdl_env0009_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_env0009_house_house1",
+        "sha256": "57134e613a21de96395f57657a2c4853f1b289198e32e152722beeaf4f4c3a59",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_env0009_house_house1/mdl_env0009_house_house1.asset.json",
+        "manifestFingerprint": "1bb1a78cd8d9e0caaca7713301b3fe51e465c4b9cee3998f261cfee48ae62733",
+        "modelPath": "mysekai/fixture/mdl_env0009_house_house1/mdl_env0009_house_house1/model.glb",
+        "modelSha256": "3f12cae51fcdb08eb30d88f815aa71306bbf56197c7668e455c1b9b50872b0bc"
+      },
+      "export": {
+        "directory": "mdl_env0009_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "a21d0ad660d23778a65324f452219d93c39a17ab8bdb467baca4d8ca484903c8",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "e931e640dcfa335a0fc2c11e7738bdd7c2440655631183b80e61cdd7025d5166",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "90492df90344bd560fc978a1058c0ebcc5c81d5fd06af0775b1567061722e02b",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_env0009_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "3f12cae51fcdb08eb30d88f815aa71306bbf56197c7668e455c1b9b50872b0bc"
+              }
+            }
+          },
+          {
+            "name": "mat_env0009_house_house1_doll",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.22,
+                "_LocalEdgeThreshold": 0.22,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "3f12cae51fcdb08eb30d88f815aa71306bbf56197c7668e455c1b9b50872b0bc"
+              }
+            }
+          },
+          {
+            "name": "mat_env0009_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "3f12cae51fcdb08eb30d88f815aa71306bbf56197c7668e455c1b9b50872b0bc"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -2.078358411788934,
+            -0.0001922229566925709,
+            -1.7926190087191818
+          ],
+          "max": [
+            2.078061103820791,
+            4.272228034652796,
+            1.411489867511337
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 1470
     },
     {
       "key": "mysekai/fixture/mdl_env0009_fixture_table1",
@@ -126357,6 +130515,223 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 1635
+    },
+    {
+      "key": "mysekai/fixture/mdl_ext0030_house_house1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_ext0030_house_house1",
+        "sha256": "6f09e2cb482d1b6e2d0e30d38a819f968c2f8bc726ae5d2f92df4b93748c59f0",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_ext0030_house_house1/mdl_ext0030_house_house1.asset.json",
+        "manifestFingerprint": "e83cd88c15bc9cad6493c4a495d4175dea4f808bb93e2853f475a9f388120c60",
+        "modelPath": "mysekai/fixture/mdl_ext0030_house_house1/mdl_ext0030_house_house1/model.glb",
+        "modelSha256": "20b1b185aa8787cd8a30a7d255244363dd4393053c7c7deaa3f166cda315b712"
+      },
+      "export": {
+        "directory": "mdl_ext0030_house_house1",
+        "model": "model.fbx",
+        "modelSha256": "89cd93211b0fa343f711bd92aa982c386932ffdeff1ff1ee54705e045d7a9dfa",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "bae0dd444193cca0c8b5d5aed3da68873835e822d072977bce9f0c5fb36c496d",
+            "role": "emission-mask"
+          },
+          {
+            "file": "texture_1.png",
+            "sha256": "678bcdf0691a8a079c8212ff434d9496bad253f97d1b23519802814d87c1f676",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_ext0030_house_house1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "20b1b185aa8787cd8a30a7d255244363dd4393053c7c7deaa3f166cda315b712"
+              }
+            }
+          },
+          {
+            "name": "mat_ext0030_house_house1_flat",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_1.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_1.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                },
+                "_EmissionMaskTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 1.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.001,
+                "_LocalEdgeThreshold": 0.0,
+                "_LocalShadingIntensity": 0.0,
+                "_OverrideShadingParameter": 1.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "20b1b185aa8787cd8a30a7d255244363dd4393053c7c7deaa3f166cda315b712"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [],
+        "bounds": {
+          "min": [
+            -1.4649659395217836,
+            -8.956914104111346e-07,
+            -1.424259657109661
+          ],
+          "max": [
+            1.4649635553360032,
+            2.836885930785937,
+            1.2719939326892198
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 1636
     },
     {
       "key": "mysekai/fixture/mdl_ext0030_fixture_vegetablestall1",
@@ -144288,6 +148663,770 @@
         "spatialRules": "provisional"
       },
       "fixtureId": 900002
+    },
+    {
+      "key": "mysekai/fixture/mdl_non0006_gate_mmj1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_non0006_gate_mmj1",
+        "sha256": "d2b4fd1a9bb596234da91539a698cb0869c4e388469969597980bdda750b03ae",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_non0006_gate_mmj1/mdl_non0006_gate_mmj1.asset.json",
+        "manifestFingerprint": "d0ae324c529f7966c5a8218fc3bf227d183510c717e5954754d9922e572b2842",
+        "modelPath": "mysekai/fixture/mdl_non0006_gate_mmj1/mdl_non0006_gate_mmj1/model.glb",
+        "modelSha256": "7028797030f63c381a9d49d58d24c9982a64aeef348fef5b8a95d36eca87acc6"
+      },
+      "export": {
+        "directory": "mdl_non0006_gate_mmj1",
+        "model": "model.fbx",
+        "modelSha256": "e43f2b1363760c67777eed42e4b4d5170d4c33a5292345973f59ae3724a6c864",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "04597c7672db3f0112dbd9659487ac5810e20e219fad78ad2804f7884d1aceeb",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_non0006_gate_mmj1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_0.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 0.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "7028797030f63c381a9d49d58d24c9982a64aeef348fef5b8a95d36eca87acc6"
+              }
+            }
+          },
+          {
+            "name": "mat_non0006_gate_mmj1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "7028797030f63c381a9d49d58d24c9982a64aeef348fef5b8a95d36eca87acc6"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_non0006_gate_mmj1/system_effect/fx_fixture_home_gate_stay",
+          "mdl_non0006_gate_mmj1/system_effect/fx_fixture_home_gate_flash_short",
+          "mdl_non0006_gate_mmj1/system_effect/fx_fixture_home_gate_flash_long",
+          "mdl_non0006_gate_mmj1/system_effect/fx_fixture_home_gate_open",
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -0.9338964819908138,
+            -0.0007216681987130761,
+            -0.24095433466578875
+          ],
+          "max": [
+            1.063478708267215,
+            1.4012464521244676,
+            0.24178812162327043
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 900003
+    },
+    {
+      "key": "mysekai/fixture/mdl_non0006_gate_vbs1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_non0006_gate_vbs1",
+        "sha256": "61d520f5e4dc59df678e206c13453067466711566257ea72f6a040abd35461f2",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_non0006_gate_vbs1/mdl_non0006_gate_vbs1.asset.json",
+        "manifestFingerprint": "241b28ceff7df1cc589bc009d3c81bae2554823975c599879fb1985f4c93ad99",
+        "modelPath": "mysekai/fixture/mdl_non0006_gate_vbs1/mdl_non0006_gate_vbs1/model.glb",
+        "modelSha256": "7d7c3042fae1c050b8b9588dc948849c4d21fc85ee2a1cee5bb4216b2a693b9a"
+      },
+      "export": {
+        "directory": "mdl_non0006_gate_vbs1",
+        "model": "model.fbx",
+        "modelSha256": "caf3ced2a3e9b42ae08f19af4f751b8c1bf15d64bfc2fa30bb1059cdbbf3afe4",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "93d4990b986e8c215db7e471f90e9c56ba6c649cddea7c85b5cea44f668252d0",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_non0006_gate_vbs1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_0.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 0.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "7d7c3042fae1c050b8b9588dc948849c4d21fc85ee2a1cee5bb4216b2a693b9a"
+              }
+            }
+          },
+          {
+            "name": "mat_non0006_gate_vbs1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "7d7c3042fae1c050b8b9588dc948849c4d21fc85ee2a1cee5bb4216b2a693b9a"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_non0006_gate_vbs1/system_effect/fx_fixture_home_gate_stay",
+          "mdl_non0006_gate_vbs1/system_effect/fx_fixture_home_gate_flash_short",
+          "mdl_non0006_gate_vbs1/system_effect/fx_fixture_home_gate_flash_long",
+          "mdl_non0006_gate_vbs1/system_effect/fx_fixture_home_gate_open",
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -0.9338964819908138,
+            -0.0007216681987130761,
+            -0.24095433466578875
+          ],
+          "max": [
+            1.063478708267215,
+            1.4012464521244676,
+            0.24178812162327043
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 900004
+    },
+    {
+      "key": "mysekai/fixture/mdl_non0006_gate_wns1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_non0006_gate_wns1",
+        "sha256": "928cf1573bdf380fe528df4a89256bfdb35905bb52ac23ad50195546d27b5f08",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_non0006_gate_wns1/mdl_non0006_gate_wns1.asset.json",
+        "manifestFingerprint": "f35915f5fdf77eb4ca14bbabf5a4457628d3a155fc2eea4cc658221c61cedd45",
+        "modelPath": "mysekai/fixture/mdl_non0006_gate_wns1/mdl_non0006_gate_wns1/model.glb",
+        "modelSha256": "7f110a5d99e2acc06cdf5bad1f7d1fc5efb7e3bd8b2146d40da67abceed54ad2"
+      },
+      "export": {
+        "directory": "mdl_non0006_gate_wns1",
+        "model": "model.fbx",
+        "modelSha256": "b27ad19e9870a260d405b397a559644ff6b8615b01375b36007293315b4d486b",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "71068ba36be6c070ec94f1e1128909ef64a18612e3a443b8ca5b06bfcc71f624",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_non0006_gate_wns1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_0.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 0.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "7f110a5d99e2acc06cdf5bad1f7d1fc5efb7e3bd8b2146d40da67abceed54ad2"
+              }
+            }
+          },
+          {
+            "name": "mat_non0006_gate_wns1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "7f110a5d99e2acc06cdf5bad1f7d1fc5efb7e3bd8b2146d40da67abceed54ad2"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_non0006_gate_wns1/system_effect/fx_fixture_home_gate_stay",
+          "mdl_non0006_gate_wns1/system_effect/fx_fixture_home_gate_flash_short",
+          "mdl_non0006_gate_wns1/system_effect/fx_fixture_home_gate_flash_long",
+          "mdl_non0006_gate_wns1/system_effect/fx_fixture_home_gate_open",
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -0.9338964819908138,
+            -0.0057766762830506755,
+            -0.258810982264132
+          ],
+          "max": [
+            1.063478708267215,
+            1.4012464521244676,
+            0.24178812162327043
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 900005
+    },
+    {
+      "key": "mysekai/fixture/mdl_non0006_gate_nig1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_non0006_gate_nig1",
+        "sha256": "e58f22141b0b97bcdbb97ab149cd4c8373bdd8e9661b6c193f2944a0d3b8df34",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_non0006_gate_nig1/mdl_non0006_gate_nig1.asset.json",
+        "manifestFingerprint": "0ae8ed4b3e09363317a2756b1256e7b38b7011fe1799f41dc18e647518e56b78",
+        "modelPath": "mysekai/fixture/mdl_non0006_gate_nig1/mdl_non0006_gate_nig1/model.glb",
+        "modelSha256": "2ff7f640ff6b332407b4e048efa038f8cd62c07b002de192390dcf989797064a"
+      },
+      "export": {
+        "directory": "mdl_non0006_gate_nig1",
+        "model": "model.fbx",
+        "modelSha256": "5107d14aeb9de51b2293ce3da2313bddfc298b83d92fb2925c9fac938da13670",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "a153ee21ffa66957561047bd57a208fea0f741cf1b3f4181ab10a2589e471b38",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_non0006_gate_nig1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_0.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 0.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "2ff7f640ff6b332407b4e048efa038f8cd62c07b002de192390dcf989797064a"
+              }
+            }
+          },
+          {
+            "name": "mat_non0006_gate_nig1_shadow",
+            "opacity": 1,
+            "transparent": false,
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/ShadowMesh",
+              "renderQueue": 2020,
+              "validKeywords": [],
+              "textureBindings": {},
+              "floats": {
+                "_DstBlend": 0.0,
+                "_SrcBlend": 1.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "2ff7f640ff6b332407b4e048efa038f8cd62c07b002de192390dcf989797064a"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_non0006_gate_nig1/system_effect/fx_fixture_home_gate_stay",
+          "mdl_non0006_gate_nig1/system_effect/fx_fixture_home_gate_flash_short",
+          "mdl_non0006_gate_nig1/system_effect/fx_fixture_home_gate_flash_long",
+          "mdl_non0006_gate_nig1/system_effect/fx_fixture_home_gate_open",
+          "mdl_shadow"
+        ],
+        "bounds": {
+          "min": [
+            -0.9338964819908138,
+            -0.009176701205220204,
+            -0.24095433466578875
+          ],
+          "max": [
+            1.063478708267215,
+            1.4012464521244676,
+            0.24178812162327043
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 900006
+    },
+    {
+      "key": "mysekai/fixture/mdl_non0006_gate_sff1",
+      "source": {
+        "bundleName": "mysekai/fixture/mdl_non0006_gate_sff1",
+        "sha256": "504e218ebdaef1fed98c36a89433a1c40ded0526e5deab697fba9901a8b9e5dc",
+        "sourceType": "canonical-native-glb",
+        "assetVersion": "7.1.0.110",
+        "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+        "manifestPath": "mysekai/fixture/mdl_non0006_gate_sff1/mdl_non0006_gate_sff1.asset.json",
+        "manifestFingerprint": "d7e77eaf96f521f9b53918d9a2389d010942bafeaa98b3b305720261aa4f0bcf",
+        "modelPath": "mysekai/fixture/mdl_non0006_gate_sff1/mdl_non0006_gate_sff1/model.glb",
+        "modelSha256": "b2e79463e6293a7c5329907b945550be511fcfaaf764587cddeec679f71f1887"
+      },
+      "export": {
+        "directory": "mdl_non0006_gate_sff1",
+        "model": "model.fbx",
+        "modelSha256": "ccfa6a344241e3e513ab88acdf57a91c53bbd30013e54310b5029de58432b99a",
+        "textures": [
+          {
+            "file": "texture_0.png",
+            "sha256": "7bb530c6d63c5ede5056cc88a7db9df81be2ea8477744588120df5b7c0073646",
+            "role": "base-color"
+          }
+        ],
+        "materials": [
+          {
+            "name": "mat_non0006_gate_sff1_base",
+            "opacity": 1,
+            "transparent": false,
+            "texture": "texture_0.png",
+            "color": "#ffffff",
+            "native": {
+              "shader": "Mysekai/Fixture/Basic",
+              "renderQueue": 2065,
+              "validKeywords": [
+                "_DISABLE_DITHER",
+                "_RECEIVE_SHADOWS_OFF",
+                "_USE_ALPHA_CLIP"
+              ],
+              "textureBindings": {
+                "_MainTex": {
+                  "file": "texture_0.png",
+                  "scale": [
+                    1.0,
+                    1.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "floats": {
+                "_AlphaClip": 0.5,
+                "_BaseOpacity": 1.0,
+                "_BrightPhenomenaEmission": 0.0,
+                "_Cull": 2.0,
+                "_DarkPhenomenaEmission": 0.0,
+                "_DstBlend": 0.0,
+                "_EmissionIntensity": 1.0,
+                "_EmissionUVSelection": 0.0,
+                "_LocalEdgeSmoothness": 0.04,
+                "_LocalEdgeThreshold": 0.65,
+                "_LocalShadingIntensity": 1.0,
+                "_OverrideShadingParameter": 0.0,
+                "_PhenomenaEmissionOverrideMode": 0.0,
+                "_SrcBlend": 1.0,
+                "_UseAlphaClip": 1.0,
+                "_UseEmissionColorPicker": 0.0,
+                "_UsePhenomenaLighting": 1.0,
+                "_UseVertexAlphaOpacity": 0.0,
+                "_UseVertexColorBlend": 0.0,
+                "_ReceiveShadow": 1.0,
+                "_ZTest": 4.0,
+                "_ZWrite": 1.0
+              },
+              "colors": {
+                "_Color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "_EmissionColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              },
+              "source": {
+                "assetVersion": "7.1.0.110",
+                "modelSha256": "b2e79463e6293a7c5329907b945550be511fcfaaf764587cddeec679f71f1887"
+              }
+            }
+          }
+        ],
+        "hiddenNodes": [
+          "mdl_non0006_gate_sff1/system_effect/fx_fixture_home_gate_stay",
+          "mdl_non0006_gate_sff1/system_effect/fx_fixture_home_gate_flash_short",
+          "mdl_non0006_gate_sff1/system_effect/fx_fixture_home_gate_flash_long",
+          "mdl_non0006_gate_sff1/system_effect/fx_fixture_home_gate_open"
+        ],
+        "bounds": {
+          "min": [
+            -0.9338964819908138,
+            -0.0007216681987130761,
+            -0.24095433466578875
+          ],
+          "max": [
+            1.063478708267215,
+            1.4012464521244676,
+            0.24178812162327043
+          ]
+        },
+        "meshCount": 1
+      },
+      "validation": {
+        "geometry": "native-glb-fbx-browser-loader; triangle-parity-measured",
+        "appearance": "approximate",
+        "spatialRules": "provisional"
+      },
+      "fixtureId": 900007
     }
   ],
   "sourceOnly": [],
