@@ -1,0 +1,230 @@
+;--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7400
+	EncryptionType: 0
+	Creator: "unity-rs ASCII FBX writer"
+}
+GlobalSettings:  {
+	Version: 1000
+	Properties70:  {
+		P: "UpAxis", "int", "Integer", "",1
+		P: "UpAxisSign", "int", "Integer", "",1
+		P: "FrontAxis", "int", "Integer", "",2
+		P: "FrontAxisSign", "int", "Integer", "",-1
+		P: "CoordAxis", "int", "Integer", "",0
+		P: "CoordAxisSign", "int", "Integer", "",1
+		P: "UnitScaleFactor", "double", "Number", "",1
+	}
+}
+Documents:  {
+	Count: 1
+	Document: 1, "Scene", "Scene" {
+		RootNode: 0
+	}
+}
+References:  {
+}
+Definitions:  {
+	Version: 100
+	Count: 10
+	ObjectType: "Model" {
+		Count: 3
+	}
+	ObjectType: "Geometry" {
+		Count: 2
+	}
+	ObjectType: "Material" {
+		Count: 2
+	}
+	ObjectType: "Texture" {
+		Count: 0
+	}
+	ObjectType: "Video" {
+		Count: 0
+	}
+	ObjectType: "Deformer" {
+		Count: 0
+	}
+	ObjectType: "AnimationStack" {
+		Count: 0
+	}
+	ObjectType: "AnimationLayer" {
+		Count: 0
+	}
+	ObjectType: "AnimationCurveNode" {
+		Count: 0
+	}
+	ObjectType: "AnimationCurve" {
+		Count: 0
+	}
+}
+Objects:  {
+	Model: 1000000000, "Model::mdl_env0001_rug_picnicsheet1", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 1000000001, "Model::mdl_env0001_rug_picnicsheet1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 1000000002, "Model::mdl_shadow", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Geometry: 2000000000, "Geometry::mdl_env0001_rug_picnicsheet1", "Mesh" {
+		GeometryVersion: 124
+		Vertices: *12 {
+			a: 0.85239017,0.0008613962,-0.59267354,0.85239,0.0008613962,0.5926734,-0.85239017,0.0008613962,0.59267354,-0.85239,0.0008613962,-0.5926734
+		}
+		PolygonVertexIndex: *6 {
+			a: 2,1,-1,3,2,-1
+		}
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			Normals: *12 {
+				a: 0,1,0,0,1,0,0,1,0,0,1,0
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UV0"
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			UV: *8 {
+				a: 0.86090046,0.017843775,0.015585515,0.017843775,0.015585515,0.9818928,0.86090046,0.9818928
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *2 {
+				a: 0,0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement: {
+				Type: "LayerElementNormal", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementUV", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementMaterial", TypedIndex: 0
+			}
+		}
+	}
+	Geometry: 2000000001, "Geometry::mdl_shadow", "Mesh" {
+		GeometryVersion: 124
+		Vertices: *48 {
+			a: -0.8523901,0.0000000000000000006330352,-0.5926733,-0.8657856,0.00000000000000000054282513,-0.59572256,-0.8621748,0.00000000000000000054282513,-0.6041287,-0.8657855,0.00000000000000000054282513,0.5957226,-0.8534576,0.00000000000000000054282513,-0.6076107,-0.8523901,0.0000000000000000006330352,0.5926734,-0.8621748,0.00000000000000000054282513,0.6041287,-0.85345757,0.00000000000000000054282513,0.6076107,0.8534576,0.00000000000000000054282513,0.6076107,0.8523901,0.0000000000000000006330352,0.5926733,0.8621748,0.00000000000000000054282513,0.6041287,0.8657856,0.00000000000000000054282513,0.59572256,0.8657855,0.00000000000000000054282513,-0.5957226,0.8523901,0.0000000000000000006330352,-0.5926734,0.85345757,0.00000000000000000054282513,-0.6076107,0.8621748,0.00000000000000000054282513,-0.6041287
+		}
+		PolygonVertexIndex: *54 {
+			a: 2,1,-1,0,1,-4,4,2,-1,5,0,-4,3,6,-6,6,7,-6,5,7,-9,9,5,-9,5,9,-1,8,10,-10,10,11,-10,9,11,-13,0,13,-5,9,13,-1,13,9,-13,13,14,-5,12,15,-14,15,14,-14
+		}
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			Normals: *48 {
+				a: 0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UV0"
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			UV: *32 {
+				a: 0.6918127,0.99030286,0.6935667,0.9980081,0.6984019,0.99593115,0.008236164,0.9980081,0.7004049,0.99091685,0.009990128,0.99030286,0.00340092,0.99593115,0.0013980136,0.99091685,0.0013980136,0.009083191,0.009990128,0.0096971905,0.00340092,0.004068953,0.008236164,0.001992032,0.6935667,0.001992032,0.6918127,0.0096971905,0.7004049,0.009083191,0.6984019,0.004068953
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *18 {
+				a: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement: {
+				Type: "LayerElementNormal", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementUV", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementMaterial", TypedIndex: 0
+			}
+		}
+	}
+	Material: 3000000000, "Material::mat_env0001_rug_picnicsheet1_base", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",1,1,1
+			P: "AmbientColor", "Color", "", "A",0.2,0.2,0.2
+			P: "EmissiveColor", "Color", "", "A",0,0,0
+			P: "SpecularColor", "Color", "", "A",0.2,0.2,0.2
+			P: "ReflectionColor", "Color", "", "A",0,0,0
+			P: "Shininess", "double", "Number", "A",20
+			P: "TransparencyFactor", "double", "Number", "A",0
+		}
+	}
+	Material: 3000000001, "Material::mat_env0001_rug_picnicsheet1_shadow", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",1,1,1
+			P: "AmbientColor", "Color", "", "A",0.2,0.2,0.2
+			P: "EmissiveColor", "Color", "", "A",0,0,0
+			P: "SpecularColor", "Color", "", "A",0.2,0.2,0.2
+			P: "ReflectionColor", "Color", "", "A",0,0,0
+			P: "Shininess", "double", "Number", "A",20
+			P: "TransparencyFactor", "double", "Number", "A",0
+		}
+	}
+}
+Connections:  {
+	C: "OO",1000000000,0
+	C: "OO",1000000001,1000000000
+	C: "OO",1000000002,1000000001
+	C: "OO",2000000000,1000000001
+	C: "OO",3000000000,1000000001
+	C: "OO",2000000001,1000000002
+	C: "OO",3000000001,1000000002
+}
+Takes:  {
+	Current: ""
+}

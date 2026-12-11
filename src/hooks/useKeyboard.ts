@@ -4,13 +4,18 @@
 // POS: src/hooks/useKeyboard.ts — 编辑器全局键盘事件处理
 
 import { useEffect, useCallback } from 'react'
+import { toast } from 'sonner'
 import { useEditorStore, getHoveredFixtureId } from '../stores/editorStore'
+import { endCatalogDrag, getActiveCatalogDrag, rotateCatalogDrag } from '../utils/catalogDrag'
 import type { Fixture } from '../types/editor'
 
 interface UseKeyboardOptions {
   containerRef: React.RefObject<HTMLDivElement | null>
   onNudge?: (itemId: string, newX: number, newY: number) => void
   onCycleSelection?: () => void
+  onCancel?: () => void
+  onRotate?: (direction: 'cw' | 'ccw') => void
+  onDelete?: () => void
   // D-30: 用于在 1-9 激活热栏时解析 fixture，以便 activateHotbar 路由到 brush/stamp
   fixtureMap?: Map<number, Fixture>
 }
@@ -19,27 +24,41 @@ export function useKeyboard({
   containerRef,
   onNudge,
   onCycleSelection,
+  onCancel,
+  onRotate,
+  onDelete,
   fixtureMap,
 }: UseKeyboardOptions) {
   // 键盘事件处理器 — 使用 getState() 避免选择器导致的频繁重渲染
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (getActiveCatalogDrag()) {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          endCatalogDrag(false)
+          return
+        }
+        if (e.key.toLowerCase() === 'r') {
+          e.preventDefault()
+          rotateCatalogDrag(e.shiftKey ? 'ccw' : 'cw')
+          return
+        }
+      }
+
+      const target = e.target
+      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
+
       const state = useEditorStore.getState()
       const { undo, redo } = useEditorStore.temporal.getState()
 
-      // ======== Phase 7 SC-6: V/B/P/X/O/⌘Z/⌘⇧Z ========
-      // 全局快捷键
+      // 全局快捷键（放置/画刷仅通过目录或快捷栏 1-9 进入，不使用 B/P 切换）
       switch (e.key.toLowerCase()) {
         case 'v':
+          onCancel?.()
           state.setToolMode('select')
           return
-        case 'b':
-          state.setToolMode('stamp')
-          return
-        case 'p':
-          state.setToolMode('brush')
-          return
         case 'x':
+          onCancel?.()
           state.setToolMode('remove')
           return
         case 'o':
@@ -47,14 +66,17 @@ export function useKeyboard({
           state.toggleOverwrite()
           return
         case 'escape':
+          onCancel?.()
           state.setSelectedItem(null)
           if (state.toolMode === 'stamp' || state.toolMode === 'brush') {
             state.setActiveFixture(null)
+            state.setToolMode('select')
           }
           return
         case 'z':
           if (e.ctrlKey || e.metaKey) {
             e.preventDefault()
+            onCancel?.()
             if (e.shiftKey) redo()
             else undo()
           }
@@ -62,21 +84,25 @@ export function useKeyboard({
         case 'y':
           if (e.ctrlKey || e.metaKey) {
             e.preventDefault()
+            onCancel?.()
             redo()
           }
           return
       }
 
-      // 旋转（选中项目或预览）
+      // 旋转（选中项目、拖拽中或预览）
       if (e.key.toLowerCase() === 'r') {
         e.preventDefault()
         const direction = e.shiftKey ? 'ccw' : 'cw'
-        if (state.selectedItemId) {
-          state.rotateItem(state.selectedItemId, direction)
+        if (onRotate) {
+          onRotate(direction)
+          return
         }
-        // 旋转预览 — previewRotation 在 store 中，直接调用 rotatePreview
-        if (state.toolMode === 'stamp') {
-          state.rotatePreview(direction)
+        if (state.toolMode === 'stamp' || state.toolMode === 'brush') {
+          if (state.activeFixtureId !== null) state.rotatePreview(direction)
+        } else if (state.selectedItemId) {
+          const selected = state.placedItems[state.selectedItemId]
+          if (selected) state.rotateItem(state.selectedItemId, direction)
         }
         return
       }
@@ -86,15 +112,23 @@ export function useKeyboard({
         const hoveredId = getHoveredFixtureId()
         if (hoveredId !== null) {
           e.preventDefault()
-          state.assignHotbar(parseInt(e.key), hoveredId)
+          onCancel?.()
+          const slot = parseInt(e.key)
+          state.assignHotbar(slot, hoveredId)
+          const hoveredFixture = fixtureMap?.get(hoveredId)
+          toast.success(`已将「${hoveredFixture?.name ?? '家具'}」放入快捷栏 ${slot}`, {
+            id: 'hotbar-assign',
+            duration: 1800,
+          })
         } else {
           // D-30: 解析 fixture 让 activateHotbar 根据 handleType 路由到 brush/stamp
           const slot = parseInt(e.key)
           const hotbarSlot = state.hotbar[slot - 1]
+          if (hotbarSlot?.fixtureId == null) return
           const fixture =
-            hotbarSlot?.fixtureId != null
-              ? fixtureMap?.get(hotbarSlot.fixtureId) ?? null
-              : null
+            fixtureMap === undefined ? undefined : fixtureMap.get(hotbarSlot.fixtureId) ?? null
+          if (fixtureMap && fixture === null) return
+          onCancel?.()
           state.activateHotbar(slot, fixture)
         }
         return
@@ -102,8 +136,21 @@ export function useKeyboard({
 
       // 删除选中项
       if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedItemId) {
+        const selected = state.placedItems[state.selectedItemId]
+        if (selected?.isSystem) return
+        if (selected) {
+          e.preventDefault()
+          if (onDelete) onDelete()
+          else state.removeItem(state.selectedItemId)
+          return
+        }
+      }
+
+      // Canvas may also own an edge selection, which is intentionally kept
+      // outside the furniture selection state.
+      if ((e.key === 'Delete' || e.key === 'Backspace') && onDelete) {
         e.preventDefault()
-        state.removeItem(state.selectedItemId)
+        onDelete()
         return
       }
 
@@ -122,13 +169,13 @@ export function useKeyboard({
       }
 
       // Tab 循环选择同一格子上的重叠物品
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && target === containerRef.current && state.selectedItemId) {
         e.preventDefault()
         onCycleSelection?.()
         return
       }
     },
-    [onNudge, onCycleSelection, fixtureMap],
+    [onNudge, onCycleSelection, onCancel, onRotate, onDelete, fixtureMap, containerRef],
   )
 
   useEffect(() => {

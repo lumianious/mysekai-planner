@@ -1,0 +1,124 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": -1301693985249312792
+  },
+  "m_Name": "env_001_sunny",
+  "description": "晴れ",
+  "rendererType": 0,
+  "_gridColorKey": "0_Default",
+  "_emissionType": 0,
+  "lightSettings": {
+    "characterDirectionalLightColor": {
+      "r": 1.0,
+      "g": 1.0,
+      "b": 1.0,
+      "a": 1.0
+    },
+    "characterShadeSkinColor": {
+      "r": 0.5,
+      "g": 0.5,
+      "b": 0.5,
+      "a": 1.0
+    },
+    "characterBodyShadeColor": {
+      "r": 0.5,
+      "g": 0.5,
+      "b": 0.5,
+      "a": 1.0
+    },
+    "phenomenaDirectionalLightColor": {
+      "r": 1.0,
+      "g": 1.0,
+      "b": 1.0,
+      "a": 1.0
+    },
+    "phenomenaShadeColor": {
+      "r": 0.5,
+      "g": 0.5,
+      "b": 0.5,
+      "a": 1.0
+    },
+    "angleXZ": 129.0,
+    "angleY": 74.1,
+    "_homeSiteLightAngleData": {
+      "_isActive": 0,
+      "_angleXZ": 0.0,
+      "_angleY": 55.0
+    },
+    "dropShadowColor1": {
+      "r": 0.1137255,
+      "g": 0.50801224,
+      "b": 0.7372549,
+      "a": 0.39215687
+    },
+    "dropShadowColor2": {
+      "r": 0.8666667,
+      "g": 0.12660092,
+      "b": 0.10196078,
+      "a": 0.23529412
+    },
+    "dropShadowEdgeSmoothness": 1.0
+  },
+  "cloudSettings": {
+    "cloudShadowTexture": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "cloudShadowOpacity": 0.674,
+    "cloudShadowTextureSize": 0.2,
+    "cloudScrollVelocity": {
+      "x": 1.0,
+      "y": 0.0
+    },
+    "cloudScrollSpeed": 0.757
+  },
+  "globalCharacterSettings": {
+    "outlineWidth": 0.0015,
+    "outlineDepthOffset": 0.0,
+    "outlineWidthMaxRate": 1.0,
+    "outlineWidthMinRate": 1.0,
+    "outlineColor": {
+      "r": 0.0,
+      "g": 0.0,
+      "b": 0.0,
+      "a": 1.0
+    }
+  },
+  "globalFixtureSettings": {
+    "_outlineWidth": 0.0,
+    "_outlineDepthOffset": 0.0,
+    "_outlineWidthMaxRate": 1.0,
+    "_outlineWidthMinRate": 1.0,
+    "_outlineColor": {
+      "r": 0.0,
+      "g": 0.0,
+      "b": 0.0,
+      "a": 1.0
+    }
+  },
+  "globalWindSettingsData": {
+    "windSpeed": 2.0,
+    "windColor": {
+      "r": 0.9861931,
+      "g": 1.0,
+      "b": 0.6289308,
+      "a": 0.27450982
+    },
+    "vertexWaveAnimationAmount": 0.01,
+    "vertexWaveExponent": 2.0,
+    "vertexRandomAnimationAmount": 0.1,
+    "vertexRandomAnimationSpeed": 0.05,
+    "windWaveDistortionAmount": 0.35,
+    "windWaveDistortionFrequency": 1.0,
+    "windNoiseTexture": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    }
+  }
+}

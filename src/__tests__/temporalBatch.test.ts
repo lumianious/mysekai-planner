@@ -94,4 +94,30 @@ describe('stroke batching (D-43)', () => {
     const after = store.temporal.getState().pastStates.length
     expect(after - before).toBe(1) // 恰好 1 条 history 条目，而非 2 条
   })
+
+  it('an empty or rejected stroke preserves undo and redo history', () => {
+    useEditorStore.getState().placeItem({ fixtureId: 111, x: 0, y: 0, rotation: 0, layer: 'ground', isSystem: false })
+    useEditorStore.temporal.getState().undo()
+    const { pastStates, futureStates } = useEditorStore.temporal.getState()
+    startStrokeBatch()
+    useEditorStore.getState().removeItem('missing')
+    endStrokeBatch()
+    expect(useEditorStore.temporal.getState().pastStates).toBe(pastStates)
+    expect(useEditorStore.temporal.getState().futureStates).toBe(futureStates)
+  })
+
+  it('a structurally empty stroke preserves redo history', () => {
+    useEditorStore.getState().placeItem({ fixtureId: 111, x: 0, y: 0, rotation: 0, layer: 'ground', isSystem: false })
+    useEditorStore.getState().placeItem({ fixtureId: 111, x: 2, y: 0, rotation: 0, layer: 'ground', isSystem: false })
+    useEditorStore.temporal.getState().undo()
+    const item = Object.values(useEditorStore.getState().placedItems)[0]
+    const { pastStates, futureStates } = useEditorStore.temporal.getState()
+
+    withBatchedUndo(() => useEditorStore.getState().moveItem(item.id, item.x, item.y))
+
+    expect(useEditorStore.temporal.getState().pastStates).toBe(pastStates)
+    expect(useEditorStore.temporal.getState().futureStates).toBe(futureStates)
+    useEditorStore.temporal.getState().redo()
+    expect(Object.keys(useEditorStore.getState().placedItems)).toHaveLength(2)
+  })
 })

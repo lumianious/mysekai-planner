@@ -1,0 +1,177 @@
+;--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7400
+	EncryptionType: 0
+	Creator: "unity-rs ASCII FBX writer"
+}
+GlobalSettings:  {
+	Version: 1000
+	Properties70:  {
+		P: "UpAxis", "int", "Integer", "",1
+		P: "UpAxisSign", "int", "Integer", "",1
+		P: "FrontAxis", "int", "Integer", "",2
+		P: "FrontAxisSign", "int", "Integer", "",-1
+		P: "CoordAxis", "int", "Integer", "",0
+		P: "CoordAxisSign", "int", "Integer", "",1
+		P: "UnitScaleFactor", "double", "Number", "",1
+	}
+}
+Documents:  {
+	Count: 1
+	Document: 1, "Scene", "Scene" {
+		RootNode: 0
+	}
+}
+References:  {
+}
+Definitions:  {
+	Version: 100
+	Count: 10
+	ObjectType: "Model" {
+		Count: 4
+	}
+	ObjectType: "Geometry" {
+		Count: 1
+	}
+	ObjectType: "Material" {
+		Count: 1
+	}
+	ObjectType: "Texture" {
+		Count: 0
+	}
+	ObjectType: "Video" {
+		Count: 0
+	}
+	ObjectType: "Deformer" {
+		Count: 0
+	}
+	ObjectType: "AnimationStack" {
+		Count: 0
+	}
+	ObjectType: "AnimationLayer" {
+		Count: 0
+	}
+	ObjectType: "AnimationCurveNode" {
+		Count: 0
+	}
+	ObjectType: "AnimationCurve" {
+		Count: 0
+	}
+}
+Objects:  {
+	Model: 1000000000, "Model::mdl_non3001_block_pk2", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 1000000001, "Model::mdl_non3001_block_pk2", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 1000000002, "Model::obstacle", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 1000000003, "Model::obstacle_1", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Geometry: 2000000000, "Geometry::mdl_non3001_block_pk2", "Mesh" {
+		GeometryVersion: 124
+		Vertices: *72 {
+			a: -0.25,0,0.25,-0.25,0.5,0.25,0.25,0.5,0.25,0.25,0,0.25,-0.25,0.5,0.25,-0.25,0.5,-0.25,0.25,0.5,-0.25,0.25,0.5,0.25,-0.25,0.5,-0.25,-0.25,0,-0.25,0.25,0,-0.25,0.25,0.5,-0.25,-0.25,0,-0.25,-0.25,0,0.25,0.25,0,0.25,0.25,0,-0.25,0.25,0,0.25,0.25,0.5,0.25,0.25,0.5,-0.25,0.25,0,-0.25,-0.25,0,-0.25,-0.25,0.5,-0.25,-0.25,0.5,0.25,-0.25,0,0.25
+		}
+		PolygonVertexIndex: *36 {
+			a: 2,1,-1,3,2,-1,6,5,-5,7,6,-5,10,9,-9,11,10,-9,14,13,-13,15,14,-13,18,17,-17,19,18,-17,22,21,-21,23,22,-21
+		}
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			Normals: *72 {
+				a: 0,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0,0,1,0,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,-1,0,0,-1,0,0,-1,0,0,-1,0,1,0,0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UV0"
+			MappingInformationType: "ByVertice"
+			ReferenceInformationType: "Direct"
+			UV: *48 {
+				a: 0.265625,0.265625,0.265625,0.265625,0.265625,0.265625,0.265625,0.265625,0.265625,0.734375,0.265625,0.734375,0.265625,0.734375,0.265625,0.734375,0.265625,0.265625,0.265625,0.265625,0.265625,0.265625,0.265625,0.265625,0.734375,0.265625,0.734375,0.265625,0.734375,0.265625,0.734375,0.265625,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375,0.734375
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *12 {
+				a: 0,0,0,0,0,0,0,0,0,0,0,0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement: {
+				Type: "LayerElementNormal", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementUV", TypedIndex: 0
+			}
+			LayerElement: {
+				Type: "LayerElementMaterial", TypedIndex: 0
+			}
+		}
+	}
+	Material: 3000000000, "Material::mat_non3001_block_pk2_base", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",1,1,1
+			P: "AmbientColor", "Color", "", "A",0.2,0.2,0.2
+			P: "EmissiveColor", "Color", "", "A",0,0,0
+			P: "SpecularColor", "Color", "", "A",0.2,0.2,0.2
+			P: "ReflectionColor", "Color", "", "A",0,0,0
+			P: "Shininess", "double", "Number", "A",20
+			P: "TransparencyFactor", "double", "Number", "A",0
+		}
+	}
+}
+Connections:  {
+	C: "OO",1000000000,0
+	C: "OO",1000000001,1000000000
+	C: "OO",1000000002,1000000000
+	C: "OO",1000000003,1000000002
+	C: "OO",2000000000,1000000001
+	C: "OO",3000000000,1000000001
+}
+Takes:  {
+	Current: ""
+}

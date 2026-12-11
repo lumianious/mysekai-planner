@@ -19,7 +19,7 @@ export interface Fixture {
   assetbundleName: string               // CDN 缩略图路径段
   gridSize: GridSize                    // 占地尺寸（格子数）
   colorCode: string                     // 颜色代码（可能为空）
-  mysekaiFixtureType: 'normal' | 'system' | 'surface_appearance'
+  mysekaiFixtureType: 'normal' | 'system' | 'surface_appearance' | 'plant' | 'house_plant' | 'custom' | 'canvas' | 'gate'
   mysekaiFixtureMainGenreId: number     // 主分类 FK（12=道 13=柵 31=カラータイル）
   mysekaiFixtureSubGenreId: number      // 子分类 FK
   // 交互句柄类型 — 用于 Brush 工具决定拖拽画刷 vs 线工具
@@ -46,7 +46,7 @@ export interface Fixture {
     | 'wall_appearance'
     | 'road'
     | 'floor_appearance'
-  mysekaiFixturePutType: 'none' | 'put_base' | 'put_target'
+  mysekaiFixturePutType: 'none' | 'put_base' | 'put_either' | 'put_target'
   firstPutCost?: number  // 占用 putCostLimit 的硬上限（gate/house 通常为 0）
   secondPutCost?: number // 第二次起的放置成本（暂未使用）
 }
@@ -77,6 +77,7 @@ export interface PlacedItem {
   x: number          // 网格列（左上角）
   y: number          // 网格行（左上角）
   rotation: Rotation
+  supportId?: string | null // 空值表示直接落地；其他值引用承托此物品的实例
   layer: ItemLayer
   isSystem: boolean   // gate/house = true，不可删除
 }
@@ -108,6 +109,13 @@ export interface PlacedEdge {
   orientation: EdgeOrientation
 }
 
+export interface SceneDocument {
+  placedItems: Record<string, PlacedItem>
+  placedEdges: Record<string, PlacedEdge>
+  gridSize: GridSize
+  areaLevel: AreaLevel
+}
+
 // ======== 热栏 ========
 
 export interface HotbarSlot {
@@ -130,6 +138,7 @@ export interface EditorState {
   hotbar: HotbarSlot[]
   isEditorReady: boolean     // false = 显示欢迎界面
   flashItemIds: string[]     // undo/redo 闪烁动画目标项
+  sceneError: string | null  // 最近一次空间命令的错误（仅运行时）
   stageScale: number         // 画布缩放比例（Phase 7: 供 ZoomDock 读取）
   // Phase 4: 库存（materialId -> 拥有数量），通过 persist 跨 session 保留
   inventory: Record<number, number>
@@ -146,14 +155,19 @@ export interface EditorState {
   activeSubGenreId: number | null
   // Phase 9 plan 02: 搜索激活前的分类快照，用于 D-15 清空搜索时回填
   searchActiveBeforeQuery: { mainId: number | 'all'; subId: number | null } | null
-  // Phase 7 plan 02: 自动保存时间戳（仅运行时态，由 persist storage 包装器写入；不进入 partialize）
-  lastSaveAt: number | null
-
   // -- 动作 --
   placeItem: (item: Omit<PlacedItem, 'id'>) => void
-  moveItem: (id: string, x: number, y: number) => void
+  moveItem: (
+    id: string,
+    x: number,
+    y: number,
+    supportId?: string | null,
+    autoSupport?: boolean,
+  ) => void
   rotateItem: (id: string, direction: 'cw' | 'ccw') => void
+  swapItemFixture: (id: string, fixtureId: number) => void
   removeItem: (id: string) => void
+  clearSceneError: () => void
   // Phase 02.1 边操作
   placeEdge: (edge: Omit<PlacedEdge, 'id'>) => void
   removeEdge: (id: string) => void

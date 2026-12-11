@@ -1,0 +1,97 @@
+{
+  "checkedOn": "2026-12-10",
+  "masterRevision": "100ea878981049c0666a165abd4400df36c5d664",
+  "scope": "Pinned 7.1.1 master snapshot from the latest published .110 source revision.",
+  "outdoorCatalogueCount": 1493,
+  "outdoorIncludingSystemCount": 1595,
+  "outdoorSystemTypeCount": 102,
+  "fixedSystemObjectIds": [
+    1,
+    136,
+    900002
+  ],
+  "fixedSystemCatalogueOverlapIds": [
+    900002
+  ],
+  "files": [
+    {
+      "name": "mysekaiFixtures.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtures.json",
+      "records": 1781,
+      "sha256": "0aae27644810409405a55ae0ba54dae96debe5d4d098b8bdf1c64e8c4b681086"
+    },
+    {
+      "name": "mysekaiMaterials.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiMaterials.json",
+      "records": 100,
+      "sha256": "04dc57bed5a89be9de72eaf091607d4b3b28e3ce1ccdb7943354f807adb1b751"
+    },
+    {
+      "name": "mysekaiBlueprints.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiBlueprints.json",
+      "records": 1734,
+      "sha256": "5fdb73ff67946d863864620a0aa6de972c2d7608db52bb517c1273f69b286941"
+    },
+    {
+      "name": "mysekaiBlueprintMysekaiMaterialCosts.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiBlueprintMysekaiMaterialCosts.json",
+      "records": 4831,
+      "sha256": "a795c972e412e4c83d479184316389db0373849365c76b4abfedad0177571106"
+    },
+    {
+      "name": "mysekaiFixtureMainGenres.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtureMainGenres.json",
+      "records": 33,
+      "sha256": "764e7686d9f4b26cfef239cc96085df9fc794c7acd38796379c0a34aa4818818"
+    },
+    {
+      "name": "mysekaiFixtureSubGenres.json",
+      "url": "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/100ea878981049c0666a165abd4400df36c5d664/mysekaiFixtureSubGenres.json",
+      "records": 37,
+      "sha256": "f7c68574074c9b2429f985224241a031c097dab1d0c4f6e3f702e26e5c3a895e"
+    }
+  ],
+  "appVersion": "7.1.1 (300132)",
+  "assetVersion": "7.1.0.110",
+  "assetRevision": "7.1.0.110-337ea503-35a7-40fb-905b-cd06b48359b7-0610097bb5bc",
+  "assetTreeRevisionSha256": "a0581667198e822bcac4746ae83378e6b2edaf4c012a036fa9081fe49d3acb6d",
+  "assetTreeSha256": "f6a32316b59daee02ee1f1b1fbdf0eaa7739ab2c6e12a731c6e2fba5fa3902d7",
+  "assetEvidence": "docs/research/issue-3-7.1.1-ground-truth.md",
+  "supportMonoScriptSha256": "140e13a365faac727afc05d831ad6881d37d123e7603091c3c450d8044ba5e6b",
+  "supportDataSha256": "e96d64d54f199bbedf72fad78c89ca86c5f8ac7c63bc1407edc6fc277e44f8f7",
+  "supportReceiptsSha256": "deaf5948db65f7b784bba7930cd7e0f3fcca1f966dbac845d259f0a5f4c82467",
+  "supportCounts": {
+    "authenticatedIds": 1541,
+    "noFixtureMetadataIds": 240
+  },
+  "compatibility": "The 1,493 outdoor catalogue rows include gate ID 900002; the 1,595 outdoor master rows add 102 system-type fixtures. Fixed house ID 1 is an additional system record; gate ID 900002 is the same catalogue row used by the fixed gate.",
+  "nativeAssetInventory": {
+    "sourceIndex": "scripts/spatial-assets/source-data/issue4-native-source-index.json",
+    "sourceIndexSha256": "bf0bb5dc4f9c1e471b51f3d47f65679a1c4a7d52b051bbbc772d848a7af3a44a",
+    "treeInventory": "scripts/spatial-assets/source-data/issue4-native-tree-inventory.json",
+    "treeInventorySha256": "549c712d470c02daafee75dd6292f83956c7f89398a0d39b1289f7b2c4596b22",
+    "nativeModelRecords": 116,
+    "newCatalogueModels": 79,
+    "thumbnails": 170,
+    "newCatalogueThumbnails": 113,
+    "runtimeCatalogueRows": 1493,
+    "fixedSystemIds": [
+      1,
+      136,
+      900002
+    ],
+    "fixedSystemCatalogueOverlapIds": [
+      900002
+    ],
+    "nativeAlternatePathIds": [
+      445
+    ],
+    "remainingMissingModelIds": [
+      432,
+      433,
+      434,
+      437
+    ]
+  },
+  "fixtureSpatialMetadataSha256": "b4670d81f845eef75d1e9823ea89e9ddf304b1abb6e697fe7ba0fbfdf18ec58e"
+}

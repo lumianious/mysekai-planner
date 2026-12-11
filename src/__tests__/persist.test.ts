@@ -26,9 +26,7 @@ const ALLOWED_PERSISTED_KEYS = [
 ]
 
 /**
- * 从干净的 localStorage（或预播种的 state）加载 editorStore 模块。
- * Zustand persist 在同步 storage（localStorage）下会在模块初始化时
- * 同步 rehydrate；若 API 存在 `persist.rehydrate()` 则再显式触发一次以兼容异步情况。
+ * 按生产启动顺序加载 editorStore：先载入空间规则，再显式恢复已保存设计。
  */
 async function freshStoreWithLocalStorage(seedState?: Record<string, unknown>) {
   localStorage.clear()
@@ -39,6 +37,8 @@ async function freshStoreWithLocalStorage(seedState?: Record<string, unknown>) {
     )
   }
   vi.resetModules()
+  const spatialMetadata = await import('../spatial/fixtureSpatialMetadata')
+  await spatialMetadata.loadFixtureSpatialMetadata()
   const mod = await import('../stores/editorStore')
   const anyStore = mod.useEditorStore as unknown as {
     persist?: { rehydrate?: () => Promise<void> | void }
@@ -99,7 +99,7 @@ describe('PERS-01: auto-save to localStorage', () => {
     const mod = await freshStoreWithLocalStorage()
     resetStoreToDefaults(mod)
     mod.useEditorStore.getState().placeEdge({
-      fixtureId: 99,
+      fixtureId: 116,
       x: 3,
       y: 4,
       orientation: 'h',
@@ -112,7 +112,7 @@ describe('PERS-01: auto-save to localStorage', () => {
       orientation: string
     }>
     expect(edges.length).toBe(1)
-    expect(edges[0].fixtureId).toBe(99)
+    expect(edges[0].fixtureId).toBe(116)
     expect(edges[0].orientation).toBe('h')
   })
 
@@ -133,7 +133,7 @@ describe('PERS-01: auto-save to localStorage', () => {
     resetStoreToDefaults(mod)
     // 触发一次写入以生成 payload
     mod.useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -181,7 +181,7 @@ describe('PERS-02: rehydrate from localStorage', () => {
       placedItems: {
         [seedId]: {
           id: seedId,
-          fixtureId: 77,
+          fixtureId: 42,
           x: 7,
           y: 8,
           rotation: 90,
@@ -196,7 +196,7 @@ describe('PERS-02: rehydrate from localStorage', () => {
     })
     const state = mod.useEditorStore.getState()
     expect(state.placedItems[seedId]).toBeDefined()
-    expect(state.placedItems[seedId].fixtureId).toBe(77)
+    expect(state.placedItems[seedId].fixtureId).toBe(42)
     expect(state.areaLevel).toBe(2)
   })
 
@@ -213,7 +213,7 @@ describe('PERS-02: rehydrate from localStorage', () => {
       placedItems: {
         'x': {
           id: 'x',
-          fixtureId: 1,
+          fixtureId: 6,
           x: 0,
           y: 0,
           rotation: 0,
@@ -230,5 +230,41 @@ describe('PERS-02: rehydrate from localStorage', () => {
     const state = mod.useEditorStore.getState()
     // 有已保存内容时 App 应跳过 WelcomeScreen
     expect(state.isEditorReady).toBe(true)
+  })
+
+  it('preserves stable ids and support relationships across a save/reload', async () => {
+    const mod = await freshStoreWithLocalStorage()
+    resetStoreToDefaults(mod)
+    mod.useEditorStore.getState().placeItem({
+      fixtureId: 7,
+      x: 4,
+      y: 4,
+      rotation: 0,
+      layer: 'furniture',
+      isSystem: false,
+    })
+    const tableId = Object.keys(mod.useEditorStore.getState().placedItems)[0]
+    mod.useEditorStore.getState().placeItem({
+      fixtureId: 15,
+      x: 4,
+      y: 4,
+      rotation: 0,
+      layer: 'furniture',
+      isSystem: false,
+    })
+    const lampId = Object.keys(mod.useEditorStore.getState().placedItems).find((id) => id !== tableId)!
+    expect(mod.useEditorStore.getState().placedItems[lampId].supportId).toBe(tableId)
+
+    vi.resetModules()
+    const spatialMetadata = await import('../spatial/fixtureSpatialMetadata')
+    await spatialMetadata.loadFixtureSpatialMetadata()
+    const reloaded = await import('../stores/editorStore')
+    const persistedStore = reloaded.useEditorStore as unknown as {
+      persist?: { rehydrate?: () => Promise<void> | void }
+    }
+    await persistedStore.persist?.rehydrate?.()
+
+    expect(reloaded.useEditorStore.getState().placedItems[tableId]).toBeDefined()
+    expect(reloaded.useEditorStore.getState().placedItems[lampId].supportId).toBe(tableId)
   })
 })

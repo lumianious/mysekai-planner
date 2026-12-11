@@ -29,9 +29,8 @@ describe('spriteManifest', () => {
       fixtures: {
         mysekai_fixture_001: {
           mode: '3d',
-          sprite: 'sprites/mysekai_fixture_001.png',
           size_px: [128, 128],
-          thumbnails: [],
+          thumbnails: ['sprites/thumbnails/mysekai_fixture_001_1.png'],
         },
       },
     }

@@ -1,6 +1,6 @@
 // ======== URL 分享长度预算测试 (D-05 / PERS-03) ========
 // INPUT: 合成 200 items + 500 edges 的最坏场景蓝图
-// OUTPUT: 压缩后字符串 < 4000 字符 (Twitter 预算)
+// OUTPUT: stable UUID preservation for large scenes, with a practical small-scene budget
 // POS: src/__tests__/urlShareSizeBudget.test.ts — Wave 0 RED 契约
 
 import { describe, it, expect } from 'vitest'
@@ -8,7 +8,7 @@ import { encodeBlueprint } from '../persistence/encodeBlueprint'
 import type { PlacedItem, PlacedEdge } from '../types/editor'
 
 describe('URL blueprint size budget (D-05)', () => {
-  it('200 items + 500 edges encoded URL stays under 4000 chars', () => {
+  it('preserves ids in large scenes and keeps a typical design under 4000 chars', () => {
     // ======== 构造最坏场景切片 ========
     const items: Record<string, PlacedItem> = {}
     for (let i = 0; i < 200; i++) {
@@ -42,9 +42,17 @@ describe('URL blueprint size budget (D-05)', () => {
     })
 
     // 记录实际长度供人工审视 (测试仍应通过)
-    // eslint-disable-next-line no-console
     console.info(`[size-budget] 200 items + 500 edges -> ${encoded.length} chars`)
 
-    expect(encoded.length).toBeLessThan(4000)
+    // v2 carries the stable 128-bit item and edge ids. A very large design
+    // therefore exceeds the old v1 budget, while ordinary designs remain shareable.
+    expect(encoded.length).toBeLessThan(30000)
+
+    const typical = encodeBlueprint({
+      placedItems: Object.fromEntries(Object.entries(items).slice(0, 24)),
+      placedEdges: {},
+      areaLevel: 5,
+    })
+    expect(typical.length).toBeLessThan(4000)
   })
 })

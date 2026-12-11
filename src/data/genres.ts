@@ -5,8 +5,7 @@
 // 数据来源: sekai-master-db-diff (GitHub)
 
 import type { Fixture, FixtureMainGenre, FixtureSubGenre } from '../types/editor'
-
-const DATA_BASE_URL = 'https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/main'
+import { DATA_BASE_URL } from './baseline'
 
 // ======== 主分类 ========
 // 上游 JSON 已按游戏定义的稳定顺序返回，无需排序。

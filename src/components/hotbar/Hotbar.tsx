@@ -1,152 +1,137 @@
-// ======== 热栏（Slot E） ========
-// INPUT: useEditorStore（hotbar, activeFixtureId）, fixtureMap（缩略图 URL）
-// OUTPUT: 内容宽度居中白色药丸；9 个 72×72 槽位
-// POS: src/components/hotbar/Hotbar.tsx — Phase 7 重构后的热栏
-
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
 import { useEditorStore } from '../../stores/editorStore'
 import { getThumbnailUrl } from '../../data/fixtures'
 import { getSpriteEntrySync } from '../../data/spriteManifest'
 import { getFixtureColor } from '../../utils/color'
+import { FloatbarDragHandle } from '../chrome/FloatbarDragHandle'
 import type { Fixture } from '../../types/editor'
 
 interface HotbarProps {
   fixtureMap: Map<number, Fixture>
+  onDragStart?: () => void
+  onDragMove?: (deltaX: number) => void
+  onDragEnd?: () => void
 }
 
-// ======== 槽位缩略图 ========
-// 与 CatalogItem 相同的三段式策略：本地清单 → CDN webp → 颜色块占位
 function HotbarThumbnail({ fixture }: { fixture: Fixture }) {
   const [imgError, setImgError] = useState(false)
-  const manifestEntry = getSpriteEntrySync(fixture.assetbundleName)
-  const localThumb = manifestEntry?.thumbnails?.[0]
+  const localThumb = getSpriteEntrySync(fixture.assetbundleName)?.thumbnails?.[0]
   const src = localThumb
     ? `${import.meta.env.BASE_URL}${localThumb}`
     : getThumbnailUrl(fixture.assetbundleName)
 
   if (imgError) {
     return (
-      <div
-        className="w-full h-full flex items-center justify-center"
+      <span
+        className="workspace-hotbar-fallback"
         style={{
-          backgroundColor: getFixtureColor(
-            fixture.mysekaiFixtureMainGenreId,
-            fixture.colorCode,
-          ),
-          borderRadius: 'var(--radius-tile)',
+          backgroundColor: getFixtureColor(fixture.mysekaiFixtureMainGenreId, fixture.colorCode),
         }}
       >
-        <span
-          className="text-[8px] text-white/80 text-center leading-tight px-0.5 line-clamp-2"
-        >
-          {fixture.name}
-        </span>
-      </div>
+        {fixture.name}
+      </span>
     )
   }
 
+  return <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImgError(true)} />
+}
+
+export function Hotbar({ fixtureMap, onDragStart, onDragMove, onDragEnd }: HotbarProps) {
+  const [feedback, setFeedback] = useState('')
+  const [poppingSlot, setPoppingSlot] = useState<number | null>(null)
+  const hotbar = useEditorStore((state) => state.hotbar)
+  const activeFixtureId = useEditorStore((state) => state.activeFixtureId)
+  const activeFixture = activeFixtureId === null ? null : fixtureMap.get(activeFixtureId) ?? null
+  const activateHotbar = useEditorStore((state) => state.activateHotbar)
+  const assignHotbar = useEditorStore((state) => state.assignHotbar)
+  const setActiveFixture = useEditorStore((state) => state.setActiveFixture)
+
+  const prevIdsRef = useRef<(number | null)[]>(hotbar.map((slot) => slot.fixtureId))
+
+  useEffect(() => {
+    const prev = prevIdsRef.current
+    const changedIdx = hotbar.findIndex((slot, index) => slot.fixtureId !== null && slot.fixtureId !== prev[index])
+    prevIdsRef.current = hotbar.map((slot) => slot.fixtureId)
+    if (changedIdx < 0) return
+    const changedFixtureId = hotbar[changedIdx]?.fixtureId
+    const changedFixture = changedFixtureId != null ? fixtureMap.get(changedFixtureId) : null
+    setPoppingSlot(changedIdx)
+    if (changedFixture) {
+      setFeedback(`已将「${changedFixture.name}」分配到第 ${changedIdx + 1} 格。`)
+    }
+    const timer = window.setTimeout(() => {
+      setPoppingSlot((current) => (current === changedIdx ? null : current))
+    }, 340)
+    return () => window.clearTimeout(timer)
+  }, [hotbar, fixtureMap])
+
+  const chooseSlot = (slotNumber: number, fixtureId: number | null, fixture: Fixture | null) => {
+    if (fixtureId !== null) {
+      if (!fixture) {
+        setFeedback('这格家具资料暂不可用；请从目录重新选择。')
+        return
+      }
+      activateHotbar(slotNumber, fixture)
+      setFeedback(`已激活第 ${slotNumber} 格：${fixture.name}`)
+    } else if (activeFixtureId !== null && activeFixture) {
+      assignHotbar(slotNumber, activeFixtureId)
+      setActiveFixture(activeFixtureId, activeFixture)
+      setFeedback(`已将「${activeFixture.name}」分配到第 ${slotNumber} 格。`)
+    } else {
+      setFeedback('请先从家具目录选择家具，再分配到空格。')
+    }
+  }
+
   return (
-    <img
-      src={src}
-      alt={fixture.name}
-      className="w-full h-full object-contain"
-      style={{ borderRadius: 'var(--radius-tile)', background: '#ffffff' }}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setImgError(true)}
-    />
+    <div className="workspace-hotbar" data-hotbar>
+      <div className="workspace-hotbar-strip" id="workspace-hotbar-slots" role="group" aria-label="快捷栏槽位">
+        {onDragMove && onDragEnd && (
+          <FloatbarDragHandle
+            onDragStart={onDragStart}
+            onDragMove={onDragMove}
+            onDragEnd={onDragEnd}
+          />
+        )}
+        {hotbar.map((slot, index) => {
+          const slotNumber = index + 1
+          const fixture = slot.fixtureId === null ? null : fixtureMap.get(slot.fixtureId) ?? null
+          const unavailable = fixtureIdIsUnusable(slot.fixtureId, fixture)
+          const isActive = slot.fixtureId !== null && slot.fixtureId === activeFixtureId
+          const isEmpty = slot.fixtureId === null
+          const isPopping = poppingSlot === index
+          return (
+            <button
+              key={slotNumber}
+              type="button"
+              className={`workspace-hotbar-slot${isEmpty ? ' is-empty' : ''}${isActive ? ' is-active' : ''}${isPopping ? ' is-popping' : ''}`}
+              onClick={() => chooseSlot(slotNumber, slot.fixtureId, fixture)}
+              disabled={unavailable || (isEmpty && !(activeFixtureId !== null && activeFixture))}
+              aria-label={fixture
+                ? `第${slotNumber}格：${fixture.name}`
+                : unavailable
+                  ? `第${slotNumber}格家具资料不可用，请从目录重新选择`
+                  : `第${slotNumber}格空槽${activeFixture ? `，分配${activeFixture.name}` : '，请先从目录选择家具'}`}
+              aria-pressed={isActive}
+              title={fixture
+                ? `${slotNumber}: ${fixture.name}`
+                : unavailable
+                  ? '家具资料不可用，请从目录重新选择'
+                  : activeFixture
+                    ? `点击分配「${activeFixture.name}」`
+                    : `槽位 ${slotNumber}（悬停目录家具按 ${slotNumber} 分配）`}
+            >
+              {fixture ? <HotbarThumbnail fixture={fixture} /> : <Plus size={14} aria-hidden="true" />}
+              <span className="workspace-hotbar-slot-number">{slotNumber}</span>
+            </button>
+          )
+        })}
+      </div>
+      <span className="workspace-hotbar-live" role="status" aria-live="polite">{feedback}</span>
+    </div>
   )
 }
 
-export function Hotbar({ fixtureMap }: HotbarProps) {
-  const hotbar = useEditorStore((s) => s.hotbar)
-  const activeFixtureId = useEditorStore((s) => s.activeFixtureId)
-  const activateHotbar = useEditorStore((s) => s.activateHotbar)
-
-  return (
-    <div
-      className="flex items-center"
-      style={{
-        background: 'linear-gradient(180deg, #ffffff, #fbf6ea)',
-        borderRadius: 'var(--radius-panel)',
-        boxShadow: 'var(--shadow-md)',
-        border: '1px solid var(--color-panel-edge)',
-        padding: 8,
-        gap: 8,
-      }}
-    >
-      {hotbar.map((slot, index) => {
-        const slotNumber = index + 1
-        const isActive = slot.fixtureId !== null && slot.fixtureId === activeFixtureId
-        const isEmpty = slot.fixtureId === null
-        const fixture = slot.fixtureId !== null ? fixtureMap.get(slot.fixtureId) ?? null : null
-
-        return (
-          <button
-            key={slotNumber}
-            type="button"
-            className="relative overflow-hidden"
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 'var(--radius-tile)',
-              background: isActive
-                ? 'linear-gradient(180deg, #9bdcff, #69c8ff)'
-                : isEmpty
-                  ? 'rgba(255,255,255,.6)'
-                  : '#ffffff',
-              border: isActive ? '0' : '1px solid var(--color-panel-edge)',
-              boxShadow: isActive
-                ? '0 0 0 3px rgba(105,200,255,.4)'
-                : 'none',
-              cursor: 'pointer',
-              transition: 'transform .12s ease, box-shadow .12s ease, background .12s ease',
-            }}
-            onClick={() => activateHotbar(slotNumber, fixture)}
-            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)' }}
-            aria-label={isEmpty ? '空きスロット' : (fixture?.name ?? `スロット ${slotNumber}`)}
-          >
-            {!isEmpty && fixture && <HotbarThumbnail fixture={fixture} />}
-            {/* Slot number badge — top-left */}
-            <span
-              style={{
-                position: 'absolute',
-                top: 4,
-                left: 4,
-                padding: '0 4px',
-                borderRadius: 'var(--radius-badge)',
-                background: isEmpty ? 'transparent' : 'rgba(31,53,86,.6)',
-                color: isEmpty ? 'var(--color-muted)' : '#ffffff',
-                fontFamily: '"M PLUS Rounded 1c", system-ui, sans-serif',
-                fontWeight: 800,
-                fontSize: 10,
-                lineHeight: 1.1,
-              }}
-            >
-              {slotNumber}
-            </span>
-            {isEmpty && (
-              <span
-                aria-hidden
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--color-muted)',
-                  fontFamily: '"M PLUS Rounded 1c", system-ui, sans-serif',
-                  fontWeight: 800,
-                  fontSize: 16,
-                }}
-              >
-                ＋
-              </span>
-            )}
-          </button>
-        )
-      })}
-    </div>
-  )
+function fixtureIdIsUnusable(fixtureId: number | null, fixture: Fixture | null): boolean {
+  return fixtureId !== null && fixture === null
 }

@@ -44,7 +44,7 @@ describe('initial state', () => {
 describe('placeItem', () => {
   it('adds item to placedItems with generated UUID id', () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 5,
       y: 10,
       rotation: 0,
@@ -55,7 +55,7 @@ describe('placeItem', () => {
     const keys = Object.keys(items)
     expect(keys).toHaveLength(1)
     const item = items[keys[0]]
-    expect(item.fixtureId).toBe(1)
+    expect(item.fixtureId).toBe(6)
     expect(item.x).toBe(5)
     expect(item.y).toBe(10)
     expect(item.id).toBeTruthy()
@@ -63,7 +63,7 @@ describe('placeItem', () => {
 
   it('assigns correct layer based on fixture type', () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -81,7 +81,7 @@ describe('placeItem', () => {
 describe('moveItem', () => {
   it('updates x, y of existing item', () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -101,7 +101,7 @@ describe('moveItem', () => {
 describe('rotateItem', () => {
   it('cycles clockwise: 0->90->180->270->0', () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -125,7 +125,7 @@ describe('rotateItem', () => {
 
   it('cycles counter-clockwise: 0->270->180->90->0', () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -153,7 +153,7 @@ describe('rotateItem', () => {
 describe('removeItem', () => {
   it('deletes item from placedItems', () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -225,10 +225,13 @@ describe('assignHotbar', () => {
 describe('activateHotbar', () => {
   it('sets activeFixtureId from hotbar slot and toolMode to stamp', () => {
     useEditorStore.getState().assignHotbar(1, 42)
+    useEditorStore.setState({ selectedItemId: 'selected', sceneError: 'old error' })
     useEditorStore.getState().activateHotbar(1)
     const state = useEditorStore.getState()
     expect(state.activeFixtureId).toBe(42)
     expect(state.toolMode).toBe('stamp')
+    expect(state.selectedItemId).toBeNull()
+    expect(state.sceneError).toBeNull()
   })
 })
 
@@ -314,10 +317,13 @@ describe('setActiveFixture', () => {
     expect(useEditorStore.getState().previewRotation).toBe(180)
 
     // 选择新家具应重置预览旋转
+    useEditorStore.setState({ selectedItemId: 'selected', sceneError: 'old error' })
     useEditorStore.getState().setActiveFixture(42)
     expect(useEditorStore.getState().previewRotation).toBe(0)
     expect(useEditorStore.getState().activeFixtureId).toBe(42)
     expect(useEditorStore.getState().toolMode).toBe('stamp')
+    expect(useEditorStore.getState().selectedItemId).toBeNull()
+    expect(useEditorStore.getState().sceneError).toBeNull()
   })
 })
 
@@ -369,7 +375,7 @@ describe('rug stamp regression (ROAD-02)', () => {
 describe('undo/redo', () => {
   it('undo after placeItem restores previous state (empty placedItems)', async () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -386,7 +392,7 @@ describe('undo/redo', () => {
 
   it('redo after undo restores the placed item', async () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 5,
       y: 5,
       rotation: 0,
@@ -405,7 +411,7 @@ describe('undo/redo', () => {
   it('undo/redo only affects placedItems, not toolMode or selectedItemId or previewRotation', async () => {
     // 放置物品
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 0,
       y: 0,
       rotation: 0,
@@ -570,7 +576,7 @@ describe('undoWithFlash / redoWithFlash', () => {
 
   it('undoWithFlash triggers flash on items that reappear', async () => {
     useEditorStore.getState().placeItem({
-      fixtureId: 1,
+      fixtureId: 6,
       x: 5,
       y: 5,
       rotation: 0,

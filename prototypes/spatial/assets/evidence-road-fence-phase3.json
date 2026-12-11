@@ -1,0 +1,528 @@
+{
+  "captureDate": "2026-10-09",
+  "assetVersion": "7.0.0.20",
+  "shaderSha256": "0ed2f89408d46d6480d7f8b7c6049b92b19064597b6bfae6d8e9f88bc10f0ad5",
+  "sourceEvidence": "phase1-representative-20261009-evidence.json",
+  "probeScript": "phase3-representative-probe.py",
+  "detailedEvidence": "phase3-representative-evidence.json",
+  "fixtures": [
+    {
+      "id": 111,
+      "bundleName": "mysekai/fixture/mdl_non2001_road_soil1",
+      "bundleSha256": "85347c15d07855577a3b256d2d1f78bc2afd9dc86ce2cfb7dd18cea0ae591bf4",
+      "prefabPathId": "-3130528544430342145",
+      "stateDeclaration": "Captured prefab m_IsActive flags with ancestor visibility and enabled MeshRenderer; no activation changes",
+      "selectedMeshInstances": [
+        {
+          "pathId": "8350557098291448561",
+          "name": "mdl_non1002_way_basemodel1(Clone)",
+          "isActive": true,
+          "ancestorActive": true,
+          "effectiveActive": true,
+          "rendererEnabled": true,
+          "parentPathId": "-3130528544430342145",
+          "localPosition": [
+            0.125,
+            0.0,
+            -0.125
+          ],
+          "localRotation": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "localScale": [
+            0.5,
+            1.0,
+            0.5
+          ],
+          "meshPathId": "3241450973051393501",
+          "materialPathIds": [
+            "-6062092830364202758",
+            "7902260722306853039",
+            "3704316842787402991",
+            "6922308731185511263"
+          ]
+        },
+        {
+          "pathId": "-3147788684401176182",
+          "name": "mdl_non1002_way_basemodel1(Clone)",
+          "isActive": true,
+          "ancestorActive": true,
+          "effectiveActive": true,
+          "rendererEnabled": true,
+          "parentPathId": "-3130528544430342145",
+          "localPosition": [
+            0.125,
+            0.0,
+            0.125
+          ],
+          "localRotation": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "localScale": [
+            0.5,
+            1.0,
+            0.5
+          ],
+          "meshPathId": "3241450973051393501",
+          "materialPathIds": [
+            "-6062092830364202758",
+            "7902260722306853039",
+            "3704316842787402991",
+            "6922308731185511263"
+          ]
+        },
+        {
+          "pathId": "-3359337173224872994",
+          "name": "mdl_non1002_way_basemodel1",
+          "isActive": true,
+          "ancestorActive": true,
+          "effectiveActive": true,
+          "rendererEnabled": true,
+          "parentPathId": "-3130528544430342145",
+          "localPosition": [
+            -0.125,
+            0.0,
+            -0.125
+          ],
+          "localRotation": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "localScale": [
+            0.5,
+            1.0,
+            0.5
+          ],
+          "meshPathId": "3241450973051393501",
+          "materialPathIds": [
+            "-6062092830364202758",
+            "7902260722306853039",
+            "3704316842787402991",
+            "6922308731185511263"
+          ]
+        },
+        {
+          "pathId": "-5968672853609875707",
+          "name": "mdl_non1002_way_basemodel1(Clone)",
+          "isActive": true,
+          "ancestorActive": true,
+          "effectiveActive": true,
+          "rendererEnabled": true,
+          "parentPathId": "-3130528544430342145",
+          "localPosition": [
+            -0.125,
+            0.0,
+            0.125
+          ],
+          "localRotation": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "localScale": [
+            0.5,
+            1.0,
+            0.5
+          ],
+          "meshPathId": "3241450973051393501",
+          "materialPathIds": [
+            "-6062092830364202758",
+            "7902260722306853039",
+            "3704316842787402991",
+            "6922308731185511263"
+          ]
+        }
+      ],
+      "selectedMeshCount": 1,
+      "textures": [
+        {
+          "pathId": "741412487346059682",
+          "container": "assets/sekai/assetbundle/resources/ondemand/mysekai/fixture/mdl_non2001_road_soil1/texture/tex_non2001_road_soil1_1.png",
+          "width": 512,
+          "height": 512,
+          "rgbaSha256": "4af7c87afd06b259b2c4efdd8dd2a5dd03e2ad3577baa140e9cf9ce9bd3230e8",
+          "pngSha256": "534d16837ea84066e591f4fd0f83920a41621daf2224c8711d4f06b69425dd4e",
+          "file": "D:\\Personal\\.mysekai-model-probe-20261008\\phase3-representative-artifacts\\fixture-111-texture-741412487346059682.png",
+          "decoder": "unity-rs read_texture RGBA; direct Pillow PNG, no flip/tint"
+        }
+      ],
+      "materials": [
+        {
+          "pathId": "-6062092830364202758",
+          "name": "mat_non2001_road_soil1_RD",
+          "shaderPathId": "-3055064985504258232",
+          "validKeywords": [
+            "_USE_ALPHA_CLIP"
+          ]
+        },
+        {
+          "pathId": "3704316842787402991",
+          "name": "mat_non2001_road_soil1_RU",
+          "shaderPathId": "-3055064985504258232",
+          "validKeywords": [
+            "_USE_ALPHA_CLIP"
+          ]
+        },
+        {
+          "pathId": "6922308731185511263",
+          "name": "mat_non2001_road_soil1_LU",
+          "shaderPathId": "-3055064985504258232",
+          "validKeywords": [
+            "_USE_ALPHA_CLIP"
+          ]
+        },
+        {
+          "pathId": "7902260722306853039",
+          "name": "mat_non2001_road_soil1_LD",
+          "shaderPathId": "-3055064985504258232",
+          "validKeywords": [
+            "_USE_ALPHA_CLIP"
+          ]
+        }
+      ],
+      "commonTextureBindings": [
+        {
+          "key": "_MainTex",
+          "value": {
+            "m_Texture": {
+              "m_FileID": 0,
+              "m_PathID": "741412487346059682"
+            },
+            "m_Scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        }
+      ],
+      "commonRelevantProperties": [
+        {
+          "key": "_DitherAlpha",
+          "value": 1.0
+        },
+        {
+          "key": "_MainTextureLocalMapping",
+          "value": 0.0
+        },
+        {
+          "key": "_RoadConnectXMinus",
+          "value": 0.0
+        },
+        {
+          "key": "_RoadConnectXPlus",
+          "value": 0.0
+        },
+        {
+          "key": "_RoadConnectYMinus",
+          "value": 0.0
+        },
+        {
+          "key": "_RoadConnectYPlus",
+          "value": 0.0
+        },
+        {
+          "key": "_UseAlphaClip",
+          "value": 1.0
+        },
+        {
+          "key": "_UsePhenomenaLighting",
+          "value": 1.0
+        },
+        {
+          "key": "_AlphaTilingOffset",
+          "value": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 0.0,
+            "a": 0.0
+          }
+        }
+      ],
+      "commonMaterialFactsIdenticalAcrossListedMaterials": true,
+      "shader": {
+        "shaderName": "Mysekai/Fixture/Road",
+        "shaderPathId": "-3055064985504258232",
+        "passName": "Base",
+        "platform": "GLES3 compiler9/GPU4",
+        "exactFullProgramKeywordMatch": true,
+        "selectedProgram": {
+          "m_BlobIndex": 5,
+          "m_KeywordIndices": [
+            7
+          ],
+          "m_ShaderRequirements": 227,
+          "m_GpuProgramType": 4,
+          "keywords": [
+            "_USE_ALPHA_CLIP"
+          ]
+        },
+        "selectionStatus": "Exact static material keyword match; device runtime unobserved",
+        "programSha256": "1f823ee55a9052323c9166fa6cfa4ec49898cacd6468bf5b9ae0e019bcb0dbc3",
+        "programFile": "D:\\Personal\\.mysekai-model-probe-20261008\\phase3-representative-artifacts\\fixture-111-gles-base-program-5.txt"
+      }
+    },
+    {
+      "id": 116,
+      "bundleName": "mysekai/fixture/mdl_non2002_fence_iron1",
+      "bundleSha256": "42e3594ef9497b5e9535b51d456c91624da7df031b078db4c2ad2f90faff4255",
+      "prefabPathId": "7965317918437138886",
+      "stateDeclaration": "Captured prefab m_IsActive flags with ancestor visibility and enabled MeshRenderer; no activation changes",
+      "selectedMeshInstances": [
+        {
+          "pathId": "-969129660285959000",
+          "name": "right",
+          "isActive": true,
+          "ancestorActive": true,
+          "effectiveActive": true,
+          "rendererEnabled": true,
+          "parentPathId": "7965317918437138886",
+          "localPosition": [
+            0.25,
+            0.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "meshPathId": "2011062705259327007",
+          "materialPathIds": [
+            "3906581635826979688"
+          ]
+        },
+        {
+          "pathId": "-7721328052046762734",
+          "name": "default",
+          "isActive": true,
+          "ancestorActive": true,
+          "effectiveActive": true,
+          "rendererEnabled": true,
+          "parentPathId": "7965317918437138886",
+          "localPosition": [
+            -0.25,
+            0.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "meshPathId": "-6416098729695195336",
+          "materialPathIds": [
+            "3906581635826979688"
+          ]
+        },
+        {
+          "pathId": "-8869718855548423799",
+          "name": "left",
+          "isActive": true,
+          "ancestorActive": true,
+          "effectiveActive": true,
+          "rendererEnabled": true,
+          "parentPathId": "7965317918437138886",
+          "localPosition": [
+            -0.25,
+            0.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "meshPathId": "2011062705259327007",
+          "materialPathIds": [
+            "3906581635826979688"
+          ]
+        }
+      ],
+      "selectedMeshCount": 2,
+      "textures": [
+        {
+          "pathId": "-8648201575923086965",
+          "container": "assets/sekai/assetbundle/resources/ondemand/mysekai/fixture/mdl_non2002_fence_iron1/texture/tex_non2002_fence_iron1_1.png",
+          "width": 256,
+          "height": 256,
+          "rgbaSha256": "38b996c68f70eb2e7ec29ab4e00563e45b90fa2c1fcdc8717fa093fbb2e10921",
+          "pngSha256": "14d65327f6758bfc6fa5074e617f4c382491aaeafea00eb22a7aace051eefb02",
+          "file": "D:\\Personal\\.mysekai-model-probe-20261008\\phase3-representative-artifacts\\fixture-116-texture--8648201575923086965.png",
+          "decoder": "unity-rs read_texture RGBA; direct Pillow PNG, no flip/tint"
+        }
+      ],
+      "materials": [
+        {
+          "pathId": "3906581635826979688",
+          "name": "mat_non2002_fence_iron1_base",
+          "shaderPathId": "8470838611785841075",
+          "validKeywords": [
+            "_DISABLE_DITHER",
+            "_RECEIVE_SHADOWS_OFF"
+          ]
+        }
+      ],
+      "commonTextureBindings": [
+        {
+          "key": "_MainTex",
+          "value": {
+            "m_Texture": {
+              "m_FileID": 0,
+              "m_PathID": "-8648201575923086965"
+            },
+            "m_Scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0
+            }
+          }
+        }
+      ],
+      "commonRelevantProperties": [
+        {
+          "key": "_DitherAlpha",
+          "value": 1.0
+        },
+        {
+          "key": "_MainTexOffsetX",
+          "value": 0.0
+        },
+        {
+          "key": "_MainTexOffsetY",
+          "value": 0.0
+        },
+        {
+          "key": "_MainTextureLocalMapping",
+          "value": 0.0
+        },
+        {
+          "key": "_RoadConnectXMinus",
+          "value": 0.0
+        },
+        {
+          "key": "_RoadConnectXPlus",
+          "value": 0.0
+        },
+        {
+          "key": "_RoadConnectYMinus",
+          "value": 0.0
+        },
+        {
+          "key": "_RoadConnectYPlus",
+          "value": 0.0
+        },
+        {
+          "key": "_UseAlphaClip",
+          "value": 0.0
+        },
+        {
+          "key": "_UsePhenomenaLighting",
+          "value": 1.0
+        },
+        {
+          "key": "_AlphaTilingOffset",
+          "value": {
+            "r": 1.0,
+            "g": 1.0,
+            "b": 0.0,
+            "a": 0.0
+          }
+        }
+      ],
+      "commonMaterialFactsIdenticalAcrossListedMaterials": true,
+      "shader": {
+        "shaderName": "Mysekai/Fixture/Fence",
+        "shaderPathId": "8470838611785841075",
+        "passName": "Base",
+        "platform": "GLES3 compiler9/GPU4",
+        "exactFullProgramKeywordMatch": false,
+        "selectedProgram": {
+          "m_BlobIndex": 8,
+          "m_KeywordIndices": [
+            7,
+            8,
+            9
+          ],
+          "m_ShaderRequirements": 4075,
+          "m_GpuProgramType": 4,
+          "keywords": [
+            "_DISABLE_DITHER",
+            "_RECEIVE_SHADOWS_OFF",
+            "_USE_ALPHA_CLIP"
+          ]
+        },
+        "selectionStatus": "Nearest declared diagnostic candidate only; global/pass stripping and runtime selection unresolved",
+        "programSha256": "0647f3e573dcbf59791d463eabb9572ce46cf6ce1a4f8236362bb3b605b6af3e",
+        "programFile": "D:\\Personal\\.mysekai-model-probe-20261008\\phase3-representative-artifacts\\fixture-116-gles-base-program-8.txt"
+      }
+    }
+  ],
+  "newFindings": [
+    "Road RGB samples world XZ times runtime _RoadTextureScale when _MainTextureLocalMapping<=0.5, matching static material value0; local XZ is the alternate path. RGB is not simple UV0 base-color mapping.",
+    "Road alpha samples the same _MainTex at UV0*_AlphaTilingOffset.xy+zw; source materials all use1,1,0,0 and _UseAlphaClip1. Shader discards below alpha0.5 only when that uniform is enabled.",
+    "Road connection uniforms are compared with0.5 and alter procedural road-edge/corner shadow calculations under _UsePhenomenaLighting, whose material default is1. They do not select a different texture in this program.",
+    "Road default connection values are all0; _RoadTextureScale and lighting/shadow uniforms are external runtime/global values absent from the prefab. Neighbor-to-uniform assignment remains unknown.",
+    "Fence serialized prefab active state contains exactly3 visible mesh instances: left pole, default long wing, right pole. Other inactive variants stay inactive, including ancestor gating.",
+    "Fence closest diagnostic GLES Base candidate8 has extra _USE_ALPHA_CLIP relative to captured material valid keywords; global keyword state, stripping/pass rules and runtime selection are unresolved. It is not proof of an invalid material.",
+    "Diagnostic fence candidate8 samples MainTex with UV0 plus MainTexOffsetX/Y, both material defaults0; no discarded-alpha branch is present in this body. This documents a declared interface only.",
+    "Only the two referenced MainTex source textures were decoded. Unreferenced texture2 color alternatives were not exported or asserted as runtime assignments."
+  ],
+  "validation": {
+    "networkRequests": 0,
+    "newRuntimeAssets": 0,
+    "dependencyHashesMatch": true,
+    "finiteSelectedMeshOBJCoordinates": true,
+    "finitePrefabTransforms": true,
+    "ancestorVisibilityRetained": true,
+    "referencedTextureCount": 2,
+    "roadExactStaticKeywordCandidate": 5,
+    "fenceDiagnosticCandidateOnly": 8
+  },
+  "requiredRuntimeCaptureCases": [
+    "Road111 same-revision isolated tile, horizontal pair, vertical pair, 90-degree corner, T and cross: record world anchors, neighbor identities, per-cell renderer material/property-block connection values, RoadTextureScale and corresponding rendered frames.",
+    "Fence116 isolated edge in both orientations, two collinear edges, 90-degree corner, T junction and endpoints: record pole/wing enum selections, active path IDs, half-grid anchors, material keywords/properties and rendered frames.",
+    "Desk235 lamp15 on known allowed versus disabled cell at all four rotations; round271 lamp15 at interior versus disabled corners. Record grid anchor/origin, runtime mask mapping and game acceptance/rejection.",
+    "Child spanning enabled/disabled mask boundary, explicit overhang, stacked-block elevation at accepted/rejected height boundary: record full occupied cells and game rule outcomes, not merely object visuals."
+  ],
+  "limitations": [
+    "Only source facts and an explicitly declared serialized prefab state, not game-neighbor semantics or runtime certification.",
+    "No runtime material-property blocks, globals, keyword activation or matching game render are available.",
+    "Road shader texture sampling is established for one statically matched GLES variant; actual device variant remains unobserved.",
+    "Fence keyword selection is unresolved; the nearby GLES program is interface evidence only, not an invalid-material claim."
+  ],
+  "probeDirectory": "D:/Personal/.mysekai-model-probe-20261008"
+}

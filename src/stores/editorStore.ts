@@ -11,7 +11,7 @@
 //   activeSubGenreId / searchActiveBeforeQuery
 
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
 import { temporal } from 'zundo'
 import { DESIGN_STORAGE_KEY } from '../persistence/storageKey'
 import type {
@@ -26,8 +26,24 @@ import type {
 } from '../types/editor'
 import { getGridSize } from '../data/areaLevels'
 import { tileKey, getEffectiveSize, isInBounds } from '../utils/grid'
-import { getBrushInteraction, getGroundSubtype } from '../data/fixtures'
+import { getBrushInteraction, getGroundSubtype, getSystemRoleByFixtureId } from '../data/fixtures'
 import { getEdgesForTileFootprint } from '../utils/edgeRasterize'
+import {
+  executeSpatialCommand,
+  getSpatialSpec,
+  getSubtreeIds,
+  validateSceneDocument,
+  type SceneDocument,
+  type SpatialCommandResult,
+} from '../spatial/scene'
+import { spatialErrorMessage } from '../spatial/sceneErrors'
+import {
+  createDesignStorage,
+  DESIGN_STORAGE_VERSION,
+  migratePersistedEditorState,
+  validateAndWhitelistPersistedState,
+} from '../persistence/designStorage'
+import { markSaveLoaded, markSaveFailed, useSaveStatus } from '../persistence/saveStatus'
 
 // ======== 旋转辅助 ========
 
@@ -145,7 +161,109 @@ export function checkCanPlace(
   return true
 }
 
+function sameSceneDocument(left: SceneDocument, right: SceneDocument): boolean {
+  if (
+    left.areaLevel !== right.areaLevel ||
+    left.gridSize.width !== right.gridSize.width ||
+    left.gridSize.depth !== right.gridSize.depth
+  ) return false
+
+  const leftItemIds = Object.keys(left.placedItems)
+  const rightItemIds = Object.keys(right.placedItems)
+  if (leftItemIds.length !== rightItemIds.length) return false
+  for (const id of leftItemIds) {
+    const a = left.placedItems[id]
+    const b = right.placedItems[id]
+    if (!b || a.id !== b.id || a.fixtureId !== b.fixtureId || a.x !== b.x || a.y !== b.y ||
+        a.rotation !== b.rotation || a.supportId !== b.supportId || a.layer !== b.layer ||
+        a.isSystem !== b.isSystem) return false
+  }
+
+  const leftEdgeIds = Object.keys(left.placedEdges)
+  const rightEdgeIds = Object.keys(right.placedEdges)
+  if (leftEdgeIds.length !== rightEdgeIds.length) return false
+  for (const id of leftEdgeIds) {
+    const a = left.placedEdges[id]
+    const b = right.placedEdges[id]
+    if (!b || a.id !== b.id || a.fixtureId !== b.fixtureId || a.x !== b.x ||
+        a.y !== b.y || a.orientation !== b.orientation) return false
+  }
+  return true
+}
+
+function documentStateUpdate(
+  state: EditorState,
+  document: SceneDocument,
+): Partial<EditorState> | EditorState {
+  const selectedItemId = document.placedItems[state.selectedItemId ?? ''] ||
+    document.placedEdges[state.selectedItemId ?? '']
+    ? state.selectedItemId
+    : null
+  if (sameSceneDocument(state, document)) {
+    return selectedItemId === state.selectedItemId && state.sceneError === null
+      ? state
+      : { selectedItemId, sceneError: null }
+  }
+  return { ...document, selectedItemId, sceneError: null }
+}
+
+/** Move the existing house and gate anchors with the grid, preserving their IDs and styles. */
+function repositionSystemAnchors(
+  placedItems: Record<string, PlacedItem>,
+  gridSize: { width: number; depth: number },
+): Record<string, PlacedItem> {
+  const next = { ...placedItems }
+  for (const role of ['gate', 'house'] as const) {
+    const root = Object.values(placedItems).find(
+      (item) => item.isSystem && getSystemRoleByFixtureId(item.fixtureId) === role,
+    )
+    if (!root) continue
+    const [w, d] = getEffectiveSize(getSpatialSpec(root.fixtureId).gridSize, root.rotation)
+    const targetX = Math.max(0, Math.floor((gridSize.width - w) / 2))
+    const targetY =
+      role === 'gate'
+        ? Math.max(0, gridSize.depth - d)
+        : Math.max(0, Math.floor((gridSize.depth - d) / 2) - 4)
+    const dx = targetX - root.x
+    const dy = targetY - root.y
+    if (dx === 0 && dy === 0) continue
+    for (const id of getSubtreeIds(placedItems, root.id)) {
+      const item = placedItems[id]
+      if (item) next[id] = { ...item, x: item.x + dx, y: item.y + dy }
+    }
+  }
+  return next
+}
+
+function commandStateUpdate(
+  state: EditorState,
+  result: SpatialCommandResult,
+): Partial<EditorState> | EditorState {
+  if (!result.ok) {
+    const message = spatialErrorMessage(result.issue ?? result.error)
+    return state.sceneError === message ? state : { sceneError: message }
+  }
+  const validation = validateSceneDocument(result.document, state as SceneDocument)
+  if (!validation.valid) return { sceneError: spatialErrorMessage(validation.issue) }
+  return documentStateUpdate(state, result.document)
+}
+
+/** Commits a prepared scene atomically after rechecking rules and area capacity. */
+export function commitSceneDocument(document: SceneDocument): boolean {
+  const state = useEditorStore.getState()
+  const validation = validateSceneDocument(document, state as SceneDocument)
+  if (!validation.valid) {
+    const message = spatialErrorMessage(validation.issue)
+    if (state.sceneError !== message) useEditorStore.setState({ sceneError: message })
+    return false
+  }
+  useEditorStore.setState((state) => documentStateUpdate(state, document))
+  return true
+}
+
 // ======== Store 实现 ========
+
+const designStorageController = createDesignStorage()
 
 export const useEditorStore = create<EditorState>()(
   persist(
@@ -165,6 +283,7 @@ export const useEditorStore = create<EditorState>()(
       hotbar: Array(9).fill(null).map(() => ({ fixtureId: null })),
       isEditorReady: false,
       flashItemIds: [],
+      sceneError: null,
       stageScale: 1,
       inventory: {} as Record<number, number>,
 
@@ -179,61 +298,64 @@ export const useEditorStore = create<EditorState>()(
       searchActiveBeforeQuery: null as
         | { mainId: number | 'all'; subId: number | null }
         | null,
-      // Phase 7 plan 02: 自动保存时间戳（运行时态，由 persist storage 包装器写入；不进入 partialize）
-      lastSaveAt: null as number | null,
-
       // -- 动作 --
 
       placeItem: (item: Omit<PlacedItem, 'id'>) =>
         set((state) => {
           const id = crypto.randomUUID()
-          return {
-            placedItems: { ...state.placedItems, [id]: { ...item, id } },
-          }
+          const result = executeSpatialCommand(state as SceneDocument, {
+            type: 'place',
+            ...item,
+            id,
+            overwrite: state.overwriteEnabled,
+          })
+          return commandStateUpdate(state, result)
         }),
 
-      moveItem: (id: string, x: number, y: number) =>
+      moveItem: (id: string, x: number, y: number, supportId?: string | null, autoSupport?: boolean) =>
         set((state) => {
-          const item = state.placedItems[id]
-          if (!item) return state
-          return {
-            placedItems: {
-              ...state.placedItems,
-              [id]: { ...item, x, y },
-            },
-          }
+          const result = executeSpatialCommand(state as SceneDocument, {
+            type: 'move', id, x, y,
+            ...(supportId !== undefined ? { supportId } : {}),
+            ...(autoSupport !== undefined ? { autoSupport } : {}),
+          })
+          return commandStateUpdate(state, result)
         }),
 
       rotateItem: (id: string, direction: 'cw' | 'ccw') =>
         set((state) => {
-          const item = state.placedItems[id]
-          if (!item) return state
-          return {
-            placedItems: {
-              ...state.placedItems,
-              [id]: { ...item, rotation: cycleRotation(item.rotation, direction) },
-            },
-          }
+          const result = executeSpatialCommand(state as SceneDocument, { type: 'rotate', id, direction })
+          return commandStateUpdate(state, result)
+        }),
+
+      swapItemFixture: (id: string, fixtureId: number) =>
+        set((state) => {
+          const result = executeSpatialCommand(state as SceneDocument, { type: 'swapFixture', id, fixtureId })
+          return commandStateUpdate(state, result)
         }),
 
       removeItem: (id: string) =>
         set((state) => {
-          // 系统家具不可删除
-          if (state.placedItems[id]?.isSystem) return state
-          const { [id]: _, ...rest } = state.placedItems
-          return { placedItems: rest, selectedItemId: null }
+          const result = executeSpatialCommand(state as SceneDocument, { type: 'remove', id })
+          return commandStateUpdate(state, result)
         }),
+
+      clearSceneError: () => set({ sceneError: null }),
 
       // ---------- Phase 02.1 边操作 ----------
       placeEdge: (edge: Omit<PlacedEdge, 'id'>) =>
         set((state) => {
           const id = crypto.randomUUID()
-          return {
+          const next: SceneDocument = {
+            ...state,
             placedEdges: {
               ...state.placedEdges,
               [id]: { ...edge, id },
             },
           }
+          const validation = validateSceneDocument(next)
+          if (!validation.valid) return { sceneError: spatialErrorMessage(validation.issue) }
+          return documentStateUpdate(state, next)
         }),
 
       removeEdge: (id: string) =>
@@ -241,18 +363,38 @@ export const useEditorStore = create<EditorState>()(
           if (!(id in state.placedEdges)) return state
           const next = { ...state.placedEdges }
           delete next[id]
-          return { placedEdges: next }
+          return {
+            placedEdges: next,
+            selectedItemId: state.selectedItemId === id ? null : state.selectedItemId,
+          }
         }),
 
-      clearEdges: () => set({ placedEdges: {} }),
+      clearEdges: () => set((state) => ({
+        placedEdges: {},
+        selectedItemId: state.selectedItemId && state.placedEdges[state.selectedItemId]
+          ? null
+          : state.selectedItemId,
+      })),
 
       setToolMode: (mode: ToolMode) =>
-        set({ toolMode: mode, selectedItemId: null }),
+        set((state) => ({
+          toolMode: mode,
+          selectedItemId: null,
+          activeFixtureId: mode === 'select' || mode === 'remove' ? null : state.activeFixtureId,
+        })),
 
       setAreaLevel: (level: AreaLevel) =>
-        set({
-          areaLevel: level,
-          gridSize: getGridSize(level),
+        set((state) => {
+          const gridSize = getGridSize(level)
+          const next: SceneDocument = {
+            ...state,
+            areaLevel: level,
+            gridSize,
+            placedItems: repositionSystemAnchors(state.placedItems, gridSize),
+          }
+          const validation = validateSceneDocument(next)
+          if (!validation.valid) return { sceneError: spatialErrorMessage(validation.issue) }
+          return documentStateUpdate(state, next)
         }),
 
       // D-30 / D-39: 传入 fixture 以让 store 根据 handleType 自动选择 brush vs stamp 模式。
@@ -268,6 +410,8 @@ export const useEditorStore = create<EditorState>()(
                 : pickToolModeForFixture(fixture)
               : 'select',
           previewRotation: 0 as Rotation, // 新家具重置预览旋转
+          selectedItemId: null,
+          sceneError: null,
         }),
 
       setSelectedItem: (id: string | null) =>
@@ -298,6 +442,9 @@ export const useEditorStore = create<EditorState>()(
             activeFixtureId: fixtureId,
             toolMode:
               fixture === undefined ? 'stamp' : pickToolModeForFixture(fixture),
+            previewRotation: 0 as Rotation,
+            selectedItemId: null,
+            sceneError: null,
           })
         }
       },
@@ -323,11 +470,9 @@ export const useEditorStore = create<EditorState>()(
         const houseX = Math.floor((grid.width - HOUSE_W) / 2)
         const houseY = Math.floor((grid.depth - HOUSE_D) / 2) - 4
 
-        set({
+        const next: SceneDocument = {
           areaLevel: level,
           gridSize: grid,
-          isEditorReady: true,
-          // Phase 02.1 Pitfall 6: startEditor 重置必须同步清空 placedEdges
           placedEdges: {},
           placedItems: {
             [gateId]: {
@@ -336,6 +481,7 @@ export const useEditorStore = create<EditorState>()(
               x: gateX,
               y: gateY,
               rotation: 0 as Rotation,
+              supportId: null,
               layer: 'furniture' as const,
               isSystem: true,
             },
@@ -345,10 +491,27 @@ export const useEditorStore = create<EditorState>()(
               x: houseX,
               y: houseY,
               rotation: 0 as Rotation,
+              supportId: null,
               layer: 'furniture' as const,
               isSystem: true,
             },
           },
+        }
+        const validation = validateSceneDocument(next)
+        if (!validation.valid) {
+          set({ sceneError: spatialErrorMessage(validation.issue) })
+          return
+        }
+
+        set({
+          areaLevel: level,
+          gridSize: grid,
+          isEditorReady: true,
+          sceneError: null,
+          selectedItemId: null,
+          // Phase 02.1 Pitfall 6: startEditor 重置必须同步清空 placedEdges
+          placedEdges: next.placedEdges,
+          placedItems: next.placedItems,
         })
       },
 
@@ -392,71 +555,46 @@ export const useEditorStore = create<EditorState>()(
     }),
     {
       limit: 50, // 超过 GRID-09 最低 20 步要求
-      // 只追踪 placedItems 和 placedEdges 变化，不追踪 UI 状态
+      // 只追踪完整场景变化，不追踪 UI 状态
       // Phase 02.1 Pitfall 2: partialize 必须同时包含 placedEdges，
       // 否则边操作将从 undo 历史静默丢失
       partialize: (state) => ({
         placedItems: state.placedItems,
         placedEdges: state.placedEdges,
+        areaLevel: state.areaLevel,
+        gridSize: state.gridSize,
       }),
       // 判断 partialized 状态是否相同，避免 UI 变更产生冗余历史
       equality: (pastState, currentState) =>
         pastState.placedItems === currentState.placedItems &&
-        pastState.placedEdges === currentState.placedEdges,
+        pastState.placedEdges === currentState.placedEdges &&
+        pastState.areaLevel === currentState.areaLevel &&
+        pastState.gridSize === currentState.gridSize,
     },
   ),
     {
       name: DESIGN_STORAGE_KEY,
-      // Phase 9 plan 02: v3 → v4 — activeCategory 字符串 → number | 'all'
-      version: 4,
-      // Phase 7 plan 02: 包装 localStorage 以在每次 setItem 后捕获 lastSaveAt
-      // 注意：不能让 lastSaveAt 进入 partialize（否则形成 setState→setItem→setState 死循环）
-      storage: createJSONStorage(() => ({
-        getItem: (name: string) => localStorage.getItem(name),
-        setItem: (name: string, value: string) => {
-          localStorage.setItem(name, value)
-          // 顶栏 AutosavePill 通过 store 订阅读取该字段
-          try {
-            useEditorStore.setState({ lastSaveAt: Date.now() })
-          } catch {
-            /* during init: store 未就绪，跳过 */
-          }
-        },
-        removeItem: (name: string) => localStorage.removeItem(name),
-      })),
-      // Phase 7: 老 payload (version<2) 缺少 chrome 字段时填默认值；
-      // version<3 把离散的 floatbarPosition 'left'|'center'|'right' 转换为连续 floatbarX (0..1)，
-      // 并补齐 catalogTop 默认值
-      migrate: (persistedState: any, fromVersion: number) => {
-        let migrated = persistedState ?? {}
-        if (fromVersion < 2) {
-          migrated = {
-            ...migrated,
-            catalogCollapsed: migrated.catalogCollapsed ?? false,
-            costPanelOpen: migrated.costPanelOpen ?? false,
-            floatbarPosition: migrated.floatbarPosition ?? 'center',
-            activeCategory: migrated.activeCategory ?? 'all',
-          }
+      // v5 adds supportId to placed items; legacy designs remain grounded.
+      version: DESIGN_STORAGE_VERSION,
+      storage: designStorageController.storage,
+      migrate: migratePersistedEditorState,
+      merge: (persistedState, currentState) => {
+        if (persistedState === undefined) return currentState
+        const validation = validateAndWhitelistPersistedState(persistedState)
+        if (!validation.valid) {
+          designStorageController.quarantineCurrentPayload(validation.reason)
+          return currentState
         }
-        if (fromVersion < 3) {
-          const oldPos = migrated.floatbarPosition
-          const fraction =
-            oldPos === 'left' ? 0.1 : oldPos === 'right' ? 0.9 : 0.5
-          // 删除旧字段，写入新字段
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const { floatbarPosition: _legacy, ...rest } = migrated
-          migrated = {
-            ...rest,
-            floatbarX: typeof migrated.floatbarX === 'number' ? migrated.floatbarX : fraction,
-            catalogTop: typeof migrated.catalogTop === 'number' ? migrated.catalogTop : 76,
-          }
+        markSaveLoaded()
+        const persisted = validation.state as Partial<EditorState>
+        const hasDesign =
+          Object.keys(persisted.placedItems ?? {}).length > 0 ||
+          Object.keys(persisted.placedEdges ?? {}).length > 0
+        return {
+          ...currentState,
+          ...persisted,
+          isEditorReady: hasDesign || Boolean(persisted.isEditorReady),
         }
-        if (fromVersion < 4) {
-          // Phase 9 plan 02: Phase 7 Phase7Category 字符串无干净 mainGenreId 映射；
-          // 统一兜底到 'all'（D-04 / CATL-08 / RESEARCH Code Example 4）
-          migrated = { ...migrated, activeCategory: 'all' as const }
-        }
-        return migrated
       },
       // 只持久化用户设计数据 —— 不含 undo 历史、UI 临时状态
       // D-03: placedItems + placedEdges + areaLevel
@@ -484,20 +622,56 @@ export const useEditorStore = create<EditorState>()(
       // Pitfall 2：rehydrate 后若有设计数据，强制 isEditorReady=true
       // 保护对面：即使旧 payload 里 isEditorReady=false（例如用户首次写入前手动编辑了 localStorage）
       // 也能正确跳过 WelcomeScreen
-      onRehydrateStorage: () => (rehydrated) => {
+      onRehydrateStorage: () => (rehydrated, error) => {
+        if (error) markSaveFailed(error, 'check-storage')
         if (!rehydrated) return
-        const hasDesign =
-          Object.keys(rehydrated.placedItems ?? {}).length > 0 ||
-          Object.keys(rehydrated.placedEdges ?? {}).length > 0
-        if (hasDesign && !rehydrated.isEditorReady) {
-          rehydrated.isEditorReady = true
-        }
       },
+      // Metadata must load before persisted scenes are checked. main.tsx calls
+      // rehydrate after the pinned 7.1.1 spatial catalogue is ready.
+      skipHydration: true,
       // 预留 migrate 钩子 —— 未来 version=2 时填充
       // migrate: (persistedState, version) => { ... },
     },
   ),
 )
+
+/** Explicitly retries a persist write from the current editor state. */
+export function saveCurrentMemory(): void {
+  useEditorStore.setState((state) => ({ ...state }))
+}
+
+/** Rechecks a failed storage read before allowing the current design to be saved. */
+export function retrySaveCurrentMemory(): boolean {
+  const status = useSaveStatus.getState()
+  if (status.state === 'recovery') return false
+  if (status.retryMode === 'check-storage') {
+    const result = designStorageController.retryStorageCheck()
+    if (result !== 'empty') return false
+  }
+  saveCurrentMemory()
+  return useSaveStatus.getState().state === 'saved'
+}
+
+/** Archives a quarantined original, then saves the current in-memory design. */
+export function archiveRecoveryAndSaveCurrentMemory(): string {
+  const backupKey = designStorageController.archiveRecovery()
+  saveCurrentMemory()
+  if (useSaveStatus.getState().state !== 'saved') {
+    throw new Error('原始保存已完成备份，但当前设计保存失败。请导出当前设计并检查浏览器存储。')
+  }
+  return backupKey
+}
+
+/** Archives a rejected save, then starts and persists a clean default design. */
+export function archiveRecoveryAndStartFreshDesign(): string {
+  const backupKey = designStorageController.archiveRecovery()
+  useEditorStore.getState().startEditor(1)
+  useEditorStore.temporal.getState().clear()
+  if (useSaveStatus.getState().state !== 'saved') {
+    throw new Error('已备份原始保存，但无法保存新的空白设计。')
+  }
+  return backupKey
+}
 
 // ======== 撤销/重做带闪烁动画 ========
 
@@ -560,6 +734,8 @@ export function redoWithFlash() {
 interface StrokeSnapshot {
   placedItems: Record<string, PlacedItem>
   placedEdges: Record<string, PlacedEdge>
+  areaLevel: AreaLevel
+  gridSize: { width: number; depth: number }
 }
 
 let _preStrokeSnapshot: StrokeSnapshot | null = null
@@ -571,6 +747,8 @@ export function startStrokeBatch(): void {
   _preStrokeSnapshot = {
     placedItems: s.placedItems,
     placedEdges: s.placedEdges,
+    areaLevel: s.areaLevel,
+    gridSize: s.gridSize,
   }
   useEditorStore.temporal.getState().pause()
 }
@@ -582,6 +760,8 @@ export function endStrokeBatch(): void {
     const snapshot = _preStrokeSnapshot
     _preStrokeSnapshot = null
     temporal.resume()
+    const state = useEditorStore.getState()
+    if (sameSceneDocument(snapshot, state)) return
     // 直接向 temporal store 写入一条 pastState（stroke 开始前的快照）
     // 并清空 futureStates —— 这复刻了 zundo _handleSet 的行为但绕过其 pastState 捕获逻辑
     const current = temporal.pastStates

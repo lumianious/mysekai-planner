@@ -1,0 +1,255 @@
+{
+  "revision": "7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec",
+  "sourceMonoScriptSha256": "140e13a365faac727afc05d831ad6881d37d123e7603091c3c450d8044ba5e6b",
+  "records": [
+    {
+      "bundle": "mysekai/fixture/mdl_mis0001_fixture_table1",
+      "sourcePathId": "-8698819437928949337",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_mis0001_fixture_table1/fixture_metadata.asset.json",
+      "manifestFingerprint": "9c8f2d749145e125c7dad97c90ab3667d343bed329b976bcb30a4fd9aaf56c40",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "6e60a7133fd8c90199bd1b0ef7df1365f947565375c9ed3444f75f5fb9382b16",
+        "size": 94,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_mis0001_fixture_table1/fixture_metadata.asset",
+      "jsonSha256": "eff7cbf3f60fbfe6b50e25d20315ad7bb78057a45f55da5d07e987f924c8a5a6",
+      "unityObjectSha256": "032db37a251caa154f2144ade9edb89789820528ec7ac00088116deaddd0bb28",
+      "unityBytes": 84,
+      "stackHeight": 0.35,
+      "stackEnables": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "bundle": "mysekai/fixture/mdl_mis0001_fixture_lamp1",
+      "sourcePathId": "-3076329155548088184",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_mis0001_fixture_lamp1/fixture_metadata.asset.json",
+      "manifestFingerprint": "d02db73a2233c882d5e99d8005ee827c092a19c1c3d7db2da2c8ee8691b58692",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "d2da803461e0a7e2803efe0ab6933b604d3d9d2390590531a4b0cfe811e9297f",
+        "size": 71,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_mis0001_fixture_lamp1/fixture_metadata.asset",
+      "jsonSha256": "f2b68d34ad9adf78417af914f3a0e11f39df0741f3d7720b2d7f9c6b10e590de",
+      "unityObjectSha256": "1ae9e61f634eb7c559958f8f3183438996548b81877a28966c1bcc7e65f6b8f7",
+      "unityBytes": 68,
+      "stackHeight": 0.0,
+      "stackEnables": []
+    },
+    {
+      "bundle": "mysekai/fixture/mdl_ext0008_fixture_desk1",
+      "sourcePathId": "8938569385673895479",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_ext0008_fixture_desk1/fixture_metadata.asset.json",
+      "manifestFingerprint": "350c76f8a9d64d7a4bb59717f432c44a950515cf9d55ae9e66ea627af3046b7f",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "4a043c63d7de47c99666d331ef4569a7590c44ed07ad7197340b6475f81145ed",
+        "size": 147,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_ext0008_fixture_desk1/fixture_metadata.asset",
+      "jsonSha256": "52130d78de6564079872cb6456d2651f68982033ac6c45fd1237542c6637940e",
+      "unityObjectSha256": "a5ecdd61cbde1553085bea21f6bb8d6e1e33e84c1b10d2d63da9f3c608d726e1",
+      "unityBytes": 92,
+      "stackHeight": 0.35,
+      "stackEnables": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "bundle": "mysekai/fixture/mdl_ext0010_fixture_table1",
+      "sourcePathId": "409277088662273431",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_ext0010_fixture_table1/fixture_metadata.asset.json",
+      "manifestFingerprint": "5f7fccfef8b7fa4f13c6a8151897806ad4736ff63444036411559a5cecb7289c",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "96067666fb09593210b12efddc54aca8cdf05ef705ba9f03a6e83b8e76631a87",
+        "size": 162,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_ext0010_fixture_table1/fixture_metadata.asset",
+      "jsonSha256": "67407512d16d87fcd2380d4742631e8aa9d060698a863548c6be97e2c982d846",
+      "unityObjectSha256": "c57c0722d8432a645d78c1dc9ecde9c4feec4b0c380beaa292cf2173438257bc",
+      "unityBytes": 100,
+      "stackHeight": 0.22,
+      "stackEnables": [
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "bundle": "mysekai/fixture/mdl_non3001_block_cl1",
+      "sourcePathId": "-9199530994117348202",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_non3001_block_cl1/fixture_metadata.asset.json",
+      "manifestFingerprint": "1aa3e1a7b7179a941ba7791ccfd54021b2825647baab4851950f87a0689e0f6a",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "2bc9befa8ce3f76a363248dd07dba87e4a6047f5fa58a1281ea4bed067806a22",
+        "size": 77,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_non3001_block_cl1/fixture_metadata.asset",
+      "jsonSha256": "f59a623ee656c864f52e4260d1f075baa5d0a7f87b8e5607367c22aa4bd29d66",
+      "unityObjectSha256": "18748dec8b88a03a934efa0845da7f9fa270ef05ba88137a1f032e45e1bdedf6",
+      "unityBytes": 76,
+      "stackHeight": 0.25,
+      "stackEnables": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "bundle": "mysekai/fixture/mdl_non3001_block_cl2",
+      "sourcePathId": "6739156647966554635",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_non3001_block_cl2/fixture_metadata.asset.json",
+      "manifestFingerprint": "974986ee839e721e25463cfd7f937b51e3d0f4715e9587484672569be32c8d6f",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "6e60a7133fd8c90199bd1b0ef7df1365f947565375c9ed3444f75f5fb9382b16",
+        "size": 94,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_non3001_block_cl2/fixture_metadata.asset",
+      "jsonSha256": "b726db3a14544a621730c04626eb488bb163149be0aecf37f9d8d248bf350ddf",
+      "unityObjectSha256": "f798a8a7dceb921218966471392c6d65ac26ea888e5a048745316281809cf4ba",
+      "unityBytes": 84,
+      "stackHeight": 0.5,
+      "stackEnables": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "bundle": "mysekai/fixture/mdl_non3001_block_rd1",
+      "sourcePathId": "3184130475456669680",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_non3001_block_rd1/fixture_metadata.asset.json",
+      "manifestFingerprint": "8634c2b29c09f20c3fdd4e4ac626b78a902ceaf4741acaa14059cac400c0a091",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "2bc9befa8ce3f76a363248dd07dba87e4a6047f5fa58a1281ea4bed067806a22",
+        "size": 77,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_non3001_block_rd1/fixture_metadata.asset",
+      "jsonSha256": "f59a623ee656c864f52e4260d1f075baa5d0a7f87b8e5607367c22aa4bd29d66",
+      "unityObjectSha256": "18748dec8b88a03a934efa0845da7f9fa270ef05ba88137a1f032e45e1bdedf6",
+      "unityBytes": 76,
+      "stackHeight": 0.25,
+      "stackEnables": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "bundle": "mysekai/fixture/mdl_non3001_block_bl1",
+      "sourcePathId": "9076040733168315200",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_non3001_block_bl1/fixture_metadata.asset.json",
+      "manifestFingerprint": "f2ca8e821301c76fa3b18f3672091973f06ad4256038ee3ad31a30d8b3a161f4",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "2bc9befa8ce3f76a363248dd07dba87e4a6047f5fa58a1281ea4bed067806a22",
+        "size": 77,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_non3001_block_bl1/fixture_metadata.asset",
+      "jsonSha256": "f59a623ee656c864f52e4260d1f075baa5d0a7f87b8e5607367c22aa4bd29d66",
+      "unityObjectSha256": "18748dec8b88a03a934efa0845da7f9fa270ef05ba88137a1f032e45e1bdedf6",
+      "unityBytes": 76,
+      "stackHeight": 0.25,
+      "stackEnables": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "bundle": "mysekai/fixture/mdl_non3001_block_wh1",
+      "sourcePathId": "-8549340411956060185",
+      "manifestUrl": "https://storage.pjsk.moe/jp@7.1.0.100-031ee347-8f39-4d65-91c1-00a91ad08f1d-3861d5f8abec/mysekai/fixture/mdl_non3001_block_wh1/fixture_metadata.asset.json",
+      "manifestFingerprint": "c81a9a68627caa7b7ab751fc9568fb53ccf96d9441687af23be6a23a60d204a5",
+      "projectedMember": {
+        "role": "document",
+        "sha256": "2bc9befa8ce3f76a363248dd07dba87e4a6047f5fa58a1281ea4bed067806a22",
+        "size": 77,
+        "extension": "json",
+        "media_type": "application/json"
+      },
+      "candidateUrl": "https://storage.sekai.best/sekai-jp-assets/mysekai/fixture/mdl_non3001_block_wh1/fixture_metadata.asset",
+      "jsonSha256": "f59a623ee656c864f52e4260d1f075baa5d0a7f87b8e5607367c22aa4bd29d66",
+      "unityObjectSha256": "18748dec8b88a03a934efa0845da7f9fa270ef05ba88137a1f032e45e1bdedf6",
+      "unityBytes": 76,
+      "stackHeight": 0.25,
+      "stackEnables": [
+        [
+          1
+        ]
+      ]
+    }
+  ]
+}

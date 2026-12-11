@@ -6,11 +6,21 @@
 // NOTE: 该文件在 Wave 0 阶段是 RED — turn GREEN by: plan 09-04（CatalogSidebar 重接线
 //       为 filterByGenre + searchFixtures + chip strip + breadcrumb pill）
 
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import * as Tooltip from '@radix-ui/react-tooltip'
 import { CatalogSidebar } from '../CatalogSidebar'
+import { CatalogItem } from '../CatalogItem'
+import { CategoryFilter } from '../CategoryFilter'
+import { getCategoryDisplayName } from '../genreLabels'
 import { useEditorStore } from '../../../stores/editorStore'
 import type { Fixture, FixtureMainGenre, FixtureSubGenre } from '../../../types/editor'
+import { useModelAvailability } from '../../../spatial/modelAvailability'
+
+vi.mock('../../../spatial/gameModels', () => ({
+  retryFixtureModel: vi.fn().mockResolvedValue(undefined),
+}))
+import { retryFixtureModel } from '../../../spatial/gameModels'
 
 // ======== 测试夹具：最小 fixture/mainGenre/subGenre 集 ========
 
@@ -74,10 +84,10 @@ const fixtures: Fixture[] = [
 
 const fixtureMap = new Map(fixtures.map((f) => [f.id, f]))
 
-function renderSidebar() {
+function renderSidebar(catalogFixtures = fixtures) {
   return render(
     <CatalogSidebar
-      fixtures={fixtures}
+      fixtures={catalogFixtures}
       mainGenres={mainGenres}
       subGenres={subGenres as unknown as FixtureSubGenre[]}
       fixtureMap={fixtureMap}
@@ -92,6 +102,10 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
       activeCategory: 'all' as unknown as never,
       // activeSubGenreId / searchActiveBeforeQuery added in plan 09-02
     } as never)
+    useModelAvailability.setState({ models: {
+      table: { status: 'idle', retryVersion: 0 },
+      lamp: { status: 'idle', retryVersion: 0 },
+    } })
   })
 
   // ======== CATL-07 ========
@@ -102,25 +116,22 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
     // 全部 chip
     expect(screen.getAllByText('全部').length).toBeGreaterThanOrEqual(1)
     // At least the two subGenre chips
-    expect(screen.getByText('チェア')).toBeTruthy()
-    expect(screen.getByText('テーブル')).toBeTruthy()
+    expect(screen.getByText('椅子')).toBeTruthy()
+    expect(screen.getByText('桌子')).toBeTruthy()
   })
 
   it('CATL-07: hides chip strip entirely when activeCategory === "all"', () => {
     useEditorStore.setState({ activeCategory: 'all' as unknown as never } as never)
     renderSidebar()
     // No subgenre chip text in DOM
-    expect(screen.queryByText('チェア')).toBeNull()
-    expect(screen.queryByText('テーブル')).toBeNull()
+    expect(screen.queryByText('椅子')).toBeNull()
+    expect(screen.queryByText('桌子')).toBeNull()
   })
 
   it('CATL-07: hides chip strip when only 1 derivable subGenre (ぬいぐるみ)', () => {
     useEditorStore.setState({ activeCategory: 29 as unknown as never } as never)
     renderSidebar()
-    // visibleSubGenres.length < 2 → hidden (UI-SPEC §3 + RESEARCH Discretion §6)
-    // Only the クマぬいぐるみ tile renders; the chip "ぬいぐるみ" must NOT appear in chip-strip role
-    // (it may still appear as a result tile label — assertion targets chip role)
-    expect(screen.queryByRole('button', { name: 'ぬいぐるみ' })).toBeNull()
+    expect(screen.queryByLabelText('子分类')).toBeNull()
   })
 
   // ======== CATL-10 ========
@@ -128,19 +139,19 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
   it('CATL-10: typing into search hides chip strip and shows breadcrumb pills with mainGenre name', () => {
     useEditorStore.setState({ activeCategory: 2 as unknown as never } as never)
     renderSidebar()
-    const search = screen.getByPlaceholderText(/家具を検索/) as HTMLInputElement
+    const search = screen.getByPlaceholderText(/搜索家具名称/) as HTMLInputElement
     fireEvent.change(search, { target: { value: 'チェア' } })
     // Chip strip gone
     expect(screen.queryByRole('button', { name: 'チェア' })).toBeNull()
     // Breadcrumb pill bears mainGenre name (一般)
-    const breadcrumbs = screen.getAllByText('一般')
+    const breadcrumbs = screen.getAllByText('常规家具')
     expect(breadcrumbs.length).toBeGreaterThanOrEqual(1)
   })
 
   it('CATL-10: clearing search restores prior activeCategory snapshot', () => {
     useEditorStore.setState({ activeCategory: 2 as unknown as never } as never)
     renderSidebar()
-    const search = screen.getByPlaceholderText(/家具を検索/) as HTMLInputElement
+    const search = screen.getByPlaceholderText(/搜索家具名称/) as HTMLInputElement
     fireEvent.change(search, { target: { value: 'チェア' } })
     fireEvent.change(search, { target: { value: '' } })
     expect(useEditorStore.getState().activeCategory).toBe(2)
@@ -148,11 +159,74 @@ describe('CatalogSidebar smoke (CATL-07/10/11)', () => {
 
   // ======== CATL-11 ========
 
-  it('CATL-11: search with no matches shows 該当する家具はありません empty state', () => {
+  it('CATL-11: search with no matches shows a clear empty state', () => {
     useEditorStore.setState({ activeCategory: 'all' as unknown as never } as never)
     renderSidebar()
-    const search = screen.getByPlaceholderText(/家具を検索/) as HTMLInputElement
+    const search = screen.getByPlaceholderText(/搜索家具名称/) as HTMLInputElement
     fireEvent.change(search, { target: { value: 'zzznever-matches-anything' } })
-    expect(screen.getByText('該当する家具はありません')).toBeTruthy()
+    expect(screen.getByText('没有找到家具')).toBeTruthy()
+  })
+
+  it('translates genre labels while keeping filtering tied to source IDs', () => {
+    const onSelect = vi.fn()
+    expect(getCategoryDisplayName('壁掛け')).toBe('壁挂')
+    expect(getCategoryDisplayName('ぬいぐるみ')).toBe('毛绒玩偶')
+    expect(getCategoryDisplayName('チェア')).toBe('椅子')
+
+    render(
+      <CategoryFilter
+        items={[{ id: 4, name: '壁掛け' }]}
+        activeId={null}
+        onSelect={onSelect}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '壁挂' }))
+    expect(onSelect).toHaveBeenCalledWith(4)
+  })
+
+  it('shows extracted geometry and schematic availability before placement', () => {
+    const catalogFixtures = [
+      fx({ id: 7, name: '原生桌' }),
+      fx({ id: -1, name: '示意桌' }),
+    ]
+    renderSidebar(catalogFixtures)
+
+    expect(screen.getByRole('button', { name: /原生桌，游戏模型 · 近似外观/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /示意桌，示意模型/ })).toBeTruthy()
+    expect(screen.getByText('示意')).toBeTruthy()
+  })
+
+  it('CatalogItem distinguishes extracted geometry from schematic geometry before placement', () => {
+    render(
+      <Tooltip.Provider>
+        <CatalogItem fixture={fx({ id: 7, name: '原生桌' })} isActive={false} />
+        <CatalogItem fixture={fx({ id: -1, name: '示意桌' })} isActive={false} />
+      </Tooltip.Provider>,
+    )
+
+    expect(screen.getByRole('button', { name: /原生桌，游戏模型 · 近似外观，可承托 · 不可叠放/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /示意桌，示意模型，空间规则数据未加载/ })).toBeTruthy()
+  })
+
+  it('CatalogItem separates thumbnail failure from model failure and retries an errored model', () => {
+    useModelAvailability.setState({ models: {
+      table: { status: 'error', retryVersion: 0 },
+      lamp: { status: 'idle', retryVersion: 0 },
+    } })
+    const { container } = render(
+      <Tooltip.Provider>
+        <CatalogItem fixture={fx({ id: 7, name: '原生桌' })} isActive={false} compact={false} />
+      </Tooltip.Provider>,
+    )
+
+    expect(screen.getByText('模型加载失败')).toBeTruthy()
+    const thumbnail = container.querySelector('img')
+    expect(thumbnail).toBeTruthy()
+    fireEvent.error(thumbnail!)
+    expect(screen.getAllByText('原生桌').length).toBeGreaterThan(1)
+    expect(screen.getByText('模型加载失败')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '重试加载原生桌模型' }))
+    expect(retryFixtureModel).toHaveBeenCalledWith(7)
   })
 })

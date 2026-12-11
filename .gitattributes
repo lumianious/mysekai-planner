@@ -1,0 +1,3 @@
+/scripts/spatial-assets/source-data/*.json text eol=lf
+/src/data/fixtureSpatialMetadata.json text eol=lf
+/src/data/snapshot/mysekaiFixtures.json text eol=lf

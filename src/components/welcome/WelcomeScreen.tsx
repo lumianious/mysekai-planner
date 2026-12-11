@@ -12,48 +12,69 @@ export function WelcomeScreen() {
   const levels = Object.entries(AREA_LEVELS) as [string, (typeof AREA_LEVELS)[AreaLevel]][]
 
   return (
-    <div className="h-screen bg-surface flex items-center justify-center">
-      <div className="flex flex-col items-center gap-8">
-        {/* 标题区 */}
+    <div
+      className="h-screen flex items-center justify-center px-4"
+      style={{
+        background: 'linear-gradient(180deg, #c8ebff 0%, #e4f4ff 48%, #d8f0b8 100%)',
+      }}
+    >
+      <div
+        className="flex flex-col items-center gap-7 p-8 rounded-[26px] max-w-lg w-full"
+        style={{
+          background: 'linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(251,246,234,0.94) 100%)',
+          border: '1px solid rgba(55, 84, 130, 0.14)',
+          boxShadow: '0 18px 40px -14px rgba(31, 53, 86, 0.25), inset 0 1px 0 rgba(255,255,255,0.95)',
+        }}
+      >
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-primary tracking-tight">
-            MySekai <span className="text-accent">区域规划器</span>
+          <span
+            className="inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-3"
+            style={{ background: '#e5f5ff', color: '#177ec2' }}
+          >
+            MySEKAI Layout Planner
+          </span>
+          <h1 className="text-3xl font-black text-ink tracking-tight">
+            MySekai <span style={{ color: '#2ea8ee' }}>空间规划器</span>
           </h1>
-          <p className="mt-2 text-sm text-muted">
-            我的世界 户外区域布局设计工具
+          <p className="mt-2 text-sm font-bold text-ink-2">
+            Project Sekai 户外区域 3D 布局设计工具
           </p>
         </div>
 
-        {/* 等级卡片网格 */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full">
           {levels.map(([key, config]) => {
             const level = Number(key) as AreaLevel
             const sizeLabel = `${config.gridSize.width}×${config.gridSize.depth}`
             return (
               <button
                 key={level}
-                className="group w-36 py-5 rounded-xl
-                  bg-surface-raised border border-default
-                  hover:border-accent hover:bg-surface-hover
-                  active:bg-surface-active
-                  cursor-pointer transition-all duration-150
-                  flex flex-col items-center gap-2"
+                type="button"
+                className="group py-4 px-3 rounded-2xl border cursor-pointer transition-all duration-150 flex flex-col items-center gap-1.5 bg-white hover:-translate-y-0.5"
+                style={{
+                  borderColor: 'rgba(55, 84, 130, 0.14)',
+                  boxShadow: '0 4px 12px -4px rgba(31, 53, 86, 0.14)',
+                }}
                 onClick={() => startEditor(level)}
               >
-                <span className="text-xl font-bold text-primary group-hover:text-accent transition-colors">
+                <span className="text-xl font-black text-ink group-hover:text-sky-deep transition-colors">
                   {config.label}
                 </span>
-                <span className="text-xs text-muted font-mono">
+                <span className="text-xs font-extrabold text-ink-2 font-mono">
                   {sizeLabel}
+                </span>
+                <span
+                  className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                  style={{ background: '#fff3d1', color: '#8a6518' }}
+                >
+                  上限 {config.putCostLimit.toLocaleString()}
                 </span>
               </button>
             )
           })}
         </div>
 
-        {/* 提示 */}
-        <p className="text-xs text-muted/60">
-          选择区域等级开始编辑
+        <p className="text-xs font-bold text-muted">
+          选择当前我的世界区域等级开始规划
         </p>
       </div>
     </div>

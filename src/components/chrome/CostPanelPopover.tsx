@@ -1,14 +1,10 @@
-// ======== 成本面板浮层（Slot C） ========
-// INPUT: useEditorStore（costPanelOpen, setCostPanelOpen, placedItems）, fixtureMap, costIndex
-// OUTPUT: 仅在 costPanelOpen=true 时挂载的浮层；包裹 CostPanel body
-// POS: src/components/chrome/CostPanelPopover.tsx — Phase 7 成本面板外壳
-
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { X } from 'lucide-react'
 import { CostPanel } from '../costs/CostPanel'
 import { useEditorStore } from '../../stores/editorStore'
 import type { Fixture } from '../../types/editor'
-import { computeMaterialTotals, type CostIndex } from '../../data/cost'
+import { computeLayoutCost, computeMaterialTotals, type CostIndex } from '../../data/cost'
+import { getPutCostLimit } from '../../data/areaLevels'
 
 interface CostPanelPopoverProps {
   fixtureMap: Map<number, Fixture>
@@ -16,126 +12,76 @@ interface CostPanelPopoverProps {
 }
 
 export function CostPanelPopover({ fixtureMap, costIndex }: CostPanelPopoverProps) {
-  const open = useEditorStore((s) => s.costPanelOpen)
-  const setOpen = useEditorStore((s) => s.setCostPanelOpen)
-  const placedItems = useEditorStore((s) => s.placedItems)
-  const inventory = useEditorStore((s) => s.inventory)
+  const open = useEditorStore((state) => state.costPanelOpen)
+  const setOpen = useEditorStore((state) => state.setCostPanelOpen)
+  const placedItems = useEditorStore((state) => state.placedItems)
+  const placedEdges = useEditorStore((state) => state.placedEdges)
+  const activeFixtureId = useEditorStore((state) => state.activeFixtureId)
+  const areaLevel = useEditorStore((state) => state.areaLevel)
 
-  // 副标题数据：材料种类数 + 仍缺数（rows.remaining > 0 即缺）
-  const subtitle = useMemo(() => {
-    if (!costIndex) return null
-    const rows = computeMaterialTotals(
-      Object.values(placedItems),
-      fixtureMap,
-      costIndex,
-      inventory,
-    )
-    const total = rows.length
-    const short = rows.filter((r) => r.remaining > 0).length
-    return { total, short }
-  }, [costIndex, placedItems, fixtureMap, inventory])
+  const current = useMemo(() => computeLayoutCost(
+    Object.values(placedItems), fixtureMap, Object.values(placedEdges),
+  ), [placedItems, placedEdges, fixtureMap])
+  const max = getPutCostLimit(areaLevel)
+  const remaining = Math.max(0, max - current)
+  const activeFixture = activeFixtureId === null ? null : fixtureMap.get(activeFixtureId) ?? null
+  const nextCost = activeFixture?.firstPutCost ?? null
+  const nextDeficit = nextCost === null ? 0 : Math.max(0, current + nextCost - max)
 
-  // ======== 入场/出场动画：先挂载 → 下一帧切到 open=true 触发 transition ========
-  // 关闭时先把 open 翻成 false，等 transition 跑完再彻底卸载
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => {
-    if (open) {
-      setMounted(true)
-    } else {
-      const t = setTimeout(() => setMounted(false), 200)
-      return () => clearTimeout(t)
-    }
-  }, [open])
+  const totalMaterials = useMemo(() => {
+    if (!costIndex) return 0
+    return computeMaterialTotals(
+      Object.values(placedItems), fixtureMap, costIndex, {}, Object.values(placedEdges),
+    ).length
+  }, [costIndex, placedItems, placedEdges, fixtureMap])
 
-  if (!mounted) return null
+  if (!open) return null
 
   return (
-    <div
+    <section
       id="cost-panel"
+      className="workspace-cost-panel"
       role="dialog"
-      aria-label="材料コスト"
-      style={{
-        width: 320,
-        height: 580,
-        background: 'linear-gradient(180deg, #ffffff, #fbf6ea)',
-        border: '1px solid var(--color-panel-edge)',
-        borderRadius: 'var(--radius-panel)',
-        boxShadow: 'var(--shadow-lg)',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-        transformOrigin: 'top right',
-        transform: open ? 'scale(1)' : 'scale(0.95)',
-        opacity: open ? 1 : 0,
-        transition: 'transform .18s ease, opacity .18s ease',
-      }}
+      aria-modal="false"
+      aria-labelledby="cost-panel-title"
     >
-      {/* ======== Header — 奶油渐变 + 关闭 X ======== */}
-      <div
-        style={{
-          padding: '16px',
-          background: 'linear-gradient(180deg, #fff8e7, #ecdfb8)',
-          borderBottom: '1px solid var(--color-tan-edge)',
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 8,
-        }}
-      >
-        <div>
-          <h3
-            style={{
-              margin: 0,
-              fontFamily: '"M PLUS Rounded 1c", system-ui, sans-serif',
-              fontWeight: 800,
-              fontSize: 16,
-              lineHeight: 1.2,
-              color: 'var(--color-ink)',
-            }}
-          >
-            材料コスト
-          </h3>
-          {subtitle && subtitle.total > 0 && (
-            <p
-              style={{
-                margin: '4px 0 0',
-                fontFamily: '"M PLUS Rounded 1c", system-ui, sans-serif',
-                fontWeight: 800,
-                fontSize: 11,
-                lineHeight: 1.3,
-                color: 'var(--color-ink-2)',
-              }}
-            >
-              {subtitle.total} 種 ・ 不足 {subtitle.short}
-            </p>
+      <header className="workspace-cost-header">
+        <div className="workspace-cost-title-group">
+          <h2 id="cost-panel-title">材料总计</h2>
+          {totalMaterials > 0 && (
+            <span className="workspace-cost-count-badge">{totalMaterials} 种</span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          aria-label="閉じる"
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 'var(--radius-chip)',
-            background: 'rgba(255,255,255,.5)',
-            border: '1px solid var(--color-panel-edge)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            color: 'var(--color-ink-2)',
-            transition: 'background .12s ease',
-          }}
-        >
+        <button type="button" onClick={() => setOpen(false)} aria-label="关闭材料需求" title="关闭材料需求">
           <X size={16} />
         </button>
-      </div>
+      </header>
 
-      {/* ======== Body — CostPanel 无壳内容 ======== */}
-      <div style={{ flex: 1, overflow: 'hidden' }}>
+      <dl className="workspace-cost-capacity" aria-label="放置容量详情">
+        <div><dt>已用</dt><dd>{current.toLocaleString()}</dd></div>
+        <div><dt>上限</dt><dd>{max.toLocaleString()}</dd></div>
+        <div><dt>剩余</dt><dd>{remaining.toLocaleString()}</dd></div>
+        {activeFixtureId !== null && (
+          <div className="workspace-cost-active-fixture">
+            <dt>当前物品成本</dt>
+            <dd>
+              {activeFixture
+                ? `${activeFixture.name} · ${nextCost === null ? '未提供' : nextCost.toLocaleString()}`
+                : '物品数据未加载'}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      {nextDeficit > 0 && (
+        <p className="workspace-cost-capacity-warning" role="status">
+          当前物品需 {nextCost?.toLocaleString()}，容量不足 {nextDeficit.toLocaleString()}。
+        </p>
+      )}
+
+      <div className="workspace-cost-body">
         <CostPanel fixtureMap={fixtureMap} costIndex={costIndex} />
       </div>
-    </div>
+    </section>
   )
 }

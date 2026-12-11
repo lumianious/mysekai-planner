@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff8e7" />
+    <title>MySEKAI · 户外空间原型</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M4 12 15 6l11 6-11 6Z" fill="#84d1d7"/><path d="M4 12v13l11 6V18Z" fill="#4dafbd"/><path d="M26 12v13l-11 6V18Z" fill="#64c0cb"/>
+          <path d="m18 22 9-5 9 5-9 5Z" fill="#f4c570"/><path d="M18 22v10l9 5V27Z" fill="#dba34f"/><path d="M36 22v10l-9 5V27Z" fill="#eab35b"/>
+        </svg>
+        <div><p class="eyebrow">MYSEKAI PLANNER</p><h1>户外空间原型</h1></div>
+        <span class="pill">空间实验</span>
+      </div>
+      <div class="header-actions"><span class="session-note">本地试作 · 刷新后重置</span><a href="../../">原版规划器 ↗</a></div>
+    </header>
+
+    <nav class="scene-bar" aria-label="示例场景">
+      <span class="section-label">试试这些布局</span>
+      <div class="scene-buttons">
+        <button data-scene="all" class="active" aria-pressed="true">综合样例</button>
+        <button data-scene="corner" aria-pressed="false">道路转角</button>
+        <button data-scene="mosaic" aria-pressed="false">彩色拼图</button>
+        <button data-scene="steps" aria-pressed="false">阶梯积木</button>
+        <button data-scene="table" aria-pressed="false">桌面摆放</button>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <aside class="palette panel" aria-labelledby="palette-title">
+        <div class="panel-title"><h2 id="palette-title">摆放道具</h2><span class="small-tag">10 种</span></div>
+        <p class="hint">选择道具，进入俯视图后点击格子放置。</p>
+        <h3>地面与边界</h3>
+        <div class="palette-grid">
+          <button data-kind="road" aria-pressed="false"><span class="sample sample-road" aria-hidden="true"></span><span>土路</span><small>2 × 2</small></button>
+          <button data-kind="fence" aria-pressed="false"><span class="sample sample-fence" aria-hidden="true"></span><span>铁艺围栏</span><small>2 × 2</small></button>
+          <button data-kind="tile-red" aria-pressed="false"><span class="sample sample-tile red" aria-hidden="true"></span><span>红色地砖</span><small>2 × 2</small></button>
+          <button data-kind="tile-white" aria-pressed="false"><span class="sample sample-tile white" aria-hidden="true"></span><span>白色地砖</span><small>2 × 2</small></button>
+        </div>
+        <h3>积木</h3>
+        <div class="palette-grid">
+          <button data-kind="block-red" aria-pressed="false"><span class="sample sample-block red" aria-hidden="true"></span><span>红色积木</span><small>1 × 1</small></button>
+          <button data-kind="block-blue" aria-pressed="false"><span class="sample sample-block blue" aria-hidden="true"></span><span>蓝色积木</span><small>1 × 1</small></button>
+          <button data-kind="block-white" aria-pressed="false"><span class="sample sample-block white" aria-hidden="true"></span><span>白色积木</span><small>1 × 1</small></button>
+          <button data-kind="block-clear" aria-pressed="false"><span class="sample sample-block clear" aria-hidden="true"></span><span>透明积木</span><small>1 × 1</small></button>
+        </div>
+        <h3>桌面组合</h3>
+        <div class="palette-grid">
+          <button data-kind="table" aria-pressed="false"><span class="sample sample-table" aria-hidden="true"></span><span>桌子</span><small>2 × 2</small></button>
+          <button data-kind="lamp" aria-pressed="false"><span class="sample sample-lamp" aria-hidden="true"></span><span>台灯</span><small>1 × 1</small></button>
+        </div>
+        <p class="palette-note">桌子和台灯已载入游戏模型，贴图映射仍待校准；其余 8 种为简化示意。</p>
+      </aside>
+
+      <section class="editor panel" aria-label="布局画布">
+        <div class="canvas-toolbar">
+          <div class="segmented" aria-label="视角">
+            <button id="view-top" aria-pressed="false"><span aria-hidden="true">▦</span> 俯视编辑</button>
+            <button id="view-angle" class="active" aria-pressed="true"><span aria-hidden="true">◇</span> 斜角预览</button>
+          </div>
+          <div class="canvas-actions">
+            <button id="undo" class="quiet" disabled title="撤销最近一次布局修改">↶ 撤销</button>
+            <button id="reset" class="quiet" title="恢复当前示例；可撤销">重置示例</button>
+          </div>
+        </div>
+        <div class="canvas-subtoolbar">
+          <div class="tool-buttons"><button id="tool-select" class="active" aria-pressed="true">选择</button><button id="tool-place" aria-pressed="false">放置</button></div>
+          <div class="frame-buttons"><button id="frame-scene">聚焦物件</button><button id="frame-board">查看场地</button></div>
+        </div>
+        <div class="viewport-wrap">
+          <div id="viewport"></div>
+          <div class="canvas-label"><span class="live-dot"></span>原模试渲染 · 贴图映射待校准</div>
+          <div class="axis-note">俯视坐标 <span>X →</span><span>Z ↓</span></div>
+        </div>
+        <div class="canvas-meta"><p id="scene-caption">综合样例</p><span id="object-count">30 个</span></div>
+        <div class="status-line"><span class="status-icon" aria-hidden="true">i</span><p id="status" role="status" aria-live="polite">选择道具后，在俯视图点击放置。</p></div>
+      </section>
+
+      <aside class="inspector panel" aria-labelledby="inspector-title">
+        <div class="panel-title"><h2 id="inspector-title">选中物件</h2><span class="small-tag">格点编辑</span></div>
+        <div class="selection-card"><h3 id="selection-name">未选择</h3><p id="selection-info">点击画布上的物件，查看它的位置与支撑关系。</p></div>
+        <div class="height-row"><span>底部高度</span><strong id="height-value">—</strong><small>世界单位</small></div>
+        <div class="inspector-section">
+          <h3>移动一格</h3>
+          <div class="move-controls">
+            <div class="compass"><button id="move-n" aria-label="向北移动一格">↑</button><button id="move-w" aria-label="向西移动一格">←</button><span aria-hidden="true">＋</span><button id="move-e" aria-label="向东移动一格">→</button><button id="move-s" aria-label="向南移动一格">↓</button></div>
+            <button id="rotate" class="rotate-control" disabled><span aria-hidden="true">↻</span>旋转 90°</button>
+          </div>
+          <p class="hint">移动或旋转底座，上面的物件会一起跟随。</p>
+        </div>
+        <div class="inspector-section">
+          <h3><label for="support-choice">放在哪个支撑面上</label></h3>
+          <select id="support-choice" disabled aria-label="支撑面"><option value="">地面</option></select>
+          <button id="apply-support" class="full-button" disabled>应用支撑面</button>
+          <div class="button-pair"><button id="raise" disabled>放上支撑</button><button id="lower" disabled>放回地面</button></div>
+          <p class="hint">只列出当前位置可用的支撑面；重叠与悬空会被阻止。</p>
+        </div>
+        <label class="checkbox-row"><input id="show-supports" type="checkbox" checked /><span>显示透明积木<small>编辑辅助，不改变实际支撑</small></span></label>
+        <button id="delete" class="delete-button" disabled>删除物件及其上方物件</button>
+        <p class="hint">误删可用「撤销」恢复。</p>
+      </aside>
+    </main>
+
+    <footer class="prototype-footer">
+      <div><span class="pill subtle">原模试渲染</span><p>桌子与台灯的形状已导入，贴图映射、光照和发光效果尚未还原；其余 8 种道具为简化示意。</p></div>
+      <details><summary>已验证的内容与边界</summary><p>桌子的支撑高度为 0.35，1×1 积木为 0.25，来自公开的游戏物件元数据。两个视角共用坐标、旋转与高度；道路和地砖仅作地面覆盖。</p><p>暂按 1 格 = 0.25 世界单位显示，并参考桌子与台灯模型的外观尺寸校准；围栏连接和游戏高度限制仍待原模验证。当前只支持完整矩形支撑面；不代表游戏的全部摆放规则。场地为 20×16 格的实验区域。</p><p>此页面不连接原版规划器的存档，刷新会回到综合样例。切换或重置示例可以撤销。</p></details>
+    </footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
