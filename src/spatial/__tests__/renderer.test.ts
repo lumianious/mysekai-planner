@@ -92,6 +92,7 @@ const FENCE_VARIANTS = [
   'default', 'short_right', 'short_left', 'short_center_up', 'short_center_down',
   'short_right_up', 'short_right_down', 'short_left_up', 'short_left_down',
 ] as const
+const FENCE_POLE_VARIANTS = FENCE_VARIANTS.filter((name) => !name.startsWith('short') && name !== 'default')
 
 function nativeFenceModel(): THREE.Group {
   const root = new THREE.Group()
@@ -180,6 +181,32 @@ function visibleVariantNames(root: THREE.Object3D): string[] {
   const visible: string[] = []
   root.traverse((node) => { if (FENCE_VARIANTS.includes(node.name as typeof FENCE_VARIANTS[number]) && node.visible) visible.push(node.name) })
   return visible.sort()
+}
+
+function visibleVariantBounds(root: THREE.Object3D, name: string): THREE.Box3[] {
+  root.updateWorldMatrix(true, true)
+  const boxes: THREE.Box3[] = []
+  root.traverse((node) => {
+    if (!(node instanceof THREE.Mesh) || node.name !== name || !node.visible) return
+    node.geometry.computeBoundingBox()
+    if (node.geometry.boundingBox) boxes.push(node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld))
+  })
+  return boxes
+}
+
+function visiblePoleSiteKeys(assemblies: THREE.Group[], boardSize: number): string[] {
+  const sites = new Set<string>()
+  for (const assembly of assemblies) {
+    for (const variant of FENCE_POLE_VARIANTS) {
+      for (const bounds of visibleVariantBounds(assembly, variant)) {
+        const center = bounds.getCenter(new THREE.Vector3())
+        const x = (center.x / 0.25) + boardSize / 2
+        const z = (center.z / 0.25) + boardSize / 2
+        sites.add(`${Math.round(x * 2)}:${Math.round(z * 2)}`)
+      }
+    }
+  }
+  return [...sites].sort()
 }
 
 function fenceAssemblies(renderer: SpatialRenderer): THREE.Group[] {
@@ -1005,6 +1032,50 @@ describe('SpatialRenderer scene previews', () => {
     expect(sceneAccess(renderer).edges.children.every((group) => group.children.some((child) => child.userData.hitTarget))).toBe(true)
   })
 
+  it.each([114, 115, 116, 117, 701, 702, 703])('projects directional return roles from real fence %i geometry', async (fixtureId) => {
+    const prototype = loadPublishedFenceModel(fixtureId)
+    loadGameModelMock.mockImplementation(async () => prototype.clone(true) as THREE.Group)
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    const incoming = edgeBetween('incoming', [5, 6], [6, 6], fixtureId)
+    const turn = edgeBetween('turn', [6, 6], [6, 7], fixtureId)
+    renderer.sync(scene([], [incoming, turn], 40), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const assemblies = fenceAssemblies(renderer)
+    const returned = assemblies.find((assembly) => assembly.userData.assemblyKind === 'return')
+    expect(returned).toBeDefined()
+    expect(returned?.userData.ownerEdgeId).toBe('incoming')
+    expect(returned?.userData.anchorX).toBe(5.5)
+    expect(returned?.userData.anchorZ).toBe(6)
+    expect(returned?.userData.activeWings).toEqual(['short_left', 'short_left_up'])
+    expect(returned?.userData.activePoles).toEqual(['left', 'left_up'])
+    expect(returned?.userData.modelLoaded).toBe(true)
+    expect(returned?.parent?.userData.instanceId).toBe('incoming')
+
+    const shortLeft = visibleVariantBounds(returned!, 'short_left')[0]
+    const shortLeftUp = visibleVariantBounds(returned!, 'short_left_up')[0]
+    expect((shortLeft.min.x / 0.25) + 20).toBeCloseTo(5.5, 2)
+    expect((shortLeft.max.x / 0.25) + 20).toBeCloseTo(6, 2)
+    expect((shortLeft.getCenter(new THREE.Vector3()).z / 0.25) + 20).toBeCloseTo(6, 2)
+    expect((shortLeftUp.min.z / 0.25) + 20).toBeCloseTo(6, 2)
+    expect((shortLeftUp.max.z / 0.25) + 20).toBeCloseTo(6.5, 2)
+    expect((shortLeftUp.getCenter(new THREE.Vector3()).x / 0.25) + 20).toBeCloseTo(6, 2)
+
+    const junction = assemblies.find((assembly) => assembly.userData.assemblyKind === 'vertex' && assembly.userData.vertexX === 6 && assembly.userData.vertexZ === 6)
+    expect(junction?.userData.activeWings).toEqual([])
+    expect(junction?.userData.activePoles).toEqual([])
+    expect(visibleVariantBounds(junction!, 'center')).toHaveLength(0)
+    const sidePole = visibleVariantBounds(returned!, 'left')[0].getCenter(new THREE.Vector3())
+    const cornerPole = visibleVariantBounds(returned!, 'left_up')[0].getCenter(new THREE.Vector3())
+    expect((sidePole.x / 0.25) + 20).toBeCloseTo(6, 2)
+    expect((sidePole.z / 0.25) + 20).toBeCloseTo(6, 2)
+    expect((cornerPole.x / 0.25) + 20).toBeCloseTo(6, 2)
+    expect((cornerPole.z / 0.25) + 20).toBeCloseTo(6.5, 2)
+    expect(cornerPole.y).toBeCloseTo(sidePole.y, 2)
+    expect(visiblePoleSiteKeys(assemblies, 40)).toEqual(['10:12', '12:12', '12:13', '12:14'])
+  })
+
   it('keeps real mixed fence styles disconnected while drawing one coincident post', async () => {
     const woodAsset = getRuntimeAsset(114)!
     const ironAsset = getRuntimeAsset(116)!
@@ -1030,13 +1101,13 @@ describe('SpatialRenderer scene previews', () => {
   })
 
   it.each([
-    { name: 'isolated', edges: [edge('solo', 5, 5)], poles: 2, defaultWings: 0, shortWings: 2 },
-    { name: 'horizontal straight', edges: [edge('left', 5, 5), edge('right', 6, 5)], poles: 2, defaultWings: 1, shortWings: 2 },
-    { name: 'vertical straight', edges: [edge('south', 5, 4, 'v'), edge('north', 5, 5, 'v')], poles: 2, defaultWings: 1, shortWings: 2 },
-    { name: 'L turn', edges: [edge('horizontal', 5, 5), edge('vertical', 6, 5, 'v')], poles: 3, defaultWings: 0, shortWings: 4 },
-    { name: 'T junction', edges: [edge('west', 5, 5), edge('east', 6, 5), edge('north', 6, 5, 'v')], poles: 4, defaultWings: 0, shortWings: 6 },
-    { name: 'cross', edges: [edge('west', 5, 5), edge('east', 6, 5), edge('south', 6, 4, 'v'), edge('north', 6, 5, 'v')], poles: 4, defaultWings: 1, shortWings: 8 },
-  ])('selects continuous native pole and wing pieces for a $name graph', async ({ edges, poles, defaultWings, shortWings }) => {
+    { name: 'isolated', edges: [edge('solo', 5, 5)], poles: 2, defaultWings: 0, shortWings: 2, directionalWings: 0 },
+    { name: 'horizontal straight', edges: [edge('left', 5, 5), edge('right', 6, 5)], poles: 2, defaultWings: 1, shortWings: 2, directionalWings: 0 },
+    { name: 'vertical straight', edges: [edge('south', 5, 4, 'v'), edge('north', 5, 5, 'v')], poles: 2, defaultWings: 1, shortWings: 2, directionalWings: 0 },
+    { name: 'L turn', edges: [edge('horizontal', 5, 5), edge('vertical', 6, 5, 'v')], poles: 2, defaultWings: 0, shortWings: 3, directionalWings: 1 },
+    { name: 'T junction', edges: [edge('west', 5, 5), edge('east', 6, 5), edge('north', 6, 5, 'v')], poles: 3, defaultWings: 0, shortWings: 4, directionalWings: 2 },
+    { name: 'cross', edges: [edge('west', 5, 5), edge('east', 6, 5), edge('south', 6, 4, 'v'), edge('north', 6, 5, 'v')], poles: 4, defaultWings: 1, shortWings: 8, directionalWings: 0 },
+  ])('selects continuous native pole and wing pieces for a $name graph', async ({ edges, poles, defaultWings, shortWings, directionalWings }) => {
     loadGameModelMock.mockImplementation(async () => nativeFenceModel())
     const host = makeHost()
     const { renderer } = createRenderer(host)
@@ -1049,7 +1120,7 @@ describe('SpatialRenderer scene previews', () => {
     expect(visibleNames.filter((name) => name === 'default')).toHaveLength(defaultWings)
     expect(visibleNames.filter((name) => name.startsWith('short_') && !name.includes('_up') && !name.includes('_down') || name.startsWith('short_center_')))
       .toHaveLength(shortWings)
-    expect(visibleNames.filter((name) => name === 'left' || name === 'right' || name.includes('right_up') || name.includes('left_up'))).toEqual([])
+    expect(visibleNames.filter((name) => /^short_(left|right)_(up|down)$/.test(name))).toHaveLength(directionalWings)
     assertEdgesHaveContinuousWings(assemblies, edges, 20)
   })
 
@@ -1069,12 +1140,76 @@ describe('SpatialRenderer scene previews', () => {
       await new Promise((resolve) => setTimeout(resolve, 0))
       const assemblies = fenceAssemblies(renderer)
       const visibleNames = assemblies.flatMap(visibleVariantNames)
-      expect(assemblies).toHaveLength(3)
-      expect(visibleNames.filter((name) => name === 'center')).toHaveLength(3)
+      expect(assemblies).toHaveLength(4)
+      expect(visibleNames.filter((name) => name === 'center')).toHaveLength(2)
       expect(visibleNames.filter((name) => name.startsWith('short_'))).toHaveLength(4)
       expect(visibleNames.filter((name) => name === 'default')).toHaveLength(0)
       assertEdgesHaveContinuousWings(assemblies, edges, 32)
+      const returned = assemblies.find((assembly) => assembly.userData.assemblyKind === 'return')
+      expect(returned?.userData.anchorX).toBeCloseTo([10.5, 9.5, 9.5, 10.5][rotation])
+      expect(returned?.userData.anchorZ).toBeCloseTo([10, 11, 10, 9][rotation])
+      expect(returned?.userData.activeWings).toEqual([
+        ['short_left', 'short_left_up'], ['short_left', 'short_left_down'],
+        ['short_right', 'short_right_down'], ['short_right', 'short_right_up'],
+      ][rotation])
+      expect(returned?.userData.activePoles).toEqual([
+        ['left', 'left_up'], ['left', 'left_down'],
+        ['right', 'right_down'], ['right', 'right_up'],
+      ][rotation])
     }
+  })
+
+  it.each([
+    {
+      name: 'north',
+      edges: [edge('west', 9, 10), edge('east', 10, 10), edge('north', 10, 10, 'v')],
+      anchor: [10, 10.5], owner: 'north',
+      wings: ['short_right', 'short_right_down', 'short_right_up'],
+      poles: ['right', 'right_down', 'right_up'],
+      sites: ['18:20', '19:20', '20:20', '20:22', '21:20', '22:20'],
+    },
+    {
+      name: 'south',
+      edges: [edge('west', 9, 10), edge('east', 10, 10), edge('south', 10, 9, 'v')],
+      anchor: [10, 9.5], owner: 'south',
+      wings: ['short_left', 'short_left_down', 'short_left_up'],
+      poles: ['left', 'left_down', 'left_up'],
+      sites: ['18:20', '19:20', '20:18', '20:20', '21:20', '22:20'],
+    },
+    {
+      name: 'east',
+      edges: [edge('north', 10, 10, 'v'), edge('south', 10, 9, 'v'), edge('east', 10, 10)],
+      anchor: [10.5, 10], owner: 'east',
+      wings: ['short_right', 'short_right_up', 'short_right_down'],
+      poles: ['right', 'right_up', 'right_down'],
+      sites: ['20:18', '20:19', '20:20', '20:21', '20:22', '22:20'],
+    },
+    {
+      name: 'west',
+      edges: [edge('north', 10, 10, 'v'), edge('south', 10, 9, 'v'), edge('west', 9, 10)],
+      anchor: [9.5, 10], owner: 'west',
+      wings: ['short_left', 'short_left_up', 'short_left_down'],
+      poles: ['left', 'left_up', 'left_down'],
+      sites: ['18:20', '20:18', '20:19', '20:20', '20:21', '20:22'],
+    },
+  ])('selects the $name T stem and its authored return roles on the published FBX', async ({ edges, anchor, owner, wings, poles, sites }) => {
+    const prototype = loadPublishedFenceModel(116)
+    loadGameModelMock.mockImplementation(async () => prototype.clone(true) as THREE.Group)
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync(scene([], edges, 40), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const assemblies = fenceAssemblies(renderer)
+    const returned = assemblies.find((assembly) => assembly.userData.assemblyKind === 'return')
+    expect(returned?.userData.anchorX).toBeCloseTo(anchor[0])
+    expect(returned?.userData.anchorZ).toBeCloseTo(anchor[1])
+    expect(returned?.userData.ownerEdgeId).toBe(owner)
+    expect(returned?.parent?.userData.instanceId).toBe(owner)
+    expect(returned?.userData.activeWings).toEqual(wings)
+    expect(returned?.userData.activePoles).toEqual(poles)
+    expect(visiblePoleSiteKeys(assemblies, 40)).toEqual(sites)
+    assertEdgesHaveContinuousWings(assemblies, edges, 40)
   })
 
   it('keeps mixed fixture IDs disconnected and deterministically deduplicates coincident posts', async () => {

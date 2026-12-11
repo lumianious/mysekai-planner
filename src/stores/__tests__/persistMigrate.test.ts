@@ -100,7 +100,7 @@ describe('persist v5 migration', () => {
         },
       },
       placedEdges: {
-        e1: { id: 'e1', fixtureId: 99, x: 3, y: 4, orientation: 'h' },
+        e1: { id: 'e1', fixtureId: 116, x: 3, y: 4, orientation: 'h' },
       },
       areaLevel: 2,
       gridSize: { width: 36, depth: 36 },
@@ -259,5 +259,79 @@ describe('persist v5 migration', () => {
     expect(state.costPanelOpen).toBe(false)
     expect(typeof state.floatbarX).toBe('number')
     expect(state.catalogTop).toBe(76)
+  })
+
+  it('quarantines an active save with non-pinned grid dimensions without normalizing its content', async () => {
+    const invalidItem = {
+      id: 'outside', fixtureId: 7, x: 35, y: 5, rotation: 0,
+      layer: 'furniture', isSystem: false, supportId: null,
+    }
+    const mod = await loadStoreWithSeed({
+      placedItems: { [invalidItem.id]: invalidItem },
+      placedEdges: {},
+      areaLevel: 1,
+      gridSize: { width: 70, depth: 70 },
+      isEditorReady: true,
+      inventory: {},
+      catalogCollapsed: false,
+      catalogTop: 76,
+      costPanelOpen: false,
+      floatbarX: 0.5,
+      activeCategory: 'all',
+    }, 5)
+    const status = await import('../../persistence/saveStatus')
+
+    expect(mod.useEditorStore.getState().placedItems).toEqual({})
+    expect(status.useSaveStatus.getState().recovery?.raw).toBe(localStorage.getItem(DESIGN_STORAGE_KEY))
+    expect(status.useSaveStatus.getState().recovery?.reason).toContain('场地尺寸与场地等级不匹配')
+    expect(JSON.parse(localStorage.getItem(DESIGN_STORAGE_KEY)!).state.placedItems.outside).toEqual(invalidItem)
+  })
+
+  it('allows an empty inactive initial save before the editor selects its pinned grid', async () => {
+    const mod = await loadStoreWithSeed({
+      placedItems: {},
+      placedEdges: {},
+      areaLevel: 1,
+      gridSize: { width: 1, depth: 1 },
+      isEditorReady: false,
+      inventory: {},
+      catalogCollapsed: false,
+      catalogTop: 76,
+      costPanelOpen: false,
+      floatbarX: 0.5,
+      activeCategory: 'all',
+    }, 5)
+    const status = await import('../../persistence/saveStatus')
+
+    expect(mod.useEditorStore.getState().isEditorReady).toBe(false)
+    expect(mod.useEditorStore.getState().gridSize).toEqual({ width: 1, depth: 1 })
+    expect(status.useSaveStatus.getState().recovery).toBeNull()
+  })
+
+  it('quarantines illegal saved item geometry without rewriting the original payload', async () => {
+    const invalidItem = {
+      id: 'outside', fixtureId: 7, x: 35, y: 5, rotation: 0,
+      layer: 'furniture', isSystem: false, supportId: null,
+    }
+    const state = {
+      placedItems: { [invalidItem.id]: invalidItem },
+      placedEdges: {},
+      areaLevel: 1,
+      gridSize: { width: 36, depth: 36 },
+      isEditorReady: true,
+      inventory: {},
+      catalogCollapsed: false,
+      catalogTop: 76,
+      costPanelOpen: false,
+      floatbarX: 0.5,
+      activeCategory: 'all',
+    }
+    const original = JSON.stringify({ state, version: 5 })
+    const mod = await loadStoreWithSeed(state, 5)
+    const status = await import('../../persistence/saveStatus')
+
+    expect(mod.useEditorStore.getState().placedItems).toEqual({})
+    expect(status.useSaveStatus.getState().recovery?.reason).toContain('超出当前场地边界')
+    expect(localStorage.getItem(DESIGN_STORAGE_KEY)).toBe(original)
   })
 })

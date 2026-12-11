@@ -35,6 +35,7 @@ import {
   type SceneDocument,
   type SpatialCommandResult,
 } from '../spatial/scene'
+import { spatialErrorMessage } from '../spatial/sceneErrors'
 import {
   createDesignStorage,
   DESIGN_STORAGE_VERSION,
@@ -239,9 +240,12 @@ function commandStateUpdate(
   state: EditorState,
   result: SpatialCommandResult,
 ): Partial<EditorState> | EditorState {
-  if (!result.ok) return state.sceneError === result.error ? state : { sceneError: result.error }
+  if (!result.ok) {
+    const message = spatialErrorMessage(result.issue ?? result.error)
+    return state.sceneError === message ? state : { sceneError: message }
+  }
   const validation = validateSceneDocument(result.document, state as SceneDocument)
-  if (!validation.valid) return { sceneError: validation.error }
+  if (!validation.valid) return { sceneError: spatialErrorMessage(validation.issue) }
   return documentStateUpdate(state, result.document)
 }
 
@@ -250,7 +254,8 @@ export function commitSceneDocument(document: SceneDocument): boolean {
   const state = useEditorStore.getState()
   const validation = validateSceneDocument(document, state as SceneDocument)
   if (!validation.valid) {
-    if (state.sceneError !== validation.error) useEditorStore.setState({ sceneError: validation.error })
+    const message = spatialErrorMessage(validation.issue)
+    if (state.sceneError !== message) useEditorStore.setState({ sceneError: message })
     return false
   }
   useEditorStore.setState((state) => documentStateUpdate(state, document))
@@ -344,7 +349,7 @@ export const useEditorStore = create<EditorState>()(
             },
           }
           const validation = validateSceneDocument(next)
-          if (!validation.valid) return { sceneError: validation.error }
+          if (!validation.valid) return { sceneError: spatialErrorMessage(validation.issue) }
           return documentStateUpdate(state, next)
         }),
 
@@ -379,7 +384,7 @@ export const useEditorStore = create<EditorState>()(
             placedItems: repositionSystemAnchors(state.placedItems, gridSize),
           }
           const validation = validateSceneDocument(next)
-          if (!validation.valid) return { sceneError: validation.error }
+          if (!validation.valid) return { sceneError: spatialErrorMessage(validation.issue) }
           return documentStateUpdate(state, next)
         }),
 
@@ -485,7 +490,7 @@ export const useEditorStore = create<EditorState>()(
         }
         const validation = validateSceneDocument(next)
         if (!validation.valid) {
-          set({ sceneError: validation.error })
+          set({ sceneError: spatialErrorMessage(validation.issue) })
           return
         }
 

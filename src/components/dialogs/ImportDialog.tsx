@@ -9,7 +9,7 @@ import { decodeBlueprint, type DecodedBlueprint } from '../../persistence/decode
 
 export function ImportDialog(props: {
   open: boolean
-  onSubmit: (decoded: DecodedBlueprint) => void
+  onSubmit: (decoded: DecodedBlueprint, originalPayload: string) => void
   onClose: () => void
 }) {
   const [value, setValue] = useState('')
@@ -22,7 +22,8 @@ export function ImportDialog(props: {
   }
 
   const handleImport = () => {
-    const trimmed = value.trim()
+    const originalPayload = value
+    const trimmed = originalPayload.trim()
     if (!trimmed) {
       setError('请粘贴蓝图代码。当前设计未更改。')
       return
@@ -43,7 +44,7 @@ export function ImportDialog(props: {
     }
     setError(null)
     setValue('')
-    props.onSubmit(decoded)
+    props.onSubmit(decoded, originalPayload)
   }
 
   return (

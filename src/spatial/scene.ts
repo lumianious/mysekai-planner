@@ -82,6 +82,7 @@ export type SpatialCommandResult =
       ok: false
       document: SceneDocument
       error: string
+      issue?: SpatialValidationIssue
       /** Optional draft for showing a rejected move/rotation/placement preview. */
       previewDocument?: SceneDocument
       affectedIds?: string[]
@@ -92,6 +93,16 @@ const RESERVED_IDS = new Set(['__proto__', 'constructor', 'prototype'])
 
 function isSafeId(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && !RESERVED_IDS.has(value)
+}
+
+function isEligibleOutdoorFence(fixtureId: number): boolean {
+  const fixture = fixtureResolver.get(fixtureId)
+  const metadata = getFixtureSpatialMetadata(fixtureId)
+  if (!fixture && !metadata) return false
+  const handleType = metadata?.mysekaiFixtureHandleType ?? fixture?.mysekaiFixtureHandleType
+  const siteType = metadata?.mysekaiSettableSiteType ?? fixture?.mysekaiSettableSiteType
+  const fixtureType = metadata?.mysekaiFixtureType ?? fixture?.mysekaiFixtureType
+  return handleType === 'fence' && siteType !== 'room' && fixtureType === 'normal'
 }
 
 let fixtureResolver = new Map<number, Fixture>(PINNED_FIXTURES.map((fixture) => [fixture.id, fixture]))
@@ -346,6 +357,23 @@ function isFullySupportedAt(
   return anchorSupportsAtLeastOneCell
 }
 
+function getPhysicalSupportIdsAt(
+  candidate: PlacedItem,
+  bottomLevel: number,
+  supportIndex: Map<string, SupportOccupant[]>,
+): Set<string> {
+  const size = getEffectiveSize(candidate)
+  const supportIds = new Set<string>()
+  for (let x = candidate.x; x < candidate.x + size.width; x += 1) {
+    for (let y = candidate.y; y < candidate.y + size.depth; y += 1) {
+      for (const entry of supportIndex.get(`${x},${y}`) ?? []) {
+        if (entry.topLevel === bottomLevel - 1) supportIds.add(entry.item.id)
+      }
+    }
+  }
+  return supportIds
+}
+
 function edgeKey(x: number, y: number, orientation: 'h' | 'v'): string {
   return `${x},${y},${orientation}`
 }
@@ -501,7 +529,9 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
       issue('invalid-edge-id', `Placed edge ${key} has an invalid id`, key)
     }
     if (byId.has(edge.id)) issue('duplicate-id', `An item and edge share id ${edge.id}`, key)
-    if (!isPositiveInteger(edge.fixtureId)) issue('invalid-edge-fixture', `Edge ${key} has an invalid fixture id`, key)
+    if (!isPositiveInteger(edge.fixtureId) || !isEligibleOutdoorFence(edge.fixtureId)) {
+      issue('invalid-edge-fixture', `Edge ${key} does not reference a known outdoor fence fixture`, key)
+    }
     if (!isNonnegativeInteger(edge.x) || !isNonnegativeInteger(edge.y) || (edge.orientation !== 'h' && edge.orientation !== 'v')) {
       issue('invalid-edge-position', `Edge ${key} has invalid coordinates or orientation`, key)
       continue
@@ -619,6 +649,22 @@ function chooseSupport(
   return eligible[0]?.id ?? null
 }
 
+function usesMultiplePhysicalSupports(document: SceneDocument, supportId: string): boolean {
+  try {
+    const bottomLevels = deriveGridBottomLevels(document.placedItems)
+    const supportIndex = buildSupportIndex(document.placedItems, bottomLevels)
+    return Object.values(document.placedItems).some((item) => {
+      if (item.supportId == null) return false
+      const bottomLevel = candidateBottomLevel(item.supportId, document.placedItems, bottomLevels)
+      if (bottomLevel === null) return false
+      const supportIds = getPhysicalSupportIdsAt(item, bottomLevel, supportIndex)
+      return supportIds.size > 1 && supportIds.has(supportId)
+    })
+  } catch {
+    return false
+  }
+}
+
 /** Returns every item that can support the candidate at its current footprint. */
 export function listEligibleSupports(
   document: SceneDocument,
@@ -643,16 +689,74 @@ export function listEligibleSupports(
   }
 }
 
+export interface EligibleSupportOption {
+  support: PlacedItem
+  x: number
+  y: number
+}
+
+/** Returns supports that admit the candidate at some legal, mask-covered position. */
+export function listEligibleSupportOptions(
+  document: SceneDocument,
+  candidate: PlacedItem,
+): EligibleSupportOption[] {
+  if (!canRestOnFixture(candidate)) return []
+
+  const excluded = new Set<string>()
+  if (Object.hasOwn(document.placedItems, candidate.id)) {
+    for (const id of getSubtreeIds(document.placedItems, candidate.id)) excluded.add(id)
+  }
+
+  try {
+    const bottomLevels = deriveGridBottomLevels(document.placedItems)
+    const supportIndex = buildSupportIndex(document.placedItems, bottomLevels, excluded)
+    const candidateSpec = getSpatialSpec(candidate.fixtureId)
+    const size = getEffectiveSize(candidate)
+    const options: EligibleSupportOption[] = []
+
+    for (const support of Object.values(document.placedItems)) {
+      if (excluded.has(support.id)) continue
+      const supportBottom = candidateBottomLevel(support.id, document.placedItems, bottomLevels)
+      if (supportBottom === null || supportBottom + candidateSpec.gridHeight > 15) continue
+
+      let placement: EligibleSupportOption | undefined
+      for (const key of getEnabledSupportCells(support)) {
+        const [supportX, supportY] = key.split(',').map(Number)
+        for (let offsetY = 0; offsetY < size.depth && !placement; offsetY += 1) {
+          for (let offsetX = 0; offsetX < size.width; offsetX += 1) {
+            const x = supportX - offsetX
+            const y = supportY - offsetY
+            const proposed = { ...candidate, x, y }
+            if (!inBounds(proposed, document.gridSize)) continue
+            if (isFullySupportedAt(proposed, supportBottom, support.id, supportIndex)) {
+              placement = { support, x, y }
+              break
+            }
+          }
+        }
+        if (placement) break
+      }
+      if (placement) options.push(placement)
+    }
+
+    return options
+  } catch {
+    return []
+  }
+}
+
 function failed(
   document: SceneDocument,
   error: string,
   previewDocument?: SceneDocument,
   affectedIds?: string[],
+  issue?: SpatialValidationIssue,
 ): SpatialCommandResult {
   return {
     ok: false,
     document,
     error,
+    ...(issue ? { issue } : {}),
     ...(previewDocument ? { previewDocument } : {}),
     ...(affectedIds ? { affectedIds } : {}),
   }
@@ -673,14 +777,15 @@ function capacityError(document: SceneDocument): string | null {
 export function validateSceneDocument(
   document: SceneDocument,
   previous?: SceneDocument,
-): { valid: true } | { valid: false; error: string } {
+): { valid: true } | { valid: false; error: string; issue: SpatialValidationIssue } {
   const spatial = validateSpatialScene(document)
   if (!spatial.valid) {
-    return { valid: false, error: spatial.errors[0]?.message ?? 'Invalid spatial scene' }
+    const issue = spatial.errors[0] ?? { code: 'invalid-scene', message: 'Invalid spatial scene' }
+    return { valid: false, error: issue.message, issue }
   }
   const capacity = capacityError(document)
   if (!capacity || isStrictSubtraction(document, previous)) return { valid: true }
-  return { valid: false, error: capacity }
+  return { valid: false, error: capacity, issue: { code: 'capacity-limit', message: capacity } }
 }
 
 /**
@@ -713,7 +818,7 @@ function commit(
   createdId?: string,
 ): SpatialCommandResult {
   const result = validateSceneDocument(next, original)
-  if (!result.valid) return failed(original, result.error, next, affectedIds)
+  if (!result.valid) return failed(original, result.error, next, affectedIds, result.issue)
   return { ok: true, document: next, affectedIds, ...(createdId ? { createdId } : {}) }
 }
 
@@ -783,6 +888,13 @@ export function executeSpatialCommand(
   if (!root) return failed(document, `Placed item ${command.id} does not exist`)
 
   if (command.type === 'remove') {
+    if (usesMultiplePhysicalSupports(document, root.id)) {
+      const error = 'Cannot remove a support used by an item bridging multiple support surfaces.'
+      return failed(document, error, undefined, undefined, {
+        code: 'shared-support-removal',
+        message: error,
+      })
+    }
     const ids = getSubtreeIds(document.placedItems, root.id)
     const systemItem = [...ids].map((id) => document.placedItems[id]).find((item) => item?.isSystem)
     if (systemItem) return failed(document, `System item ${systemItem.id} cannot be deleted`)

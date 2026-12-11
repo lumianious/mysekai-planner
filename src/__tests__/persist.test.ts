@@ -99,7 +99,7 @@ describe('PERS-01: auto-save to localStorage', () => {
     const mod = await freshStoreWithLocalStorage()
     resetStoreToDefaults(mod)
     mod.useEditorStore.getState().placeEdge({
-      fixtureId: 99,
+      fixtureId: 116,
       x: 3,
       y: 4,
       orientation: 'h',
@@ -112,7 +112,7 @@ describe('PERS-01: auto-save to localStorage', () => {
       orientation: string
     }>
     expect(edges.length).toBe(1)
-    expect(edges[0].fixtureId).toBe(99)
+    expect(edges[0].fixtureId).toBe(116)
     expect(edges[0].orientation).toBe('h')
   })
 

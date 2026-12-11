@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Fixture, PlacedEdge, PlacedItem, SceneDocument } from '../../types/editor'
 import { commitSceneDocument, useEditorStore } from '../../stores/editorStore'
-import { deriveElevations, deriveGridBottomLevels, getPlacementRuleLabel, getSpatialSpec, listEligibleSupports, registerSpatialFixtures } from '../../spatial/scene'
+import { deriveElevations, deriveGridBottomLevels, getPlacementRuleLabel, getSpatialSpec, listEligibleSupportOptions, registerSpatialFixtures, type EligibleSupportOption } from '../../spatial/scene'
 import { spatialErrorMessage } from '../../spatial/sceneErrors'
 import { destinationFields, overlappingItems, planCommand, planErase, planFence } from '../../spatial/interaction'
 import type { Destination, PreviewPlan } from '../../spatial/interaction'
@@ -42,19 +42,17 @@ function currentDestination(item: PlacedItem): Destination {
 function destinationValue(destination: Destination): string {
   return JSON.stringify(destination)
 }
-function supportOptions(document: SceneDocument, candidate: PlacedItem): PlacedItem[] {
-  return Object.values(document.placedItems).filter((support) =>
-    listEligibleSupports(document, { ...candidate, x: support.x, y: support.y }).some((eligible) => eligible.id === support.id),
-  )
+function supportOptions(document: SceneDocument, candidate: PlacedItem): EligibleSupportOption[] {
+  return listEligibleSupportOptions(document, candidate)
 }
 function DestinationSelect({ value, onChange, supports, fixtures, label, disabled = false }: {
-  value: Destination; onChange: (value: Destination) => void; supports: PlacedItem[]; fixtures: Map<number, Fixture>; label: string; disabled?: boolean
+  value: Destination; onChange: (value: Destination) => void; supports: EligibleSupportOption[]; fixtures: Map<number, Fixture>; label: string; disabled?: boolean
 }) {
   return <label className="spatial-destination">{label}<select aria-label={label} value={destinationValue(value)} disabled={disabled} onChange={(event) => onChange(JSON.parse(event.target.value) as Destination)}>
     <option value={destinationValue({ kind: 'auto' })}>自动选择承托面</option>
     <option value={destinationValue({ kind: 'ground' })}>地面</option>
-    {supports.map((support) => <option key={support.id} value={destinationValue({ kind: 'support', id: support.id })}>{fixtures.get(support.fixtureId)?.name ?? '承托物'} · ({support.x}, {support.y})</option>)}
-    {value.kind === 'support' && !supports.some((support) => support.id === value.id) && <option value={destinationValue(value)}>当前承托物（此位置不可用）</option>}
+    {supports.map(({ support }) => <option key={support.id} value={destinationValue({ kind: 'support', id: support.id })}>{fixtures.get(support.fixtureId)?.name ?? '承托物'} · ({support.x}, {support.y})</option>)}
+    {value.kind === 'support' && !supports.some(({ support }) => support.id === value.id) && <option value={destinationValue(value)}>当前承托物（此位置不可用）</option>}
   </select></label>
 }
 type EditingGesture = {
@@ -85,6 +83,7 @@ function SelectedPanel({ item, document, fixtures, close, destination, setDestin
   const fixture = fixtures.get(item.fixtureId), height = deriveElevations(document.placedItems)[item.id] ?? 0
   const gridBottom = deriveGridBottomLevels(document.placedItems)[item.id] ?? 0
   const spec = getSpatialSpec(item.fixtureId)
+  const supports = supportOptions(document, item)
   const support = item.supportId ? document.placedItems[item.supportId] : null
   return <section className="spatial-selection" aria-label="选中物品">
     <header><span>物品详情</span><button aria-label="关闭物品详情" onClick={close}>×</button></header>
@@ -94,10 +93,10 @@ function SelectedPanel({ item, document, fixtures, close, destination, setDestin
     {support && <button onClick={() => select(support.id)}>选择承托物</button>}
     <div className="spatial-selection-actions"><button onClick={rotate} disabled={item.isSystem}>旋转</button><button onClick={remove} disabled={item.isSystem}>删除</button></div>
     {item.isSystem ? <small>系统物品不可编辑。</small> : <>
-      <DestinationSelect label="移动目的地" value={destination} onChange={setDestination} supports={supportOptions(document, item)} fixtures={fixtures} />
+      <DestinationSelect label="移动目的地" value={destination} onChange={setDestination} supports={supports} fixtures={fixtures} />
       <button disabled={destination.kind !== 'support'} onClick={() => {
         if (destination.kind !== 'support') return
-        const target = document.placedItems[destination.id]
+        const target = supports.find(({ support: candidateSupport }) => candidateSupport.id === destination.id)
         if (target) { setX(String(target.x)); setY(String(target.y)); previewMove(target.x, target.y, destination) }
       }}>移到承托物上</button>
       <button disabled={destination.kind !== 'ground'} onClick={() => previewMove(Number(x), Number(y), destination)}>预览落地</button>
@@ -142,7 +141,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
     cancel()
     if (!current || !sameScene(current.base, sceneDocument())) return
     if (current.plan.ok) commitSceneDocument(current.plan.document)
-    else useEditorStore.setState({ sceneError: current.plan.error ?? 'Invalid operation' })
+    else useEditorStore.setState({ sceneError: spatialErrorMessage(current.plan.issue ?? current.plan.error ?? 'Invalid operation') })
   }
   const select = (id: string) => { cancel(); useEditorStore.getState().setSelectedItem(id); setDetailsOpen(true) }
   const rotate = (direction: 'cw' | 'ccw') => {
@@ -288,11 +287,11 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
       <span>{previewItem ? `${pending.kind === 'form' ? '移动预览' : '预览'}：${previewSupport ? fixtureMap.get(previewSupport.fixtureId)?.name ?? '承托物' : '地面'} · 网格 Y${previewGridBottom} · 可视离地 ${Number(previewHeight.toPrecision(6))} 场地单位` : `预览：${pending.plan.affectedIds.length} 个物品 / 围栏`}
         {previewItem && (pending.kind === 'hover' ? placementDestination : gestureRef.current && gestureRef.current.kind !== 'pan' ? gestureRef.current.destination : moveDestination).kind === 'auto' && ' · 自动选择'}
         {pending.plan.affectedIds.length > 1 && ` · 影响 ${pending.plan.affectedIds.length} 个物品 / 围栏`}
-        {!pending.plan.ok && <strong> · {spatialErrorMessage(pending.plan.error ?? '')} 此次操作不会保存。</strong>}
+        {!pending.plan.ok && <strong> · {spatialErrorMessage(pending.plan.issue ?? pending.plan.error ?? '')} 此次操作不会保存。</strong>}
       </span>
       {pending.kind === 'form' && <><button disabled={!pending.plan.ok} onClick={commitPending}>确认移动</button><button onClick={cancel}>取消移动</button></>}
     </div>}
-    {(error || (assetError && failedModels)) && <div className="spatial-error" role="alert">{error ? spatialErrorMessage(error) : '模型加载失败，暂显示占位体。请在目录或物品详情中重试。'}<button aria-label="关闭提示" onClick={() => { useEditorStore.setState({ sceneError: null }); setAssetError(null) }}>×</button></div>}
+    {(error || (assetError && failedModels)) && <div className="spatial-error" role="alert">{error ?? '模型加载失败，暂显示占位体。请在目录或物品详情中重试。'}<button aria-label="关闭提示" onClick={() => { useEditorStore.setState({ sceneError: null }); setAssetError(null) }}>×</button></div>}
     <div className="spatial-canvas-body">
       <div className="spatial-stage" ref={hostRef} aria-label="规划画布" data-pixels-per-cell={camera?.pixelsPerCell} data-camera-target={camera?.target.join(',')} data-view={camera?.view}
         onContextMenu={(event) => event.preventDefault()}

@@ -1,6 +1,25 @@
+import type { SpatialValidationIssue } from './scene'
+
+const ISSUE_GUIDANCE: Record<string, string> = {
+  unsupported: '该物品不能直接放在户外地面，请选择有效承托物，或改放其他物品。',
+  'not-a-put-target': '该物品不能叠放在其他家具上。请改为地面放置，或选择允许叠放的物品。',
+  'not-a-put-base': '目标家具没有可用承托面。请选择带有效承托格的家具。',
+  'unsupported-relation': '该物品没有完全落在有效承托格上。请调整位置或旋转，或选择地面。',
+  'underlay-support': '地面铺设物品必须直接放在地面，请选择地面目的地。',
+  'site-height-limit': '叠放后的家具超出户外场地 Y=0–14 的可用高度，请降低叠放层数或改为地面放置。',
+  'shared-support-removal': '该承托物还支撑着跨越多个承托面的物品。请先移动或删除跨越物品，再移除承托物。',
+  'invalid-edge-fixture': '该物品不是可用于户外围栏的已知围栏，请重新选择围栏目录项。',
+  'grid-size-mismatch': '保存的场地尺寸与场地等级不匹配。请恢复原始保存或备份后开始新设计。',
+}
+
 /** Human-readable Chinese guidance for rejected placement and saved-scene rules. */
-export function spatialErrorMessage(error: string): string {
-  const message = error.toLowerCase()
+export function spatialErrorMessage(error: string | SpatialValidationIssue): string {
+  if (typeof error !== 'string') {
+    const guidance = ISSUE_GUIDANCE[error.code]
+    if (guidance) return guidance
+  }
+
+  const message = (typeof error === 'string' ? error : error.message).toLowerCase()
   if (/capacity|putcost|placement cost|容量不足|放置容量/.test(message)) {
     return '放置容量不足，请删除物品或提高场地等级。'
   }
@@ -38,6 +57,9 @@ export function spatialErrorMessage(error: string): string {
     return '物品占地或场地网格数据无效，请检查设计文件或重新选择场地。'
   }
   if (/coordinates|position|rotation|invalid id|duplicate id|does not exist|already exists/.test(message)) {
+    if (/coordinates must be nonnegative integers/.test(message)) {
+      return '坐标必须为不小于 0 的整数。'
+    }
     return '物品位置或标识无效。请重新选择位置后再试。'
   }
   return '无法完成此操作。场景内容和撤销记录均未更改，请调整位置或承托关系后重试。'

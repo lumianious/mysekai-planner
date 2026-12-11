@@ -11,23 +11,53 @@ import { ImportConfirmDialog } from '../dialogs/ImportConfirmDialog'
 import { applyBlueprint } from '../../persistence/applyBlueprint'
 import type { DecodedBlueprint } from '../../persistence/decodeBlueprint'
 
+interface PendingImport {
+  decoded: DecodedBlueprint
+  originalPayload: string
+}
+
+function downloadText(filename: string, text: string): void {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
 export function ImportButton() {
   const [pasteOpen, setPasteOpen] = useState(false)
-  const [pending, setPending] = useState<DecodedBlueprint | null>(null)
+  const [pending, setPending] = useState<PendingImport | null>(null)
+  const [rejection, setRejection] = useState<string | null>(null)
 
-  const handleSubmit = (decoded: DecodedBlueprint) => {
+  const handleSubmit = (decoded: DecodedBlueprint, originalPayload: string) => {
     // D-07 语义收紧：始终弹确认（包括空设计）——用户明确要求一致性
     setPasteOpen(false)
-    setPending(decoded)
+    setPending({ decoded, originalPayload })
+    setRejection(null)
   }
 
   const handleConfirm = () => {
-    if (pending) applyBlueprint(pending)
+    if (!pending) return
+    const result = applyBlueprint(pending.decoded)
+    if (!result.ok) {
+      setRejection(result.error)
+      return
+    }
     setPending(null)
+    setRejection(null)
   }
 
   const handleCancel = () => {
     setPending(null)
+    setRejection(null)
+  }
+
+  const downloadPending = () => {
+    if (pending) downloadText('mysekai-import-original.txt', pending.originalPayload)
   }
 
   return (
@@ -47,6 +77,8 @@ export function ImportButton() {
         open={pending !== null}
         onConfirm={handleConfirm}
         onCancel={handleCancel}
+        error={rejection}
+        onDownload={pending ? downloadPending : undefined}
       />
     </>
   )

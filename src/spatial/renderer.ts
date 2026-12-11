@@ -210,10 +210,12 @@ interface FenceVertexDraft {
   z: number
   edgeIds: Set<string>
   directions: Set<FenceDirection>
+  edgesByDirection: Map<FenceDirection, Set<PlacedEdge>>
 }
 
 interface FenceVertexAssembly {
   key: string
+  kind: 'vertex' | 'return'
   fixtureId: number
   x: number
   z: number
@@ -223,16 +225,37 @@ interface FenceVertexAssembly {
   connections: Record<NativeFenceDirection, boolean>
   centerPole: boolean
   wings: string[]
+  poleVariants: string[]
 }
 
 const FENCE_POLE_VARIANTS = ['center', 'center_up', 'center_down', 'right', 'right_up', 'right_down', 'left', 'left_up', 'left_down']
 const FENCE_WING_VARIANTS = ['default', 'short_right', 'short_left', 'short_center_up', 'short_center_down', 'short_right_up', 'short_right_down', 'short_left_up', 'short_left_down']
 const FENCE_TEMPLATE_NODES = ['mdl_pole_center', 'mdl_wing_long', 'mdl_wing_short']
 
+function getFenceBoundsInRoot(object: THREE.Object3D, rootInverse: THREE.Matrix4): THREE.Box3 {
+  const bounds = new THREE.Box3()
+  const corner = new THREE.Vector3()
+  object.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return
+    if (!node.geometry.boundingBox) node.geometry.computeBoundingBox()
+    const geometryBounds = node.geometry.boundingBox
+    if (!geometryBounds) return
+    const relativeMatrix = rootInverse.clone().multiply(node.matrixWorld)
+    for (const x of [geometryBounds.min.x, geometryBounds.max.x]) {
+      for (const y of [geometryBounds.min.y, geometryBounds.max.y]) {
+        for (const z of [geometryBounds.min.z, geometryBounds.max.z]) {
+          bounds.expandByPoint(corner.set(x, y, z).applyMatrix4(relativeMatrix))
+        }
+      }
+    }
+  })
+  return bounds
+}
+
 function fitFenceWing(model: THREE.Object3D, name: string, axis: number, rootInverse: THREE.Matrix4): void {
   const variant = model.getObjectByName(name)
   if (!variant) return
-  const bounds = new THREE.Box3().setFromObject(variant).applyMatrix4(rootInverse)
+  const bounds = getFenceBoundsInRoot(variant, rootInverse)
   const sourceMin = bounds.min.getComponent(axis)
   const sourceMax = bounds.max.getComponent(axis)
   if (sourceMax - sourceMin < 1e-6) return
@@ -278,19 +301,133 @@ function fitFenceWingsToEditorSpans(model: THREE.Object3D): void {
     Math.abs(axis.dot(worldNorth)) > Math.abs(axes[best].dot(worldNorth)) ? index : best, 0)
   for (const name of ['default', 'short_right', 'short_left']) fitFenceWing(model, name, 0, rootInverse)
   for (const name of ['short_center_up', 'short_center_down']) fitFenceWing(model, name, northAxis, rootInverse)
+  for (const name of ['short_right_up', 'short_right_down', 'short_left_up', 'short_left_down']) {
+    fitFenceWing(model, name, northAxis, rootInverse)
+  }
+
+  const poleOffsets: Record<string, readonly [number, number]> = {
+    center: [0, 0], center_up: [0, 1], center_down: [0, -1],
+    right: [-1, 0], right_up: [-1, 1], right_down: [-1, -1],
+    left: [1, 0], left_up: [1, 1], left_down: [1, -1],
+  }
+  const northSign = Math.sign(rootAxes[northAxis].dot(worldNorth)) || 1
+  for (const name of FENCE_POLE_VARIANTS) {
+    const variant = model.getObjectByName(name)
+    const target = poleOffsets[name]
+    if (!variant || !target) continue
+    const bounds = getFenceBoundsInRoot(variant, rootInverse)
+    const center = bounds.getCenter(new THREE.Vector3())
+    const delta = new THREE.Vector3()
+    delta.x = target[0] * WORLD_UNIT - center.x
+    delta.setComponent(northAxis, target[1] * northSign * WORLD_UNIT - center.getComponent(northAxis))
+    if (delta.lengthSq() < 1e-12 || !variant.parent) continue
+    const rootShift = new THREE.Matrix4().makeTranslation(delta.x, delta.y, delta.z)
+    const rootToVariant = rootInverse.clone().multiply(variant.matrixWorld)
+    const desiredWorld = model.matrixWorld.clone().multiply(rootShift).multiply(rootToVariant)
+    const localMatrix = variant.parent.matrixWorld.clone().invert().multiply(desiredWorld)
+    localMatrix.decompose(variant.position, variant.quaternion, variant.scale)
+    variant.matrixAutoUpdate = true
+    variant.updateMatrix()
+    model.updateMatrixWorld(true)
+  }
 }
 
 function fenceVertexKey(fixtureId: number, x: number, z: number): string { return `${fixtureId}:${x}:${z}` }
 
 function compareIds(a: string, b: string): number { return a < b ? -1 : a > b ? 1 : 0 }
 
+const FENCE_DIRECTIONS: readonly FenceDirection[] = ['east', 'west', 'north', 'south']
+const FENCE_DIRECTION_STEPS: Record<FenceDirection, readonly [number, number]> = {
+  east: [1, 0], west: [-1, 0], north: [0, 1], south: [0, -1],
+}
+const FENCE_OPPOSITE_DIRECTION: Record<FenceDirection, FenceDirection> = {
+  east: 'west', west: 'east', north: 'south', south: 'north',
+}
+
+function getReturnDirection(vertex: FenceVertexDraft): FenceDirection | null {
+  const directions = [...vertex.directions]
+  if (directions.length === 2) {
+    const horizontal = directions.filter((direction) => direction === 'east' || direction === 'west')
+    const vertical = directions.filter((direction) => direction === 'north' || direction === 'south')
+    return horizontal.length === 1 && vertical.length === 1 ? horizontal[0] : null
+  }
+  if (directions.length === 3) {
+    const stem = directions.filter((direction) => !vertex.directions.has(FENCE_OPPOSITE_DIRECTION[direction]))
+    return stem.length === 1 ? stem[0] : null
+  }
+  return null
+}
+
+function getFenceLocalAxes(rotationY: number): { x: [number, number]; z: [number, number] } {
+  return rotationY === 0 ? { x: [1, 0], z: [0, 1] } : { x: [0, 1], z: [-1, 0] }
+}
+
+function dot2(a: readonly [number, number], b: readonly [number, number]): number { return a[0] * b[0] + a[1] * b[1] }
+
+function makeFenceReturnAssembly(vertex: FenceVertexDraft, direction: FenceDirection): FenceVertexAssembly | null {
+  const incomingEdges = [...(vertex.edgesByDirection.get(direction) ?? [])].sort((a, b) => compareIds(a.id, b.id))
+  const incoming = incomingEdges[0]
+  if (!incoming) return null
+
+  const [dx, dz] = FENCE_DIRECTION_STEPS[direction]
+  const rotationY = direction === 'east' || direction === 'west' ? 0 : -Math.PI / 2
+  const axes = getFenceLocalAxes(rotationY)
+  const midpointToJunction: [number, number] = [-dx, -dz]
+  const stemSide = dot2(midpointToJunction, axes.x) > 0 ? 'left' : 'right'
+  const branches = [...vertex.directions]
+    .filter((candidate) => candidate !== direction && candidate !== FENCE_OPPOSITE_DIRECTION[direction])
+    .sort((a, b) => FENCE_DIRECTIONS.indexOf(a) - FENCE_DIRECTIONS.indexOf(b))
+  const wings = [stemSide === 'left' ? 'short_left' : 'short_right']
+  const poleVariants = [stemSide]
+  for (const branch of branches) {
+    const localSide = dot2(FENCE_DIRECTION_STEPS[branch], axes.z) > 0 ? 'up' : 'down'
+    wings.push(`short_${stemSide}_${localSide}`)
+    poleVariants.push(`${stemSide}_${localSide}`)
+  }
+
+  const edgeIds = [...new Set(branches.concat(direction).flatMap((branch) => [...(vertex.edgesByDirection.get(branch) ?? [])].map((edge) => edge.id)))].sort(compareIds)
+  return {
+    key: `${vertex.key}:return:${incoming.id}`,
+    kind: 'return',
+    fixtureId: vertex.fixtureId,
+    x: vertex.x + dx / 2,
+    z: vertex.z + dz / 2,
+    ownerEdgeId: incoming.id,
+    edgeIds,
+    rotationY,
+    connections: { R: false, L: false, U: false, D: false },
+    centerPole: false,
+    wings,
+    poleVariants,
+  }
+}
+
+function fencePolePosition(assembly: FenceVertexAssembly, variant: string): string {
+  const offsets: Record<string, readonly [number, number]> = {
+    center: [0, 0], center_up: [0, 0.5], center_down: [0, -0.5],
+    right: [-0.5, 0], right_up: [-0.5, 0.5], right_down: [-0.5, -0.5],
+    left: [0.5, 0], left_up: [0.5, 0.5], left_down: [0.5, -0.5],
+  }
+  const [localX, localZ] = offsets[variant] ?? [0, 0]
+  const { x, z } = getFenceLocalAxes(assembly.rotationY)
+  const worldX = assembly.x + localX * x[0] + localZ * z[0]
+  const worldZ = assembly.z + localX * x[1] + localZ * z[1]
+  return `${Math.round(worldX * 2)}:${Math.round(worldZ * 2)}`
+}
+
 function buildFenceVertexAssemblies(document: SceneDocument): FenceVertexAssembly[] {
   const vertices = new Map<string, FenceVertexDraft>()
   const addEndpoint = (edge: PlacedEdge, x: number, z: number, direction: FenceDirection) => {
     const key = fenceVertexKey(edge.fixtureId, x, z)
-    const vertex = vertices.get(key) ?? { key, fixtureId: edge.fixtureId, x, z, edgeIds: new Set<string>(), directions: new Set<FenceDirection>() }
+    const vertex = vertices.get(key) ?? {
+      key, fixtureId: edge.fixtureId, x, z, edgeIds: new Set<string>(),
+      directions: new Set<FenceDirection>(), edgesByDirection: new Map<FenceDirection, Set<PlacedEdge>>(),
+    }
     vertex.edgeIds.add(edge.id)
     vertex.directions.add(direction)
+    const edges = vertex.edgesByDirection.get(direction) ?? new Set<PlacedEdge>()
+    edges.add(edge)
+    vertex.edgesByDirection.set(direction, edges)
     vertices.set(key, vertex)
   }
 
@@ -333,25 +470,39 @@ function buildFenceVertexAssemblies(document: SceneDocument): FenceVertexAssembl
     return {
       key: vertex.key, fixtureId: vertex.fixtureId, x: vertex.x, z: vertex.z,
       ownerEdgeId: [...vertex.edgeIds].sort(compareIds)[0], edgeIds: [...vertex.edgeIds].sort(compareIds),
-      rotationY, connections, centerPole, wings,
+      kind: 'vertex', rotationY, connections, centerPole, wings,
+      poleVariants: centerPole ? ['center'] : [],
     }
   })
 
-  // Distinct styles do not connect, but coincident center posts should still
-  // render once. The lowest fixture ID, then stable edge ID, owns the post.
-  const atVertex = new Map<string, FenceVertexAssembly[]>()
-  for (const assembly of assemblies) {
-    const key = `${assembly.x}:${assembly.z}`
-    const group = atVertex.get(key) ?? []
-    group.push(assembly)
-    atVertex.set(key, group)
+  const byKey = new Map(assemblies.map((assembly) => [assembly.key, assembly]))
+  for (const vertex of vertices.values()) {
+    const direction = getReturnDirection(vertex)
+    if (!direction) continue
+    const assembly = byKey.get(vertex.key)
+    const returned = makeFenceReturnAssembly(vertex, direction)
+    if (!assembly || !returned) continue
+    assembly.centerPole = false
+    assembly.wings = []
+    assembly.poleVariants = []
+    assemblies.push(returned)
   }
-  for (const group of atVertex.values()) {
-    const owner = group.filter((assembly) => assembly.centerPole)
-      .sort((a, b) => a.fixtureId - b.fixtureId || compareIds(a.ownerEdgeId, b.ownerEdgeId))[0]
-    for (const assembly of group) assembly.centerPole = assembly === owner
+
+  // Different styles and return assemblies can share a physical pole site.
+  // The lowest fixture ID, then stable edge and assembly keys own each site.
+  const poleOwners = new Map<string, string>()
+  const poleCandidates = assemblies.slice().sort((a, b) =>
+    a.fixtureId - b.fixtureId || compareIds(a.ownerEdgeId, b.ownerEdgeId) || compareIds(a.key, b.key))
+  for (const assembly of poleCandidates) {
+    assembly.poleVariants = assembly.poleVariants.filter((variant) => {
+      const key = fencePolePosition(assembly, variant)
+      if (poleOwners.has(key)) return false
+      poleOwners.set(key, assembly.key)
+      return true
+    })
+    assembly.centerPole = assembly.poleVariants.includes('center')
   }
-  return assemblies.sort((a, b) => a.fixtureId - b.fixtureId || a.x - b.x || a.z - b.z)
+  return assemblies.sort((a, b) => a.fixtureId - b.fixtureId || a.x - b.x || a.z - b.z || compareIds(a.key, b.key))
 }
 
 export interface SpatialHit { x: number; y: number; id: string | null }
@@ -1171,12 +1322,16 @@ export class SpatialRenderer {
       if (!ownerGroup) continue
       const vertexGroup = new THREE.Group()
       vertexGroup.userData.fenceVertexKey = assembly.key
+      vertexGroup.userData.assemblyKind = assembly.kind
       vertexGroup.userData.fenceFixtureId = assembly.fixtureId
       vertexGroup.userData.vertexX = assembly.x
       vertexGroup.userData.vertexZ = assembly.z
+      vertexGroup.userData.anchorX = assembly.x
+      vertexGroup.userData.anchorZ = assembly.z
       vertexGroup.userData.ownerEdgeId = assembly.ownerEdgeId
       vertexGroup.userData.fenceConnections = { ...assembly.connections }
       vertexGroup.userData.activeWings = [...assembly.wings]
+      vertexGroup.userData.activePoles = [...assembly.poleVariants]
       vertexGroup.position.set(
         (assembly.x - this.document.gridSize.width / 2) * WORLD_UNIT,
         0,
@@ -1198,7 +1353,7 @@ export class SpatialRenderer {
           ...FENCE_WING_VARIANTS.map((name) => [name, false] as [string, boolean]),
           ...FENCE_TEMPLATE_NODES.map((name) => [name, false] as [string, boolean]),
         ])
-        visibility.set('center', assembly.centerPole)
+        for (const pole of assembly.poleVariants) visibility.set(pole, true)
         for (const wing of assembly.wings) visibility.set(wing, true)
         model.traverse((node) => {
           const visible = visibility.get(node.name)
@@ -1206,6 +1361,7 @@ export class SpatialRenderer {
         })
         model.userData.fenceConnections = { ...assembly.connections }
         model.userData.fenceWings = [...assembly.wings]
+        model.userData.fencePoles = [...assembly.poleVariants]
         vertexGroup.add(model)
         vertexGroup.userData.modelLoaded = true
         for (const edgeId of assembly.edgeIds) {

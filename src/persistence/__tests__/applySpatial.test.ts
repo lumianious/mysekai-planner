@@ -34,11 +34,12 @@ describe('apply spatial blueprint', () => {
     const before = useEditorStore.getState(), future = useEditorStore.temporal.getState().futureStates
     registerSpatialFixtures(new Map([[7, { ...fixture, firstPutCost: 10001 }]]))
     const table: PlacedItem = { id: 'over-capacity', fixtureId: 7, x: 2, y: 2, rotation: 0, layer: 'furniture', isSystem: false }
-    applyBlueprint({ placedItems: { [table.id]: table }, placedEdges: {}, areaLevel: 1, sourceVersion: 2 })
+    const result = applyBlueprint({ placedItems: { [table.id]: table }, placedEdges: {}, areaLevel: 1, sourceVersion: 2 })
+    expect(result).toMatchObject({ ok: false, issue: { code: 'capacity-limit' } })
     expect(useEditorStore.getState().placedItems).toBe(before.placedItems)
     expect(useEditorStore.getState().inventory).toBe(before.inventory)
+    expect(useEditorStore.getState().sceneError).toBe(before.sceneError)
     expect(useEditorStore.temporal.getState().futureStates).toBe(future)
-    expect(useEditorStore.getState().sceneError).toMatch(/容量不足/)
     registerSpatialFixtures(new Map(PINNED_FIXTURES.map((entry) => [entry.id, entry])))
   })
   it('imports a validated support graph with stable ids and clears history', () => {
@@ -73,9 +74,28 @@ describe('apply spatial blueprint', () => {
       id: 'lamp-id', fixtureId: 15, x: 4, y: 2, rotation: 0, supportId: table.id, layer: 'furniture', isSystem: false,
     }
 
-    applyBlueprint(blueprint({ [table.id]: table, [lamp.id]: lamp }))
+    const result = applyBlueprint(blueprint({ [table.id]: table, [lamp.id]: lamp }))
 
+    expect(result).toMatchObject({ ok: false, issue: { code: 'unsupported-relation' } })
     expect(useEditorStore.getState().placedItems).toBe(previous)
-    expect(useEditorStore.getState().sceneError).toMatch(/supported under every occupied cell/)
+    expect(useEditorStore.getState().sceneError).toBeNull()
+  })
+
+  it('rejects imported edges whose fixture is not an outdoor fence without changing the scene', () => {
+    const existing = { id: 'existing-id', fixtureId: 6, x: 10, y: 10, rotation: 0 as const, layer: 'furniture' as const, isSystem: false }
+    useEditorStore.setState({ placedItems: { [existing.id]: existing } })
+    const before = useEditorStore.getState()
+    const past = useEditorStore.temporal.getState().pastStates
+    const result = applyBlueprint({
+      placedItems: {},
+      placedEdges: { edge: { id: 'edge', fixtureId: 7, x: 0, y: 0, orientation: 'h' } },
+      areaLevel: 1,
+      sourceVersion: 2,
+    })
+
+    expect(result).toMatchObject({ ok: false, issue: { code: 'invalid-edge-fixture' } })
+    expect(useEditorStore.getState().placedItems).toBe(before.placedItems)
+    expect(useEditorStore.getState().placedEdges).toBe(before.placedEdges)
+    expect(useEditorStore.temporal.getState().pastStates).toBe(past)
   })
 })

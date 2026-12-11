@@ -52,7 +52,7 @@ describe('spatial editor store', () => {
     expect(future).toHaveLength(1)
 
     useEditorStore.getState().moveItem(id, -1, 5)
-    expect(useEditorStore.getState().sceneError).toMatch(/nonnegative integers/)
+    expect(useEditorStore.getState().sceneError).toContain('不小于 0 的整数')
     useEditorStore.getState().moveItem(id, 5, 5)
 
     expect(useEditorStore.getState().sceneError).toBeNull()
@@ -79,7 +79,7 @@ describe('spatial editor store', () => {
     await pause()
 
     expect(useEditorStore.getState().placedItems).toBe(before)
-    expect(useEditorStore.getState().sceneError).toMatch(/outside the grid/)
+    expect(useEditorStore.getState().sceneError).toContain('超出当前场地边界')
     expect(useEditorStore.temporal.getState().pastStates).toHaveLength(historyLength)
   })
 
@@ -98,6 +98,37 @@ describe('spatial editor store', () => {
     expect(useEditorStore.getState().placedItems[lampId].supportId).toBe(tableId)
     useEditorStore.temporal.getState().redo()
     expect(useEditorStore.getState().placedItems).toEqual({})
+  })
+
+  it('rejects removal of either base beneath a bridging child without changing hierarchy or history', async () => {
+    const store = useEditorStore.getState()
+    store.placeItem({ fixtureId: 595, x: 5, y: 5, rotation: 0, layer: 'furniture', isSystem: false })
+    store.placeItem({ fixtureId: 595, x: 6, y: 5, rotation: 0, layer: 'furniture', isSystem: false })
+    const leftId = Object.values(useEditorStore.getState().placedItems).find((item) => item.x === 5)?.id
+    const rightId = Object.values(useEditorStore.getState().placedItems).find((item) => item.x === 6)?.id
+    expect(leftId).toBeDefined()
+    expect(rightId).toBeDefined()
+    store.placeItem({ fixtureId: 183, x: 5, y: 5, rotation: 0, supportId: leftId, layer: 'furniture', isSystem: false })
+    const bridgeId = Object.values(useEditorStore.getState().placedItems).find((item) => item.fixtureId === 183)?.id
+    expect(bridgeId).toBeDefined()
+
+    store.placeItem({ fixtureId: 7, x: 20, y: 20, rotation: 0, layer: 'furniture', isSystem: false })
+    await pause()
+    useEditorStore.temporal.getState().undo()
+    await pause()
+    const beforeItems = useEditorStore.getState().placedItems
+    const past = useEditorStore.temporal.getState().pastStates
+    const future = useEditorStore.temporal.getState().futureStates
+    expect(future).toHaveLength(1)
+
+    for (const id of [leftId!, rightId!]) {
+      useEditorStore.getState().removeItem(id)
+      expect(useEditorStore.getState().placedItems).toBe(beforeItems)
+      expect(useEditorStore.getState().placedItems[bridgeId!].supportId).toBe(leftId)
+      expect(useEditorStore.temporal.getState().pastStates).toBe(past)
+      expect(useEditorStore.temporal.getState().futureStates).toBe(future)
+      expect(useEditorStore.getState().sceneError).toContain('跨越多个承托面')
+    }
   })
 
   it('records area level and grid dimensions together in history', async () => {
@@ -258,7 +289,7 @@ describe('spatial editor store', () => {
     await pause()
 
     expect(useEditorStore.getState().placedItems).toBe(before)
-    expect(useEditorStore.getState().sceneError).toMatch(/System item/)
+    expect(useEditorStore.getState().sceneError).toContain('系统物品')
     expect(useEditorStore.temporal.getState().pastStates).toHaveLength(historyLength)
   })
 
@@ -307,7 +338,7 @@ describe('spatial editor store', () => {
     const future = useEditorStore.temporal.getState().futureStates
     expect(commitSceneDocument({ ...valid, placedItems: { prepared: { ...item, x: 99 } } })).toBe(false)
     expect(useEditorStore.getState().placedItems).toBe(beforeItems)
-    expect(useEditorStore.getState().sceneError).toMatch(/outside the grid/)
+    expect(useEditorStore.getState().sceneError).toContain('超出当前场地边界')
     expect(useEditorStore.temporal.getState().futureStates).toBe(future)
     useEditorStore.temporal.getState().redo()
     expect(useEditorStore.getState().placedItems.prepared).toEqual(item)
@@ -332,7 +363,7 @@ describe('spatial editor store', () => {
     expect(useEditorStore.getState()).toMatchObject({ areaLevel: 5, gridSize: { width: 100, depth: 100 } })
     expect(useEditorStore.getState().placedItems).toBe(beforeItems)
     expect(useEditorStore.getState().placedEdges).toBe(beforeEdges)
-    expect(useEditorStore.getState().sceneError).toMatch(/outside the grid/)
+    expect(useEditorStore.getState().sceneError).toContain('超出当前场地边界')
     expect(useEditorStore.temporal.getState().futureStates).toBe(future)
     useEditorStore.temporal.getState().redo()
     expect(Object.keys(useEditorStore.getState().placedItems)).toHaveLength(4)
@@ -367,6 +398,19 @@ describe('spatial editor store', () => {
 
     expect(useEditorStore.getState().placedEdges).toBe(beforeEdges)
     expect(useEditorStore.getState().sceneError).toMatch(/容量不足/)
+  })
+
+  it('rejects normal and unknown fixture IDs from interactive fence placement', () => {
+    const beforeEdges = useEditorStore.getState().placedEdges
+    const past = useEditorStore.temporal.getState().pastStates
+
+    for (const fixtureId of [7, 999999]) {
+      useEditorStore.getState().placeEdge({ fixtureId, x: 0, y: 0, orientation: 'h' })
+      expect(useEditorStore.getState().placedEdges).toBe(beforeEdges)
+      expect(useEditorStore.getState().sceneError).toContain('可用于户外围栏')
+    }
+
+    expect(useEditorStore.temporal.getState().pastStates).toBe(past)
   })
 
   it('preserves selected edge IDs across document commits and clears them on edge removal', () => {

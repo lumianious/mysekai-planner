@@ -5,6 +5,7 @@ import {
   getSpatialSpec,
   validateSceneDocument,
   type SpatialCommand,
+  type SpatialValidationIssue,
 } from './scene'
 
 export type Destination =
@@ -31,6 +32,7 @@ export interface PreviewPlan {
   document: SceneDocument
   affectedIds: string[]
   error?: string
+  issue?: SpatialValidationIssue
   rootId?: string
 }
 
@@ -69,12 +71,14 @@ function invalidPlan(
   document: SceneDocument,
   error: string,
   rootId?: string,
+  issue?: SpatialValidationIssue,
 ): PreviewPlan {
   return {
     ok: false,
     document,
     affectedIds: changedIds(base, document),
     error,
+    ...(issue ? { issue } : {}),
     ...(rootId ? { rootId } : {}),
   }
 }
@@ -108,6 +112,7 @@ export function planCommand(base: SceneDocument, command: SpatialCommand): Previ
     document,
     affectedIds,
     ...(result.ok ? {} : { error: result.error }),
+    ...(!result.ok && result.issue ? { issue: result.issue } : {}),
     ...(rootId ? { rootId } : {}),
   }
 }
@@ -174,7 +179,7 @@ export function planFence(
 
   const document = { ...base, placedEdges }
   const validation = validateSceneDocument(document)
-  if (!validation.valid) return invalidPlan(base, document, validation.error)
+  if (!validation.valid) return invalidPlan(base, document, validation.error, undefined, validation.issue)
   return validPlan(base, document)
 }
 
@@ -184,7 +189,7 @@ export function planErase(base: SceneDocument, ids: readonly string[]): PreviewP
   for (const id of ids) {
     if (Object.hasOwn(document.placedItems, id)) {
       const result = executeSpatialCommand(document, { type: 'remove', id })
-      if (!result.ok) return invalidPlan(base, base, result.error)
+      if (!result.ok) return invalidPlan(base, base, result.error, undefined, result.issue)
       document = result.document
     } else if (Object.hasOwn(document.placedEdges, id)) {
       const placedEdges = { ...document.placedEdges }
@@ -194,7 +199,7 @@ export function planErase(base: SceneDocument, ids: readonly string[]): PreviewP
   }
 
   const validation = validateSceneDocument(document, base)
-  if (!validation.valid) return invalidPlan(base, document, validation.error)
+  if (!validation.valid) return invalidPlan(base, document, validation.error, undefined, validation.issue)
   return validPlan(base, document, ids.length === 1 ? ids[0] : undefined)
 }
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { PINNED_FIXTURES } from '../../data/fixtures'
-import type { SceneDocument } from '../../types/editor'
+import type { PlacedItem, SceneDocument } from '../../types/editor'
 import { loadFixtureSpatialMetadata } from '../fixtureSpatialMetadata'
 import { spatialErrorMessage } from '../sceneErrors'
 import {
@@ -10,6 +10,7 @@ import {
   getPlacementRuleLabel,
   getSpatialSpec,
   getSubtreeIds,
+  listEligibleSupportOptions,
   listEligibleSupports,
   registerSpatialFixtures,
   validateSceneDocument,
@@ -135,9 +136,38 @@ describe('catalogue-wide 7.1.1 spatial rules', () => {
     expect(listEligibleSupports(scene, { ...scene.placedItems.pot, id: 'other-pot', x: 5, y: 5 }))
       .toEqual(expect.arrayContaining([scene.placedItems.left, scene.placedItems.right]))
 
+    for (const id of ['left', 'right']) {
+      const removed = executeSpatialCommand(scene, { type: 'remove', id })
+      expect(removed.ok).toBe(false)
+      expect(removed.document).toBe(scene)
+      if (!removed.ok) expect(removed.issue?.code).toBe('shared-support-removal')
+    }
+
+    expect(listEligibleSupportOptions(scene, scene.placedItems.pot).map(({ support }) => support.id))
+      .toEqual(expect.arrayContaining(['left', 'right']))
+
     const withoutRight = { ...scene, placedItems: { ...scene.placedItems } }
     delete withoutRight.placedItems.right
     expect(validateSpatialScene(withoutRight).errors.map((error) => error.code)).toContain('unsupported-relation')
+  })
+
+  it.each([
+    [0, 12, 11],
+    [90, 11, 12],
+    [180, 11, 11],
+    [270, 11, 11],
+  ] as const)('finds a legal support placement on the rotated desk mask at %i degrees', (rotation, x, y) => {
+    const scene = place(emptyScene(), {
+      type: 'place', id: 'desk', fixtureId: 235, x: 10, y: 10, rotation,
+    })
+    const candidate: PlacedItem = {
+      id: 'candidate', fixtureId: 15, x: 0, y: 0, rotation: 0,
+      layer: 'furniture', isSystem: false,
+    }
+
+    expect(listEligibleSupportOptions(scene, candidate)).toEqual([
+      { support: scene.placedItems.desk, x, y },
+    ])
   })
 
   it('rejects unsupported overhang and targets that cannot be stacked', () => {
@@ -153,6 +183,26 @@ describe('catalogue-wide 7.1.1 spatial rules', () => {
       type: 'place', id: 'second-lamp', fixtureId: 15, x: 2, y: 2, rotation: 0, supportId: 'lamp',
     })
     expect(onLamp.ok).toBe(false)
+  })
+
+  it('accepts pinned outdoor fence fixtures and rejects normal or unknown edge fixtures', () => {
+    for (const fixtureId of [114, 115, 116, 117, 701, 702, 703]) {
+      const id = `fence-${fixtureId}`
+      const valid = validateSpatialScene({
+        ...emptyScene(),
+        placedEdges: { [id]: { id, fixtureId, x: 0, y: 0, orientation: 'h' } },
+      })
+      expect(valid.errors.map((entry) => entry.code)).not.toContain('invalid-edge-fixture')
+    }
+
+    for (const fixtureId of [7, 999999]) {
+      const id = `invalid-${fixtureId}`
+      const invalid = validateSpatialScene({
+        ...emptyScene(),
+        placedEdges: { [id]: { id, fixtureId, x: 0, y: 0, orientation: 'h' } },
+      })
+      expect(invalid.errors.map((entry) => entry.code)).toContain('invalid-edge-fixture')
+    }
   })
 
   it('enforces the 15-cell ceiling only for elevated placements', () => {
@@ -200,6 +250,15 @@ describe('catalogue-wide 7.1.1 spatial rules', () => {
     const removed = executeSpatialCommand(rotated.document, { type: 'remove', id: 'desk' })
     expect(removed.ok).toBe(true)
     if (removed.ok) expect(removed.document.placedItems).toEqual({})
+  })
+
+  it('still removes ordinary single-parent subtrees together', () => {
+    const table = place(emptyScene(), { type: 'place', id: 'table', fixtureId: 7, x: 2, y: 2, rotation: 0 })
+    const lamp = place(table, { type: 'place', id: 'lamp', fixtureId: 15, x: 2, y: 2, rotation: 0 })
+    const removed = executeSpatialCommand(lamp, { type: 'remove', id: 'table' })
+
+    expect(removed.ok).toBe(true)
+    expect(removed.document.placedItems).toEqual({})
   })
 
   it('uses catalogue grid height for physical collisions and keeps ground placement independent of put type', () => {

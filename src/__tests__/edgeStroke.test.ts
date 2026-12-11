@@ -21,7 +21,7 @@ import type { Fixture, EdgeOrientation } from '../types/editor'
 // ======== 测试 Fixture 样本 ========
 
 const fence: Fixture = {
-  id: 777,
+  id: 116,
   name: 'テスト柵',
   pronunciation: '',
   assetbundleName: '',

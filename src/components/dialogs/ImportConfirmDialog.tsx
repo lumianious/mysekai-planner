@@ -9,6 +9,8 @@ export function ImportConfirmDialog(props: {
   open: boolean
   onConfirm: () => void
   onCancel: () => void
+  error?: string | null
+  onDownload?: () => void
 }) {
   return (
     <Dialog.Root open={props.open} onOpenChange={(o) => !o && props.onCancel()}>
@@ -23,7 +25,13 @@ export function ImportConfirmDialog(props: {
           <Dialog.Description className="text-sm text-muted mb-4">
             导入会替换当前场景的家具、围栏和区域。个人库存记录会保留；如需备份当前设计，请先导出蓝图。
           </Dialog.Description>
+          {props.error && <p role="alert" className="mb-4 text-sm text-destructive">{props.error} 当前设计未更改。</p>}
           <div className="flex gap-2 justify-end">
+            {props.onDownload && <button
+              onClick={props.onDownload}
+              className="mr-auto px-4 py-2 rounded-md border border-default hover:bg-surface-hover text-sm cursor-pointer min-h-11 min-w-11">
+              下载导入蓝图
+            </button>}
             <button
               onClick={props.onCancel}
               className="px-4 py-2 rounded-md border border-default hover:bg-surface-hover text-sm cursor-pointer min-h-11 min-w-11">
@@ -31,8 +39,9 @@ export function ImportConfirmDialog(props: {
             </button>
             <button
               onClick={props.onConfirm}
+              disabled={Boolean(props.error)}
               className="px-4 py-2 rounded-md bg-accent text-surface hover:opacity-90 text-sm cursor-pointer min-h-11 min-w-11">
-              替换
+              {props.error ? '无法导入' : '替换'}
             </button>
           </div>
         </Dialog.Content>

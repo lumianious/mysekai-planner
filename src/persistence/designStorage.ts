@@ -79,6 +79,20 @@ function validatePersistedEditorState(value: unknown): ValidationResult {
   if (typeof value.isEditorReady !== 'boolean') {
     return { valid: false, reason: '保存的编辑器状态无效。请下载原件后恢复。' }
   }
+  const hasDesign = Object.keys(value.placedItems).length > 0 || Object.keys(value.placedEdges).length > 0
+  const expectedGridSize = getGridSize(value.areaLevel as AreaLevel)
+  if (
+    (value.isEditorReady || hasDesign) &&
+    (value.gridSize.width !== expectedGridSize.width || value.gridSize.depth !== expectedGridSize.depth)
+  ) {
+    return {
+      valid: false,
+      reason: `保存的设计不符合 7.1.1 空间规则：${spatialErrorMessage({
+        code: 'grid-size-mismatch',
+        message: 'Saved grid dimensions do not match the pinned area level',
+      })}`,
+    }
+  }
   if (!isRecord(value.inventory)) return { valid: false, reason: '保存的库存数据无效。请下载原件后恢复。' }
   for (const [materialId, quantity] of Object.entries(value.inventory)) {
     if (!/^[1-9]\d*$/.test(materialId) || !Number.isInteger(quantity) || (quantity as number) < 0) {
@@ -110,7 +124,7 @@ function validatePersistedEditorState(value: unknown): ValidationResult {
     const issue = validation.errors[0]
     return {
       valid: false,
-      reason: `保存的设计不符合 7.1.1 空间规则：${spatialErrorMessage(issue?.message ?? '')}`,
+      reason: `保存的设计不符合 7.1.1 空间规则：${issue ? spatialErrorMessage(issue) : '无法识别空间错误。'}`,
     }
   }
 

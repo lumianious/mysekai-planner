@@ -43,7 +43,7 @@ afterEach(cleanup)
 
 it('shows firstPutCost capacity, including placed edges and the active fixture', () => {
   const item: PlacedItem = { id: 'table', fixtureId: 1, x: 0, y: 0, rotation: 0, layer: 'furniture', isSystem: false }
-  const edge: PlacedEdge = { id: 'fence', fixtureId: 2, x: 0, y: 0, orientation: 'h' }
+  const edge: PlacedEdge = { id: 'fence', fixtureId: 116, x: 0, y: 0, orientation: 'h' }
   useEditorStore.setState({
     placedItems: { table: item },
     placedEdges: { fence: edge },
@@ -51,7 +51,7 @@ it('shows firstPutCost capacity, including placed edges and the active fixture',
   })
   const fixtures = new Map([
     [1, makeFixture(1, 10)],
-    [2, makeFixture(2, 12)],
+    [116, makeFixture(116, 12)],
     [3, makeFixture(3, 10_000)],
   ])
   render(<Tooltip.Provider><TopRail fixtureMap={fixtures} /></Tooltip.Provider>)
@@ -65,12 +65,12 @@ it('shows firstPutCost capacity, including placed edges and the active fixture',
 it('opens readable used, limit, remaining and active-fixture capacity details on click', () => {
   useEditorStore.setState({
     placedItems: { table: { id: 'table', fixtureId: 1, x: 0, y: 0, rotation: 0, layer: 'furniture', isSystem: false } },
-    placedEdges: { fence: { id: 'fence', fixtureId: 2, x: 0, y: 0, orientation: 'h' } },
+    placedEdges: { fence: { id: 'fence', fixtureId: 116, x: 0, y: 0, orientation: 'h' } },
     activeFixtureId: 3,
   })
   const fixtures = new Map([
     [1, makeFixture(1, 10)],
-    [2, makeFixture(2, 12)],
+    [116, makeFixture(116, 12)],
     [3, makeFixture(3, 10_000)],
   ])
   render(<Tooltip.Provider>

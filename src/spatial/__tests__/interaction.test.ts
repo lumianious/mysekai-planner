@@ -74,6 +74,17 @@ describe('spatial interaction plans', () => {
     expect(scene.placedItems.table.x).toBe(1)
   })
 
+  it('preserves the stable issue code for an item that cannot be stacked', () => {
+    const scene = place(emptyScene(), 'table', 7, 1, 1)
+    const plan = planCommand(scene, {
+      type: 'place', id: 'second-table', fixtureId: 7, x: 1, y: 1,
+      rotation: 0, supportId: 'table',
+    })
+
+    expect(plan.ok).toBe(false)
+    expect(plan.issue?.code).toBe('not-a-put-target')
+  })
+
   it('plans all fence corners, skips same-fixture duplicates, and replaces only with overwrite', () => {
     const base = emptyScene()
     const stroke: Array<Omit<PlacedEdge, 'id'>> = [
@@ -117,6 +128,13 @@ describe('spatial interaction plans', () => {
     expect(plan.error).toMatch(/intersects placed edge/)
     expect(plan.affectedIds).toHaveLength(1)
     expect(Object.keys(scene.placedEdges)).toHaveLength(0)
+  })
+
+  it('rejects normal fixture IDs on a fence stroke with a stable validation code', () => {
+    const plan = planFence(emptyScene(), [{ fixtureId: 7, x: 1, y: 1, orientation: 'h' }], false)
+
+    expect(plan.ok).toBe(false)
+    expect(plan.issue?.code).toBe('invalid-edge-fixture')
   })
 
   it('plans subtree and edge erasure together, but refuses a partial erase containing a system item', () => {
