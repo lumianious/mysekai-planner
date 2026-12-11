@@ -44,20 +44,23 @@ passed. Lint reported zero errors and one TanStack Virtual React Compiler
 compatibility warning. The suite passed 450 tests across 48 files. Vite still
 reports its expected large-chunk warning for the deferred spatial editor.
 
-The table measures unique JavaScript files from Vite's production output. Gzip
-values use the Vite build report. The pre-hydration row adds startup modules and
-data requested by `main.tsx` before `rehydrate()`; it excludes CSS, fonts and the
+The table measures unique JavaScript files from Vite's production output. The
+immediate pre-polish row retains its Vite build-report values. For the release
+candidate, raw totals sum exact emitted JavaScript byte lengths; gzip totals sum
+per-file compressed byte lengths from Node 24.22.3 `zlib.gzipSync` using the
+default compression level. The pre-hydration row adds startup modules and data
+requested by `main.tsx` before `rehydrate()`; it excludes CSS, fonts and the
 deferred editor chunk.
 
 | Build | HTML-linked initial JS | JS requested before hydration | Fresh welcome path |
 | --- | ---: | ---: | ---: |
 | Immediate pre-polish base `4b0f2c3` | 5,745.83 kB / 862.95 kB gzip | 6,455.95 kB / 891.26 kB gzip, including spatial metadata | Editor code was part of initial entry |
-| Release candidate | 194.34 kB / 63.04 kB gzip | 2,562.87 kB / 215.37 kB gzip, including catalogue and spatial metadata | Same pre-hydration total; `EditorLayout` is deferred |
+| Release candidate | 194,359 bytes / 62,409 bytes gzip | 2,566,243 bytes / 218,661 bytes gzip, including catalogue and spatial metadata | Same pre-hydration total; `EditorLayout` is deferred |
 
-The catalogue data is a separate 1,572.70 kB / 95.65 kB gzip chunk; spatial
-metadata data is a separate 710.12 kB / 28.31 kB gzip chunk. The welcome path
-does not request the 3,905.01 kB / 683.54 kB gzip `EditorLayout` chunk, which
-contains the editor, Three.js and asset manifest. A saved or newly started
+The catalogue data is a separate 1,572,709-byte JavaScript chunk (98,277 bytes
+gzip); spatial metadata is a 710,121-byte chunk (28,614 bytes gzip). The welcome
+path does not request `EditorLayout` (3,905,012 bytes; 676,588 bytes gzip),
+which contains the editor, Three.js and asset manifest. A saved or newly started
 design requests it after hydration. The previous `d6e415e` report recorded a
 4,667,766-byte entry (722,249 gzip) and a 5,377,887-byte pre-hydration total
 (750,863 gzip); the immediate pre-polish comparison above is from the later
@@ -89,9 +92,10 @@ checks used software WebGL; no physical-device or live-game session was run.
 
 ### Release status
 
-The normal release review and merge to `main` remain. The deployment workflow
-is triggered from `main`; this work did not deploy or update a remote pull
-request.
+Maintainer review and merge to `main` are tracked in the
+[v1 release pull request #9](https://github.com/lumianious/mysekai-planner/pull/9).
+The deployment workflow is triggered from `main`; the release has not been
+deployed.
 
 ## Historical readiness decision (2026-10-08)
 
