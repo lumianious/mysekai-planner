@@ -428,6 +428,23 @@ describe('selected spatial editing', () => {
     expect(useEditorStore.getState().selectedItemId).toBe('block595')
   })
 
+  it('keeps hidden 616 supports in the overlap chooser', () => {
+    setScene({
+      block616: { id: 'block616', fixtureId: 616, x: 2, y: 2, rotation: 0, layer: 'ground', isSystem: false },
+      block596: { id: 'block596', fixtureId: 596, x: 2, y: 2, rotation: 0, layer: 'ground', isSystem: false, supportId: 'block616' },
+      block604: { id: 'block604', fixtureId: 604, x: 2, y: 2, rotation: 0, layer: 'ground', isSystem: false, supportId: 'block596' },
+      lamp: { id: 'lamp', fixtureId: 15, x: 2, y: 2, rotation: 0, layer: 'furniture', isSystem: false, supportId: 'block604' },
+    }, {}, 'lamp')
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+
+    fireEvent.click(screen.getByLabelText('透明块'))
+    fireEvent.click(screen.getByRole('button', { name: '同位置物品（4）' }))
+    const hiddenSupport = screen.getByRole('button', { name: /已隐藏/ })
+    expect(hiddenSupport).toBeVisible()
+    fireEvent.click(hiddenSupport)
+    expect(useEditorStore.getState().selectedItemId).toBe('block616')
+  })
+
   it('does not run editor shortcuts while a placement input has focus', () => {
     setScene({})
     const initial = sceneDocument()

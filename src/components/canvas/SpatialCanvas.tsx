@@ -9,6 +9,7 @@ import { SpatialRenderer } from '../../spatial/renderer'
 import type { GroundStyle, RendererCameraState, SpatialHit } from '../../spatial/renderer'
 import { getFixtureAppearance, useModelAvailability, useModelLoadState } from '../../spatial/modelAvailability'
 import { SPATIAL_ASSET_MODEL_KEYS } from '../../spatial/assetManifest'
+import { isClearSupportFixture } from '../../spatial/daytimeMaterials'
 import { retryFixtureModel } from '../../spatial/gameModels'
 import { useKeyboard } from '../../hooks/useKeyboard'
 import { getBrushInteraction, getItemLayer, getThumbnailUrl } from '../../data/fixtures'
@@ -376,7 +377,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           previewMove={(x, y, destination) => { cancel(); const base = sceneDocument(); present(planCommand(base, { type: 'move', id: selected.id, x, y, ...destinationFields(destination, true) }), base, 'form') }}
           rotate={() => { cancel(); useEditorStore.getState().rotateItem(selected.id, 'cw') }} remove={removeSelected} select={select} />}
         {selectedEdge && <section className="spatial-selection" aria-label="选中围栏"><header><strong>{fixtureMap.get(selectedEdge.fixtureId)?.name ?? '围栏'}</strong><button aria-label="关闭物品详情" onClick={() => setDetailsOpen(false)}>×</button></header><p>地面 · {selectedEdge.orientation === 'h' ? '横向' : '纵向'}<br />连接规则暂定</p><button onClick={removeSelected}>删除围栏</button></section>}
-        {overlaps.length > 1 && <section className="spatial-overlaps"><button aria-expanded={overlapsOpen} onClick={() => setOverlapsOpen(!overlapsOpen)}>同位置物品（{overlaps.length}）</button>{overlapsOpen && <div aria-label="重叠物品">{overlaps.map((item) => <button key={item.id} aria-pressed={item.id === selectedId} onClick={() => select(item.id)}>{fixtureMap.get(item.fixtureId)?.name ?? '物品'} · 离地 {(heights[item.id] ?? 0).toFixed(2)}{item.fixtureId === 595 && !showSupports && ' · 已隐藏'}</button>)}</div>}</section>}
+        {overlaps.length > 1 && <section className="spatial-overlaps"><button aria-expanded={overlapsOpen} onClick={() => setOverlapsOpen(!overlapsOpen)}>同位置物品（{overlaps.length}）</button>{overlapsOpen && <div aria-label="重叠物品">{overlaps.map((item) => <button key={item.id} aria-pressed={item.id === selectedId} onClick={() => select(item.id)}>{fixtureMap.get(item.fixtureId)?.name ?? '物品'} · 离地 {(heights[item.id] ?? 0).toFixed(2)}{isClearSupportFixture(item.fixtureId) && !showSupports && ' · 已隐藏'}</button>)}</div>}</section>}
       </div>}
       {helpOpen && <section className="spatial-help" role="dialog" aria-label="操作帮助"><header><strong>操作帮助</strong><button aria-label="关闭帮助" onClick={() => setHelpOpen(false)}>×</button></header>
         <p>选择物品后拖动；放置模式点击空位，可连续放置。移动默认保留当前承托面；在详情中选择地面、其他承托物或自动选择。精确位置可预览后确认。</p>

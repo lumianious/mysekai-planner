@@ -210,17 +210,90 @@ def exact_triangle_parity(row: dict) -> bool:
             and not row.get("visibleParity", {}).get("misses", 0))
 
 
-def runtime_export(conversion: dict, validation: dict, directory: str) -> dict:
+DAYTIME_FLOAT_PROPERTIES = (
+    "_AlphaClip", "_BaseOpacity", "_BrightPhenomenaEmission", "_Cull",
+    "_DarkPhenomenaEmission", "_DstBlend", "_EmissionIntensity",
+    "_EmissionUVSelection", "_LocalEdgeSmoothness", "_LocalEdgeThreshold",
+    "_LocalShadingIntensity", "_OverrideShadingParameter",
+    "_PhenomenaEmissionOverrideMode", "_SrcBlend", "_UseAlphaClip",
+    "_UseEmissionColorPicker", "_UsePhenomenaLighting",
+    "_UseVertexAlphaOpacity", "_UseVertexColorBlend", "_ReceiveShadow",
+    "_ZTest", "_ZWrite",
+)
+DAYTIME_COLOR_PROPERTIES = ("_Color", "_EmissionColor")
+DAYTIME_TEXTURE_PROPERTIES = ("_MainTex", "_EmissionMaskTex")
+
+
+def native_daytime_material(row: dict, glb: dict, conversion: dict, asset_version: str) -> dict | None:
+    native = row.get("native") or {}
+    unity = (native.get("extras") or {}).get("unity") or {}
+    if not unity:
+        return None
+
+    image_files = {int(image["index"]): image["file"]
+                   for image in conversion.get("nativeImageMappings", [])}
+    texture_images = {index: texture.get("source")
+                      for index, texture in enumerate(glb.get("textures", []))}
+    texture_bindings = {}
+    for property_name in DAYTIME_TEXTURE_PROPERTIES:
+        binding = (unity.get("textures") or {}).get(property_name) or {}
+        texture_index = binding.get("texture")
+        if not isinstance(texture_index, int):
+            continue
+        image_index = texture_images.get(texture_index)
+        filename = image_files.get(image_index)
+        if not filename:
+            continue
+        texture_bindings[property_name] = {
+            "file": filename,
+            "scale": binding.get("scale", [1.0, 1.0]),
+            "offset": binding.get("offset", [0.0, 0.0]),
+        }
+
+    floats = unity.get("floats") or {}
+    colors = unity.get("colors") or {}
+    result = {
+        "shader": unity.get("shader"),
+        "renderQueue": unity.get("renderQueue"),
+        "validKeywords": ((unity.get("keywords") or {}).get("valid") or []),
+        "textureBindings": texture_bindings,
+        "floats": {name: floats[name] for name in DAYTIME_FLOAT_PROPERTIES if name in floats},
+        "colors": {name: colors[name] for name in DAYTIME_COLOR_PROPERTIES if name in colors},
+        "source": {"assetVersion": asset_version, "modelSha256": conversion.get("sourceSha256")},
+    }
+    return result
+
+
+def runtime_export(conversion: dict, validation: dict, directory: str, glb: dict, asset_version: str) -> dict:
     exported = conversion["export"]
     if not browser_runtime_valid(validation):
         raise ValueError(f"FBXLoader runtime acceptance failed for {validation.get('fixtureIds')}")
+    native_by_name = {
+        row["fbxName"]: native_daytime_material(row, glb, conversion, asset_version)
+        for row in conversion.get("nativeMaterialMappings", [])
+    }
+    materials = []
+    emission_files = set()
+    for binding in exported.get("materials", []):
+        item = dict(binding)
+        native = native_by_name.get(binding["name"])
+        if native is not None:
+            item["native"] = native
+            emission = native["textureBindings"].get("_EmissionMaskTex")
+            if emission:
+                emission_files.add(emission["file"])
+        materials.append(item)
+    textures = [{key: texture[key] for key in ("file", "sha256", "role") if key in texture}
+                for texture in exported.get("textures", [])]
+    for texture in textures:
+        if texture["file"] in emission_files and texture.get("role") != "base-color":
+            texture["role"] = "emission-mask"
     return {
         "directory": directory,
         "model": exported["model"],
         "modelSha256": exported["modelSha256"],
-        "textures": [{key: texture[key] for key in ("file", "sha256", "role") if key in texture}
-                     for texture in exported.get("textures", [])],
-        "materials": exported.get("materials", []),
+        "textures": textures,
+        "materials": materials,
         "hiddenNodes": validation.get("hiddenNodes", []),
         "bounds": validation["bounds"],
         "meshCount": validation["meshCount"],
@@ -286,7 +359,7 @@ def main() -> None:
             if output_dir_name != previous:
                 raise ValueError(f"Unexpected output directory for fixture {fixture_id}")
         conversion = read_json(output_directory / "conversion.json")
-        export = runtime_export(conversion, validation, output_dir_name)
+        export = runtime_export(conversion, validation, output_dir_name, glb, baseline["assetVersion"])
         if conversion.get("sourceSha256") != file_sha256(source_glb):
             raise ValueError(f"Conversion receipt source hash mismatch for fixture {fixture_id}")
         if export.get("modelSha256") != conversion["export"]["modelSha256"]:

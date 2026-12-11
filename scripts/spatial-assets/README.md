@@ -76,6 +76,44 @@ image, and checks that the named material receives that texture. This covers
 legacy models whose FBX has geometry and material names while the production
 loader attaches texture images from the JSON manifest.
 
+## Rebuild the daytime material projection
+
+`enrich_daytime_native_materials.py` reads every available model from the
+hash-pinned `.110` tree inventory and joins its Unity material extras to the
+retained spatial export by fixture ID and exact material name. Shared GLB paths
+are processed once. For `_MainTex` and `_EmissionMaskTex`, it compares the
+canonical manifest SHA-256 with the retained legacy texture hash. Legacy image
+bytes remain unchanged; mismatches and unmatched properties are recorded per
+material in `docs/research/daytime-material-coverage.json`. The runtime
+projection omits shader defaults and redundant base-texture references while
+keeping non-default color, opacity, alpha, blend, UV, emission, and shading
+fields. Unity base colors stay linear; albedo maps load as sRGB and emission
+masks as linear data. Picker emission uses its authored color and intensity;
+mask emission uses the authored mask and UV set.
+
+The preview reads the serialized `.110` SUNNY and home-site angle values, but
+does not claim to recover a historical active GPU preset. The `.65` edge
+threshold, `.04` edge smoothness, and `.12` emission gain are labeled preview
+choices because the active global edge values and emission attachment composite
+are unavailable.
+
+Keep the source cache outside the repository. The existing #4 cache can seed
+its overlapping models; all other manifests and GLBs are fetched and checked
+against the pinned tree sizes and each manifest's member hashes:
+
+```powershell
+$cache = Join-Path $env:TEMP 'mysekai-daytime-native'
+$bulk = 'C:\Users\lumian_local\.codex\worktrees\mysekai-v1-integration\asset-inputs\issue4-bulk'
+python scripts/spatial-assets/enrich_daytime_native_materials.py `
+  --cache $cache --seed-index (Join-Path $bulk 'index.json') --seed-cache $bulk --fetch
+python scripts/spatial-assets/enrich_daytime_native_materials.py `
+  --cache $cache --seed-index (Join-Path $bulk 'index.json') --seed-cache $bulk --write
+```
+
+The first command acquires source files only. The second verifies the cached
+models again, prints coverage counts, and writes compact runtime material
+fields plus the per-material exception report.
+
 ## Publish verified outputs
 
 After conversion, run the publisher with the same external paths:

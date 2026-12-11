@@ -6,6 +6,7 @@ import { getFixtureColor } from '../utils/color'
 import { deriveElevations, getSpatialSpec, WORLD_UNIT } from './scene'
 import { disposeObject, loadGameModel } from './gameModels'
 import { getFixtureAppearance, getModelRetryVersion } from './modelAvailability'
+import { DAYTIME_LIGHTING, isClearSupportFixture } from './daytimeMaterials'
 import {
   fitCameraBounds,
   findNearestEmptyGridAnchor,
@@ -416,12 +417,19 @@ export class SpatialRenderer {
     this.canvas.style.touchAction = 'none'
     this.canvas.style.display = 'block'
     container.appendChild(this.canvas)
-    this.scene.background = new THREE.Color('#e8ebe8')
+    this.scene.background = new THREE.Color(DAYTIME_LIGHTING.backgroundColor)
     this.scene.add(this.board, this.edges, this.selection, this.preview)
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#9eb7c1', 2))
-    const sun = new THREE.DirectionalLight('#fff9ed', 2.2)
-    sun.position.set(8, 15, 10)
+    this.scene.add(new THREE.HemisphereLight(
+      DAYTIME_LIGHTING.hemisphereSkyColor,
+      DAYTIME_LIGHTING.hemisphereGroundColor,
+      DAYTIME_LIGHTING.hemisphereIntensity,
+    ))
+    const sun = new THREE.DirectionalLight(DAYTIME_LIGHTING.directionalColor, DAYTIME_LIGHTING.sunIntensity)
+    sun.position.copy(DAYTIME_LIGHTING.direction)
     sun.castShadow = true
+    sun.shadow.intensity = DAYTIME_LIGHTING.shadowIntensity
+    sun.shadow.bias = -0.0002
+    sun.shadow.normalBias = 0.015
     sun.shadow.camera.left = sun.shadow.camera.bottom = -16
     sun.shadow.camera.right = sun.shadow.camera.top = 16
     sun.shadow.mapSize.set(1024, 1024)
@@ -470,7 +478,7 @@ export class SpatialRenderer {
         (item.y + d / 2 - document.gridSize.depth / 2) * WORLD_UNIT,
       )
       entry.group.rotation.y = -item.rotation * Math.PI / 180
-      entry.group.visible = !this.previewIds.has(item.id) && (this.supportsVisible || item.fixtureId !== 595)
+      entry.group.visible = !this.previewIds.has(item.id) && (this.supportsVisible || !isClearSupportFixture(item.fixtureId))
     }
     this.updateRoadConnections(document)
     const edgeRetrySignature = Object.values(document.placedEdges)
@@ -728,21 +736,22 @@ export class SpatialRenderer {
     const fixture = this.fixtures.get(item.fixtureId)
     const group = new THREE.Group()
     group.userData.instanceId = item.id
-    const colors: Record<number, string> = { 595: '#d6fbff', 596: '#e66b6b', 604: '#6395dc', 612: '#f4f2e9', 111: '#a97952', 544: '#d95d62', 560: '#f0efe9' }
+    const colors: Record<number, string> = { 595: '#d6fbff', 616: '#d6fbff', 596: '#e66b6b', 604: '#6395dc', 612: '#f4f2e9', 111: '#a97952', 544: '#d95d62', 560: '#f0efe9' }
     const color = colors[item.fixtureId] ?? getFixtureColor(fixture?.mysekaiFixtureMainGenreId ?? 0, fixture?.colorCode)
+    const clearSupport = isClearSupportFixture(item.fixtureId)
     const height = spec.underlay || isFixedHouse ? 0.008 : spec.height
     const placeholder = new THREE.Mesh(
       new THREE.BoxGeometry(spec.gridSize.width * WORLD_UNIT * 0.94, height, spec.gridSize.depth * WORLD_UNIT * 0.94),
       new THREE.MeshStandardMaterial({
         color: modelKey ? '#b6c5ce' : color,
-        transparent: item.fixtureId === 595 || isFixedHouse,
-        opacity: item.fixtureId === 595 || isFixedHouse ? 0.35 : 1,
-        depthWrite: !isFixedHouse,
+        transparent: clearSupport || isFixedHouse,
+        opacity: clearSupport || isFixedHouse ? 0.35 : 1,
+        depthWrite: !clearSupport && !isFixedHouse,
         roughness: 1,
       }),
     )
     placeholder.position.y = height / 2
-    placeholder.castShadow = !spec.underlay && !isFixedHouse && item.fixtureId !== 595
+    placeholder.castShadow = !spec.underlay && !clearSupport && !isFixedHouse
     placeholder.receiveShadow = true
     group.add(placeholder)
     if (modelKey) {
@@ -750,7 +759,6 @@ export class SpatialRenderer {
         if (!this.alive || (this.items.get(item.id)?.group !== group && group.parent !== this.preview)) return
         disposeObject(placeholder)
         const preview = group.parent === this.preview
-        const clearSupport = item.fixtureId === 595
         model.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return
           if (preview) node.geometry = node.geometry.clone()
@@ -763,6 +771,7 @@ export class SpatialRenderer {
               instances.forEach((material) => {
                 material.transparent = true
                 material.opacity = 0.35
+                material.depthWrite = false
                 material.needsUpdate = true
               })
               node.castShadow = false
@@ -1038,7 +1047,7 @@ export class SpatialRenderer {
   private updateSupportVisibility(): void {
     for (const [id, { group }] of this.items) {
       const item = this.document?.placedItems[id]
-      group.visible = !this.previewIds.has(id) && (this.supportsVisible || item?.fixtureId !== 595)
+      group.visible = !this.previewIds.has(id) && (this.supportsVisible || !item || !isClearSupportFixture(item.fixtureId))
     }
     for (const edge of this.edges.children) edge.visible = !this.previewIds.has(edge.userData.instanceId)
     this.render()
@@ -1064,7 +1073,7 @@ export class SpatialRenderer {
     this.grassSurface = null
     this.clearGroup(this.board)
     const { width, depth } = this.document.gridSize
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width * WORLD_UNIT, 0.04, depth * WORLD_UNIT), new THREE.MeshStandardMaterial({ color: '#d9ddd8', roughness: 1 }))
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width * WORLD_UNIT, 0.04, depth * WORLD_UNIT), new THREE.MeshStandardMaterial({ color: '#d9ddd8', roughness: 1, metalness: 0 }))
     mesh.position.y = -0.024
     mesh.receiveShadow = true
     this.board.add(mesh)
@@ -1104,7 +1113,7 @@ export class SpatialRenderer {
     const { width, depth } = this.document.gridSize
     const texture = this.grassTexture
     texture.repeat.set(width / GRASS_TEXTURE_CELLS, depth / GRASS_TEXTURE_CELLS)
-    const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 1 })
+    const material = new THREE.MeshStandardMaterial({ map: texture, color: '#eef4e9', roughness: 1, metalness: 0 })
     const surface = new THREE.Mesh(new THREE.PlaneGeometry(width * WORLD_UNIT, depth * WORLD_UNIT), material)
     surface.rotation.x = -Math.PI / 2
     surface.position.y = -0.0025

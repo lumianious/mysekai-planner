@@ -9,6 +9,25 @@ export interface SpatialAssetTexture {
   sha256?: string
 }
 
+export interface SpatialAssetNativeMaterial {
+  shader?: string
+  renderQueue?: number
+  validKeywords?: string[]
+  textureBindings?: Record<string, {
+    file: string
+    scale?: [number, number]
+    offset?: [number, number]
+    channel?: number
+  }>
+  floats?: Record<string, number>
+  colors?: Record<string, number[]>
+  source?: {
+    assetVersion?: string
+    modelSha256?: string
+    manifestSha256?: string
+  }
+}
+
 export interface SpatialAssetMaterial {
   name: string
   texture?: string
@@ -17,6 +36,7 @@ export interface SpatialAssetMaterial {
   transparent?: boolean
   color?: string
   side?: 'double'
+  native?: SpatialAssetNativeMaterial
 }
 
 export interface SpatialAssetExport {
@@ -26,6 +46,13 @@ export interface SpatialAssetExport {
   textures?: SpatialAssetTexture[]
   modelSha256?: string
   materials?: SpatialAssetMaterial[]
+  nativeMaterialSource?: {
+    assetVersion: string
+    modelPath: string
+    modelSha256: string
+    manifestFingerprint?: string
+    treeInventorySha256: string
+  }
   hiddenNodes?: string[]
   bounds?: { min: [number, number, number]; max: [number, number, number] }
 }

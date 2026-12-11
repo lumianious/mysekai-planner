@@ -3,6 +3,7 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js'
 import { clone as cloneWithSkeletons } from 'three/addons/utils/SkeletonUtils.js'
 import { getFixtureAppearance, requestModelRetry, setModelLoadStatus } from './modelAvailability'
 import { getRuntimeAssetByKey, type ModelKey, type SpatialAssetMaterial, type SpatialAssetRecord, type SpatialAssetTexture } from './assetManifest'
+import { makeDaytimeMaterial } from './daytimeMaterials'
 
 export type { ModelKey } from './assetManifest'
 
@@ -14,8 +15,10 @@ function assetFolder(asset: SpatialAssetRecord): string {
   return `${import.meta.env.BASE_URL}spatial-assets/${directory}/`
 }
 
-function textureRoleIsColor(role: string | undefined): boolean {
-  return role === 'base-color' || role === 'albedo' || role === 'color'
+type TextureRole = 'color' | 'data'
+
+function textureKey(file: string, role: TextureRole): string {
+  return `${role}:${file}`
 }
 
 function matchingImportedTexture(root: THREE.Group, file: string): THREE.Texture | undefined {
@@ -44,20 +47,34 @@ async function loadTextures(
   asset: SpatialAssetRecord,
 ): Promise<Map<string, THREE.Texture>> {
   const exported = asset.export!
-  const textureFiles = new Map<string, SpatialAssetTexture>()
+  const textureFiles = new Map<string, { entry: SpatialAssetTexture; roles: Set<TextureRole> }>()
+  const request = (file: string | undefined, role: TextureRole) => {
+    if (!file) return
+    const entry = exported.textures?.find((texture) => texture.file === file) ?? { file }
+    const existing = textureFiles.get(file)
+    if (existing) existing.roles.add(role)
+    else textureFiles.set(file, { entry, roles: new Set([role]) })
+  }
   for (const binding of exported.materials ?? []) {
-    if (binding.texture) {
-      const texture = exported.textures?.find((entry) => entry.file === binding.texture)
-      textureFiles.set(binding.texture, texture ?? { file: binding.texture })
-    }
+    const mainFile = binding.native?.textureBindings?._MainTex?.file ?? binding.texture
+    request(mainFile, 'color')
+    request(binding.native?.textureBindings?._EmissionMaskTex?.file, 'data')
   }
   const loaded = new Map<string, THREE.Texture>()
-  await Promise.all([...textureFiles.values()].map(async (entry) => {
-    const texture = matchingImportedTexture(root, entry.file)
+  await Promise.all([...textureFiles.entries()].map(async ([file, { entry, roles }]) => {
+    const texture = matchingImportedTexture(root, file)
       ?? await new THREE.TextureLoader().loadAsync(`${assetFolder(asset)}${entry.file}`)
-    if (textureRoleIsColor(entry.role)) texture.colorSpace = THREE.SRGBColorSpace
+    if (roles.has('color')) {
+      texture.colorSpace = THREE.SRGBColorSpace
+      loaded.set(textureKey(file, 'color'), texture)
+    }
+    if (roles.has('data')) {
+      const dataTexture = roles.has('color') ? texture.clone() : texture
+      dataTexture.colorSpace = THREE.NoColorSpace
+      loaded.set(textureKey(file, 'data'), dataTexture)
+      sharedResources.add(dataTexture)
+    }
     sharedResources.add(texture)
-    loaded.set(entry.file, texture)
   }))
   return loaded
 }
@@ -72,23 +89,6 @@ function hideDeclaredNodes(root: THREE.Group, paths: string[] | undefined): void
   visit(root, [])
 }
 
-function makeStandardMaterial(source: THREE.Material, binding?: SpatialAssetMaterial, map?: THREE.Texture): THREE.MeshStandardMaterial {
-  const sourceMaterial = source as THREE.Material & { color?: THREE.Color; map?: THREE.Texture | null; opacity?: number; alphaTest?: number; roughness?: number; metalness?: number; transparent?: boolean; side?: THREE.Side }
-  const color = binding?.color ?? sourceMaterial.color
-  const material = new THREE.MeshStandardMaterial({
-    color: color instanceof THREE.Color ? color.clone() : color,
-    map: map ?? sourceMaterial.map ?? null,
-    opacity: binding?.opacity ?? sourceMaterial.opacity ?? 1,
-    alphaTest: binding?.alphaTest ?? sourceMaterial.alphaTest ?? 0,
-    transparent: binding?.transparent ?? sourceMaterial.transparent ?? ((binding?.opacity ?? sourceMaterial.opacity ?? 1) < 1),
-    side: binding?.side === 'double' ? THREE.DoubleSide : sourceMaterial.side,
-    roughness: sourceMaterial.roughness ?? 1,
-    metalness: sourceMaterial.metalness ?? 0,
-  })
-  material.name = source.name
-  return material
-}
-
 function applyMaterials(root: THREE.Group, asset: SpatialAssetRecord, textures: Map<string, THREE.Texture>): void {
   const exported = asset.export!
   const bindings = new Map((exported.materials ?? []).map((binding) => [binding.name, binding]))
@@ -97,17 +97,26 @@ function applyMaterials(root: THREE.Group, asset: SpatialAssetRecord, textures: 
     if (!(node instanceof THREE.Mesh)) return
     const current = Array.isArray(node.material) ? node.material : [node.material]
     const next = current.map((source) => {
-      const binding = bindings.get(source.name)
-      const textureFile = binding?.texture
-      const texture = textureFile ? textures.get(textureFile) : undefined
-      return makeStandardMaterial(source, binding, texture)
+      const binding: SpatialAssetMaterial = bindings.get(source.name) ?? { name: source.name }
+      const mainFile = binding.native?.textureBindings?._MainTex?.file ?? binding.texture
+      const emissionFile = binding.native?.textureBindings?._EmissionMaskTex?.file
+      const material = makeDaytimeMaterial(
+        source,
+        binding,
+        mainFile ? textures.get(textureKey(mainFile, 'color')) ?? null : null,
+        emissionFile ? textures.get(textureKey(emissionFile, 'data')) ?? null : null,
+        node.geometry.getAttribute('color') !== undefined,
+      )
+      if (material.emissiveMap) sharedResources.add(material.emissiveMap)
+      if (material.map) sharedResources.add(material.map)
+      return material
     })
     current.forEach((material) => material.dispose())
     node.material = Array.isArray(node.material) ? next : next[0]
     sharedResources.add(node.geometry)
     next.forEach((material) => sharedResources.add(material))
-    node.castShadow = true
-    node.receiveShadow = true
+    node.castShadow = !next.some((material) => material.userData.daytime?.transparentBlock)
+    node.receiveShadow = next.some((material) => material.userData.daytime?.receivesShadows !== false)
   })
 }
 
