@@ -10,6 +10,7 @@ import { useEditorStore } from '../../stores/editorStore'
 import { PINNED_FIXTURES } from '../../data/fixtures'
 import { CAMERA_VIEW_STORAGE_KEY, saveCameraView } from '../cameraView'
 import { SpatialRenderer, type RendererCameraState } from '../renderer'
+import { DAYTIME_LIGHTING } from '../daytimeMaterials'
 import { planCommand, planFence } from '../interaction'
 import { getFixtureAppearance, requestModelRetry, useModelAvailability } from '../modelAvailability'
 import { getRuntimeAsset } from '../assetManifest'
@@ -171,7 +172,7 @@ function compileRoadShaderHook(material: THREE.Material) {
   const shader = {
     uniforms: {},
     vertexShader: '#include <common>\nvoid main() {\n#include <project_vertex>\n}',
-    fragmentShader: '#include <common>\nvoid main() {\n#include <map_fragment>\n}',
+    fragmentShader: '#include <common>\nvoid main() {\n#include <map_fragment>\n#include <opaque_fragment>\n}',
   } as Parameters<THREE.Material['onBeforeCompile']>[0]
   material.onBeforeCompile(shader, {} as THREE.WebGLRenderer)
   return shader
@@ -837,7 +838,7 @@ describe('SpatialRenderer scene previews', () => {
     expect(originalGroup.position.x).toBeCloseTo((10 + 0.5 - 50) * 0.25)
   })
 
-  it.each([111, 544, 560])('maps four atlas slots and refreshes native connection state for road %i', async (fixtureId) => {
+  it.each([111, 544, 560])('maps native atlas slots and refreshes geometric connection state for road %i', async (fixtureId) => {
     loadGameModelMock.mockImplementation(async () => roadModel())
     const host = makeHost()
     const { renderer } = createRenderer(host)
@@ -850,22 +851,23 @@ describe('SpatialRenderer scene previews', () => {
     const materials = cell.material as THREE.MeshStandardMaterial[]
     expect(materials).toHaveLength(4)
     expect(materials[0].map?.repeat.toArray()).toEqual([0.5, 0.5])
-    expect(materials[0].map?.offset.toArray()).toEqual([0, 0])
+    expect(materials[0].map?.offset.toArray()).toEqual([0.5, 0.5])
     expect(materials[0].alphaTest).toBe(0.5)
-    expect(materials[2].map?.offset.toArray()).toEqual([0.5, 0.5])
-    expect(materials[2].alphaTest).toBe(0.5)
+    expect(materials[2].map?.offset.toArray()).toEqual([0.5, 0])
+    expect(materials[2].alphaTest).toBe(0)
     expect(new Set(materials.map((material) => material.map)).size).toBe(4)
 
     const neighbor = item('road-b', fixtureId, 12, 10)
     renderer.sync(scene([firstRoad, neighbor]), fixtures, null)
     expect(sceneAccess(renderer).items.get('road-a')?.group).toBe(originalRoadGroup)
     expect(materials[0].map?.offset.toArray()).toEqual([0.5, 0.5])
+    expect(materials[1].map?.offset.toArray()).toEqual([0, 0.5])
     expect(materials[2].alphaTest).toBe(0)
     expect(materials[2].userData.roadConnections).toMatchObject({ R: true, U: true })
 
     renderer.sync(scene([firstRoad]), fixtures, null)
-    expect(materials[0].map?.offset.toArray()).toEqual([0, 0])
-    expect(materials[2].alphaTest).toBe(0.5)
+    expect(materials[0].map?.offset.toArray()).toEqual([0.5, 0.5])
+    expect(materials[2].alphaTest).toBe(0)
 
     const rotated = { ...item('rotated-road', fixtureId, 10, 10), rotation: 90 as const }
     const northNeighbor = item('north-road', fixtureId, 10, 12)
@@ -877,6 +879,44 @@ describe('SpatialRenderer scene previews', () => {
     const worldCenter = rotatedCell.getWorldPosition(new THREE.Vector3())
     expect(worldCenter.x).toBeCloseTo((10.5 - 50) * 0.25)
     expect(worldCenter.z).toBeCloseTo((11.5 - 50) * 0.25)
+  })
+
+  it.each([111, 112])('prepares the published road %i FBX for world texture sampling and neighbor erasure', async (fixtureId) => {
+    const firstRoad = item('road-a', fixtureId, 10, 10)
+    loadGameModelMock.mockImplementation(async () => loadPublishedModel(fixtureId).root)
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync(scene([firstRoad]), fixtures, null)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const roadMeshes: THREE.Mesh[] = []
+    sceneAccess(renderer).items.get('road-a')?.group.traverse((node) => {
+      if (node instanceof THREE.Mesh && node.userData.roadLocalCell) roadMeshes.push(node)
+    })
+    expect(roadMeshes).toHaveLength(4)
+    expect(roadMeshes.map((mesh) => mesh.userData.roadLocalCell).sort()).toEqual([
+      [0, 0], [0, 1], [1, 0], [1, 1],
+    ])
+
+    const eastCell = roadMeshes.find((mesh) => {
+      const [localX, localZ] = mesh.userData.roadLocalCell as [number, number]
+      return localX === 1 && localZ === 0
+    })!
+    const material = (eastCell.material as THREE.MeshStandardMaterial[])[0]
+    expect(material.customProgramCacheKey()).toContain('mysekai-road-edge-v1')
+    const shader = compileRoadShaderHook(material)
+    expect(shader.fragmentShader).toContain('uRoadTextureScale')
+    expect(shader.fragmentShader).toContain('roadWorldSample')
+
+    renderer.sync(scene([firstRoad, item('road-b', fixtureId, 12, 10)]), fixtures, null)
+    expect(material.userData.roadConnections.R).toBe(true)
+    const roadMaterials = eastCell.material as THREE.MeshStandardMaterial[]
+    expect(roadMaterials[0].map?.offset.toArray()).toEqual([0.5, 0.5])
+    expect(roadMaterials[1].map?.offset.toArray()).toEqual([0, 0.5])
+    expect(roadMaterials[2].alphaTest).toBe(0)
+    renderer.sync(scene([firstRoad]), fixtures, null)
+    expect(material.userData.roadConnections.R).toBe(false)
+    expect(roadMaterials[1].map?.offset.toArray()).toEqual([0, 0])
   })
 
   it('updates compiled road shader uniforms from world-space cells and preserves authored hooks across edits', async () => {
@@ -949,8 +989,15 @@ describe('SpatialRenderer scene previews', () => {
     expect(fragment.indexOf('#include <map_fragment>')).toBeGreaterThanOrEqual(0)
     expect(fragment.indexOf('#include <map_fragment>')).toBeLessThan(fragment.indexOf('vec4 roadWorldSample'))
     expect(fragment).toContain('texture2D( map, vRoadWorldPosition.xz * uRoadTextureScale )')
-    expect(fragment).toContain('diffuseColor.rgb = diffuse.rgb * roadWorldSample.rgb;')
+    expect(fragment).toContain('diffuseColor.rgb = diffuse.rgb;')
+    expect(fragment).toContain('uRoadDropShadowColor')
+    expect(fragment).toContain('uRoadDirectionalColor')
+    expect(fragment).toContain('outgoingLight = uRoadUsePhenomenaLighting > 0.5 ? roadDirectionalColor : roadAlbedo;')
+    expect(fragment).toContain('mix(roadShadow * (1.0 - uRoadEdgeShadowIntensity), roadShadow, roadEdgeMask)')
     expect((shader.uniforms.uRoadTextureScale.value as number)).toBe(2)
+    expect((shader.uniforms.uRoadDropShadowAlpha.value as number)).toBe(DAYTIME_LIGHTING.shadowIntensity)
+    expect((shader.uniforms.uRoadDirectionalAlpha.value as number)).toBe(DAYTIME_LIGHTING.directionalColorAlpha)
+    expect((shader.uniforms.uRoadUsePhenomenaLighting.value as number)).toBe(1)
   })
 
   it('keeps same-mesh road styles disconnected at mixed-style boundaries', async () => {
@@ -963,8 +1010,8 @@ describe('SpatialRenderer scene previews', () => {
     const boundary = roadCell(renderer, 'road-soil', 'road-cell-1-0')
     const materials = boundary.material as THREE.MeshStandardMaterial[]
     expect(materials[0].userData.roadConnections.R).toBe(false)
-    expect(materials[2].userData.roadConnections.R).toBe(false)
-    expect(materials[2].alphaTest).toBe(0.5)
+    expect(materials[1].userData.roadConnections.R).toBe(false)
+    expect(materials[1].alphaTest).toBe(0.5)
   })
 
   it('disposes per-cell road texture transforms when a road is erased', async () => {

@@ -47,6 +47,19 @@ const ROAD_MATERIAL_CORNERS = ['RD', 'LD', 'RU', 'LU']
 // _RoadTextureScale is supplied as a runtime global; this reference-calibrated
 // preview maps one full road image across a native two-cell fixture.
 const ROAD_WORLD_TEXTURE_SCALE = 2
+// The shipped Road material defaults _UsePhenomenaLighting to 1.
+const ROAD_USE_PHENOMENA_LIGHTING = true
+// Road shadow shape globals are not captured in the local material snapshot;
+// these remain preview coefficients. Color tint values below come from the
+// available DAYTIME_LIGHTING contract.
+const ROAD_PREVIEW_SHADOW = {
+  size: 0.5,
+  intensity: 0.35,
+  exponent: 1.5,
+  cornerExponent: 1.5,
+  edgeIntensity: 0.6,
+  edgeSize: 0.2,
+} as const
 
 interface RoadShaderUniforms {
   worldCenter: THREE.Vector2
@@ -64,13 +77,17 @@ function installRoadShader(material: THREE.MeshStandardMaterial): RoadShaderUnif
     shader.uniforms.uRoadCellCenter = { value: uniforms.worldCenter }
     shader.uniforms.uRoadConnections = { value: uniforms.worldConnections }
     shader.uniforms.uRoadTextureScale = { value: ROAD_WORLD_TEXTURE_SCALE }
-    shader.uniforms.uRoadShadowTint = { value: new THREE.Color('#686b5e') }
-    shader.uniforms.uRoadShadowSize = { value: 0.5 }
-    shader.uniforms.uRoadShadowIntensity = { value: 0.35 }
-    shader.uniforms.uRoadShadowExponent = { value: 1.5 }
-    shader.uniforms.uRoadCornerExponent = { value: 1.5 }
-    shader.uniforms.uRoadEdgeShadowIntensity = { value: 0.6 }
-    shader.uniforms.uRoadEdgeShadowSize = { value: 0.2 }
+    shader.uniforms.uRoadDropShadowColor = { value: DAYTIME_LIGHTING.shadowColor }
+    shader.uniforms.uRoadDropShadowAlpha = { value: DAYTIME_LIGHTING.shadowIntensity }
+    shader.uniforms.uRoadDirectionalColor = { value: DAYTIME_LIGHTING.directionalColor }
+    shader.uniforms.uRoadDirectionalAlpha = { value: DAYTIME_LIGHTING.directionalColorAlpha }
+    shader.uniforms.uRoadUsePhenomenaLighting = { value: ROAD_USE_PHENOMENA_LIGHTING ? 1 : 0 }
+    shader.uniforms.uRoadShadowSize = { value: ROAD_PREVIEW_SHADOW.size }
+    shader.uniforms.uRoadShadowIntensity = { value: ROAD_PREVIEW_SHADOW.intensity }
+    shader.uniforms.uRoadShadowExponent = { value: ROAD_PREVIEW_SHADOW.exponent }
+    shader.uniforms.uRoadCornerExponent = { value: ROAD_PREVIEW_SHADOW.cornerExponent }
+    shader.uniforms.uRoadEdgeShadowIntensity = { value: ROAD_PREVIEW_SHADOW.edgeIntensity }
+    shader.uniforms.uRoadEdgeShadowSize = { value: ROAD_PREVIEW_SHADOW.edgeSize }
 
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vRoadWorldPosition;')
@@ -83,7 +100,11 @@ varying vec3 vRoadWorldPosition;
 uniform vec2 uRoadCellCenter;
 uniform vec4 uRoadConnections;
 uniform float uRoadTextureScale;
-uniform vec3 uRoadShadowTint;
+uniform vec3 uRoadDropShadowColor;
+uniform float uRoadDropShadowAlpha;
+uniform vec3 uRoadDirectionalColor;
+uniform float uRoadDirectionalAlpha;
+uniform float uRoadUsePhenomenaLighting;
 uniform float uRoadShadowSize;
 uniform float uRoadShadowIntensity;
 uniform float uRoadShadowExponent;
@@ -99,7 +120,12 @@ uniform float uRoadEdgeShadowSize;
 // The included map fragment keeps per-cell atlas alpha; road color uses one shared world-space image.
 #ifdef USE_MAP
 vec4 roadWorldSample = texture2D( map, vRoadWorldPosition.xz * uRoadTextureScale );
-diffuseColor.rgb = diffuse.rgb * roadWorldSample.rgb;
+vec3 roadWorldTexel = roadWorldSample.rgb;
+// Keep the quadrant map's alpha for native clipping; its RGB duplicates the
+// per-fixture image and must not multiply the shared world sample a second time.
+diffuseColor.rgb = diffuse.rgb;
+#else
+vec3 roadWorldTexel = vec3(1.0);
 #endif
 // Sample world XZ around this cell center, then attenuate the corner/edge shadow at connected sides.
 vec2 roadDelta = vRoadWorldPosition.xz - uRoadCellCenter;
@@ -117,11 +143,22 @@ float roadEdgeCoverage = pow(max(roadEdge.x, 0.0001), uRoadShadowSize * uRoadSha
 float roadShadowShape = max(roadCornerFactor, roadEdgeCoverage);
 float roadShadow = clamp(1.0 - roadShadowShape * uRoadShadowIntensity, 0.0, 1.0);
 float roadCornerMask = step(roadCornerCoverage, 1.0 - uRoadEdgeShadowSize * 0.5);
-float roadEdgeMask = step(roadEdge.x, 1.0 - uRoadEdgeShadowSize)
+float roadEdgeMask = roadCornerMask * step(roadEdge.x, 1.0 - uRoadEdgeShadowSize)
   * step(roadEdge.y, 1.0 - uRoadEdgeShadowSize);
-float roadEdgeAttenuation = roadShadow * mix(1.0, uRoadEdgeShadowIntensity, roadCornerMask * roadEdgeMask);
-diffuseColor.rgb = mix(diffuseColor.rgb * uRoadShadowTint, diffuseColor.rgb, roadEdgeAttenuation);
+float roadEdgeAttenuation = mix(roadShadow * (1.0 - uRoadEdgeShadowIntensity), roadShadow, roadEdgeMask);
 `,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+// The native Road shader returns tinted albedo directly instead of applying PBR lighting.
+vec3 roadAlbedo = diffuseColor.rgb * roadWorldTexel;
+vec3 roadShadowedColor = mix(roadAlbedo, roadAlbedo * uRoadDropShadowColor, uRoadDropShadowAlpha);
+vec3 roadDropShadowColor = mix(roadShadowedColor, roadAlbedo, roadEdgeAttenuation);
+vec3 roadDirectionalColor = mix(roadDropShadowColor, roadDropShadowColor * uRoadDirectionalColor, uRoadDirectionalAlpha);
+outgoingLight = uRoadUsePhenomenaLighting > 0.5 ? roadDirectionalColor : roadAlbedo;
+outgoingLight += totalEmissiveRadiance;
+#include <opaque_fragment>`,
       )
   }
   const previousProgramCacheKey = material.customProgramCacheKey.bind(material)
@@ -144,6 +181,20 @@ function worldRoadConnections(rotation: PlacedItem['rotation'], connections: Roa
     result[toWorld(x, z)] = connections[key]
   }
   return result
+}
+
+function roadAtlasConnections(connections: RoadConnections): RoadConnections {
+  // Native road FBXs mirror X within each material group: native R is the
+  // geometric L edge, including the corresponding diagonal atlas quadrants.
+  return {
+    ...connections,
+    R: connections.L,
+    L: connections.R,
+    RU: connections.LU,
+    LU: connections.RU,
+    RD: connections.LD,
+    LD: connections.RD,
+  }
 }
 
 function rotateGridOffset(rotation: PlacedItem['rotation'], x: number, z: number): [number, number] {
@@ -972,14 +1023,18 @@ export class SpatialRenderer {
     if (fixture?.mysekaiFixtureHandleType !== 'road' || fixture.gridSize.width !== 2 || fixture.gridSize.depth !== 2) return
 
     model.updateMatrixWorld(true)
-    const inverseRoot = model.matrixWorld.clone().invert()
+    const rootOrigin = model.getWorldPosition(new THREE.Vector3())
     const candidates: { mesh: THREE.Mesh; materials: THREE.MeshStandardMaterial[]; localX: number; localZ: number }[] = []
     model.traverse((node) => {
       if (!(node instanceof THREE.Mesh) || !Array.isArray(node.material) || node.material.length !== 4) return
       const materials = node.material as THREE.MeshStandardMaterial[]
       const suffixes = materials.map((material) => material.name.split(/[_/]/).pop())
       if (suffixes.some((suffix, index) => suffix !== ROAD_MATERIAL_CORNERS[index])) return
-      const localCenter = node.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverseRoot)
+      // Keep the FBX root's up-axis correction: its world transform maps the
+      // authored road plane onto XZ, while subtracting its origin removes only
+      // the model translation. Inverting the whole root here maps centers back
+      // to authored XY and collapses the four road cells into two rows.
+      const localCenter = node.getWorldPosition(new THREE.Vector3()).sub(rootOrigin)
       const localX = Math.round(localCenter.x / WORLD_UNIT + 0.5)
       const localZ = Math.round(localCenter.z / WORLD_UNIT + 0.5)
       if (localX < 0 || localX > 1 || localZ < 0 || localZ > 1) return
@@ -1033,6 +1088,7 @@ export class SpatialRenderer {
       const worldX = Math.round(centerX - 0.5)
       const worldZ = Math.round(centerZ - 0.5)
       const connections = getRoadConnections(item, worldX, worldZ, occupancy)
+      const atlasConnections = roadAtlasConnections(connections)
       const shaderConnections = worldRoadConnections(item.rotation, connections)
       const worldPosition: [number, number] = [
         (centerX - document.gridSize.width / 2) * WORLD_UNIT,
@@ -1040,13 +1096,13 @@ export class SpatialRenderer {
       ]
       for (const [slot, material] of cell.materials.entries()) {
         const rule = ROAD_SLOT_RULES[slot]
-        const a = connections[rule.a]
-        const b = connections[rule.b]
+        const a = atlasConnections[rule.a]
+        const b = atlasConnections[rule.b]
         const map = material.map
         if (map) {
           map.offset.set(b ? 0.5 : 0, a !== b ? 0.5 : 0)
         }
-        const alphaTest = rule.alphaClipDisabled.every((key) => connections[key]) ? 0 : 0.5
+        const alphaTest = rule.alphaClipDisabled.every((key) => atlasConnections[key]) ? 0 : 0.5
         if (material.alphaTest !== alphaTest) {
           material.alphaTest = alphaTest
           material.needsUpdate = true

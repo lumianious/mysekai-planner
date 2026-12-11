@@ -4,9 +4,9 @@ Initial plan date: 2026-10-08; initial rendering acceptance was revised on 2026-
 
 ## Current v1 release candidate — 2026-12-11
 
-The integrated candidate is on `release/v1`; the code, documentation and
-nonvisual CI portion of issue #8 is complete. This branch has not been merged to
-`main` or deployed. The [repository](https://github.com/lumianious/mysekai-planner)
+The issue #8 candidate has passed source validation, production UI checks and a
+representative visual review. It has not been merged to `main` or deployed.
+The [repository](https://github.com/lumianious/mysekai-planner)
 and [GitHub Pages site](https://lumianious.github.io/mysekai-planner/) are the
 canonical project links; the Pages URL continues to serve the previous `main`
 deployment until an approved release merge.
@@ -31,9 +31,9 @@ deployment until an approved release merge.
 - Production code implements pinned placement validation, support-aware
   movement/rotation, strict saved-design and blueprint recovery, neighbor-derived
   road connections, fence variants, native house/gate rendering, and a daytime
-  material path for cutouts, glass, lamps and road blending. These are source and
-  automated-test claims. The built desktop/mobile and reference-frame visual
-  checks remain pending, so game-appearance parity is not claimed.
+  material path for cutouts, glass, lamps and road blending. The built desktop,
+  emulated-touch mobile and representative road/fence visual checks for issue #8
+  passed; broader catalogue appearance is not claimed.
 - Night lighting, physical-device certification, live-game synchronization and
   gameplay interaction are outside this release scope.
 
@@ -41,7 +41,7 @@ deployment until an approved release merge.
 
 On Node 22.24.0 x64 and pnpm 9.15.9, `pnpm lint`, `pnpm test` and `pnpm build`
 passed. Lint reported zero errors and one TanStack Virtual React Compiler
-compatibility warning. The suite passed 418 tests across 47 files. Vite still
+compatibility warning. The suite passed 450 tests across 48 files. Vite still
 reports its expected large-chunk warning for the deferred spatial editor.
 
 The table measures unique JavaScript files from Vite's production output. Gzip
@@ -56,28 +56,42 @@ deferred editor chunk.
 
 The catalogue data is a separate 1,572.70 kB / 95.65 kB gzip chunk; spatial
 metadata data is a separate 710.12 kB / 28.31 kB gzip chunk. The welcome path
-does not request the 3,899.01 kB / 681.48 kB gzip `EditorLayout` chunk, which
+does not request the 3,905.01 kB / 683.54 kB gzip `EditorLayout` chunk, which
 contains the editor, Three.js and asset manifest. A saved or newly started
 design requests it after hydration. The previous `d6e415e` report recorded a
 4,667,766-byte entry (722,249 gzip) and a 5,377,887-byte pre-hydration total
 (750,863 gzip); the immediate pre-polish comparison above is from the later
 integrated `4b0f2c3` base.
 
-The built `dist/` contains 288,068,880 bytes (274.72 MiB) across 5,575 files;
-the largest file is the deferred editor chunk at 3,899,015 bytes. The complete
+The built `dist/` contains 288,078,724 bytes (274.73 MiB) across 5,576 files;
+the largest file is the deferred editor chunk at 3,905,012 bytes. The complete
 artifact is below GitHub Pages' [1 GB published-site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
-No deployment or browser walk-through was performed for this nonvisual phase.
+No deployment was performed.
 
-### Remaining release gates
+### Built app and visual checks
 
-- Run the built app at desktop 1280×720 and mobile 390×844 through the catalogue,
-  placement, stacking/rotation, roads/fences, house/gate, save/reload,
-  undo/redo and blueprint export/import journeys.
-- Compare the built daytime output with the retained 7.1.1 references for
-  material appearance, stacking alignment, road blending and fence variants.
-- Review and merge the release candidate to `main` only after the visual gates
-  are cleared. The deployment workflow is triggered from `main`; this work did
-  not deploy or update a remote pull request.
+The production build passed all 17 UI checkpoints at 1280×720 and emulated-touch
+390×844. Both runs used Edge 158/WebGL2 and recorded zero console errors, page
+exceptions, HTTP errors or failed requests. The joined soil road changed from
+four to three pieces after an interior erase; fence erase/undo/redo changed the
+joined-edge count 6→5→6→5.
+
+The visual spot-check used `EditorLayout-CYaZSCO1.js` with SHA-256
+`6bfa66dced69ef6c25738a326db845fceeafcab6af3ad9992b2afaa65bb5d47c`, three
+hash-checked 7.1.1 game frames and Edge WebGL2 via ANGLE/SwiftShader. Stone median
+RGB was 243/225/215 in the reference and 242/219/209 in the editor; soil was
+225/175/151 and 217/156/125. Grass pixels inside the measured joined stone run,
+stone branch, soil branch and isolated 2×2 stone were all zero. Deleting the
+center stone changed 3,643/3,601/3,611 sampled pixels in its west/east/south
+stone neighbors and changed no pixels outside the removed tile and those three
+neighbors. Fence 114 rendered honey-colored and fence 115 cream-colored. These
+checks used software WebGL; no physical-device or live-game session was run.
+
+### Release status
+
+The normal release review and merge to `main` remain. The deployment workflow
+is triggered from `main`; this work did not deploy or update a remote pull
+request.
 
 ## Historical readiness decision (2026-10-08)
 
