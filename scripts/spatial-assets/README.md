@@ -93,9 +93,11 @@ mask emission uses the authored mask and UV set.
 
 The preview reads the serialized `.110` SUNNY and home-site angle values, but
 does not claim to recover a historical active GPU preset. The `.65` edge
-threshold, `.04` edge smoothness, and `.12` emission gain are labeled preview
-choices because the active global edge values and emission attachment composite
-are unavailable.
+threshold, `.04` edge smoothness and default `.12` emission gain are preview
+choices. Lamp 15 uses a gain of `1.5` on its authored emission mask to match the
+white crown and pale lavender lower shade in the December 2 home-site capture.
+The historical emission attachment composite and active global edge values are
+unknown.
 
 Keep the source cache outside the repository. The existing #4 cache can seed
 its overlapping models; all other manifests and GLBs are fetched and checked

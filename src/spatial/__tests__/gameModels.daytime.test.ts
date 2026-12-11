@@ -30,7 +30,14 @@ function createFbxRoot(url: string): THREE.Group {
     return material
   })
   const root = new THREE.Group()
-  root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), materials))
+  const geometry = new THREE.BoxGeometry(1, 1, 1)
+  if (asset.fixtureId === 136) {
+    // The house FBX carries saturated vertex colors alongside its painted atlas.
+    const colors = new Float32Array(geometry.getAttribute('position').count * 3)
+    for (let i = 0; i < colors.length; i += 3) colors[i] = 1
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+  }
+  root.add(new THREE.Mesh(geometry, materials))
   return root
 }
 
@@ -104,8 +111,7 @@ describe('7.1.1 daytime material adaptation', () => {
     expect(lamp.emissiveMap).toBeInstanceOf(THREE.Texture)
     expect(lamp.emissiveMap?.colorSpace).toBe(THREE.NoColorSpace)
     expect(lamp.emissiveMap?.channel).toBe(0)
-    expect(lamp.emissiveIntensity).toBeGreaterThan(0)
-    expect(lamp.emissiveIntensity).toBeLessThanOrEqual(0.2)
+    expect(lamp.emissiveIntensity).toBe(1.5)
     expect(lamp.emissive.r).toBe(1)
     expect(lamp.emissive.g).toBe(1)
     expect(lamp.emissive.b).toBe(1)
@@ -125,7 +131,8 @@ describe('7.1.1 daytime material adaptation', () => {
     const houseAsset = getAsset(136)
     const houseBaseBinding = houseAsset.export!.materials!.find((entry) => entry.name.endsWith('_base'))!
     const houseBase = getMaterial(models.get(136)!, houseBaseBinding.name)
-    expect(houseBase).toMatchObject({ alphaTest: 0.5, transparent: false, side: THREE.FrontSide })
+    expect(houseBase).toMatchObject({ alphaTest: 0.5, transparent: false, side: THREE.FrontSide, vertexColors: false })
+    expect(houseBase.map?.name).toBe('texture_1.png')
     expect(houseBase.map?.colorSpace).toBe(THREE.SRGBColorSpace)
     expect(houseBase.emissiveMap).toBeInstanceOf(THREE.Texture)
     expect(houseBase.emissiveMap?.colorSpace).toBe(THREE.NoColorSpace)

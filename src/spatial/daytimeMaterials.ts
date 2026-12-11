@@ -273,12 +273,13 @@ export function makeDaytimeMaterial(
   const blend = usesBlendPass(materialNative)
   const nativeVertexColorBlend = getNumber(native, '_UseVertexColorBlend')
   const useVertexAlpha = getNumber(native, '_UseVertexAlphaOpacity') === 1
-  const hasVertexColors = hasVertexColorAttribute ?? sourceMaterial.vertexColors ?? false
-  const alphaOnlyVertexColor = nativeVertexColorBlend === 1 && useVertexAlpha && hasVertexColors
-  // Mysekai stores this inverted: 1 ignores mesh colors; 0 multiplies them into the atlas.
+  // The Basic base pass samples albedo and opacity from _MainTex. Its fragment
+  // programs never multiply either by COLOR_0, even on meshes with painted RGB.
+  const useMeshColors = shader !== 'Mysekai/Fixture/Basic' && (hasVertexColorAttribute ?? sourceMaterial.vertexColors ?? false)
+  const alphaOnlyVertexColor = nativeVertexColorBlend === 1 && useVertexAlpha && useMeshColors
   const vertexColors = nativeVertexColorBlend === 1
     ? alphaOnlyVertexColor
-    : native ? hasVertexColors : sourceMaterial.vertexColors ?? false
+    : native ? useMeshColors : sourceMaterial.vertexColors ?? false
   const nativeBaseColor = native?.colors?._Color
   const hasNativeBaseColor = Array.isArray(nativeBaseColor) && nativeBaseColor.length >= 3
   const sourceColor = hasNativeBaseColor
@@ -349,8 +350,10 @@ export function makeDaytimeMaterial(
     mask.needsUpdate = true
     material.emissiveMap = mask
     material.emissive.setRGB(1, 1, 1)
-    // The game samples the mask directly; only the preview compositor uses this gain.
-    material.emissiveIntensity = emissionEnabled ? DAYTIME_LIGHTING.emissionPreviewGain : 0
+    // Lamp 15's mask fades down the outside of its shade. The daytime reference
+    // shows a white crown and a lavender lower shade at this composite gain.
+    const maskGain = binding.name === 'mat_mis0001_fixture_lamp1_base' ? 1.5 : DAYTIME_LIGHTING.emissionPreviewGain
+    material.emissiveIntensity = emissionEnabled ? maskGain : 0
   }
 
   if (shader === 'Mysekai/Fixture/Basic' || shader === 'Mysekai/Site/Tree' || shader === 'Mysekai/Fixture/Fence') {
