@@ -22,6 +22,16 @@ async function startApplication(): Promise<void> {
 
   scene.registerSpatialFixtures(new Map(fixtures.PINNED_FIXTURES.map((fixture) => [fixture.id, fixture])))
   await store.useEditorStore.persist.rehydrate()
+  if (import.meta.env.DEV && import.meta.env.MODE === 'planner') {
+    try {
+      const { installPlanner } = await import('./agent/browser')
+      await installPlanner()
+    } catch (error) {
+      root.setAttribute('role', 'alert')
+      root.textContent = `无法打开本地布局。请检查布局文件后刷新。 ${error instanceof Error ? error.message : error}`
+      return
+    }
+  }
   root.removeAttribute('role')
   root.removeAttribute('aria-live')
   root.replaceChildren()

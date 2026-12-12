@@ -1,4 +1,5 @@
 import type {
+  AreaLevel,
   Fixture,
   GridSize,
   ItemLayer,
@@ -6,9 +7,9 @@ import type {
   Rotation,
   SceneDocument,
 } from '../types/editor'
-import { getGroundSubtype, getSystemRole, getSystemRoleByFixtureId, PINNED_FIXTURES } from '../data/fixtures'
+import { DEFAULT_HOUSE_FIXTURE_ID, getGroundSubtype, getSystemRole, getSystemRoleByFixtureId, PINNED_FIXTURES } from '../data/fixtures'
 import { getGateStyleFixture } from '../data/gateStyles'
-import { getPutCostLimit } from '../data/areaLevels'
+import { getGridSize, getPutCostLimit } from '../data/areaLevels'
 import { computeLayoutCost } from '../data/cost'
 import { getFixtureSpatialMetadata } from './fixtureSpatialMetadata'
 
@@ -194,6 +195,51 @@ function getEffectiveSize(item: Pick<PlacedItem, 'fixtureId' | 'rotation'>): Gri
   return item.rotation === 90 || item.rotation === 270
     ? { width: size.depth, depth: size.width }
     : size
+}
+
+/** Move the existing house and gate anchors with the grid, preserving their IDs and styles. */
+export function repositionSystemAnchors(
+  placedItems: Record<string, PlacedItem>,
+  gridSize: GridSize,
+): Record<string, PlacedItem> {
+  const next = { ...placedItems }
+  for (const role of ['gate', 'house'] as const) {
+    const root = Object.values(placedItems).find(
+      (item) => item.isSystem && getSystemRoleByFixtureId(item.fixtureId) === role,
+    )
+    if (!root) continue
+    const { width: w, depth: d } = getEffectiveSize(root)
+    const targetX = Math.max(0, Math.floor((gridSize.width - w) / 2))
+    const targetY =
+      role === 'gate'
+        ? Math.max(0, gridSize.depth - d)
+        : Math.max(0, Math.floor((gridSize.depth - d) / 2) - 4)
+    const dx = targetX - root.x
+    const dy = targetY - root.y
+    if (dx === 0 && dy === 0) continue
+    for (const id of getSubtreeIds(placedItems, root.id)) {
+      const item = placedItems[id]
+      if (item) next[id] = { ...item, x: item.x + dx, y: item.y + dy }
+    }
+  }
+  return next
+}
+
+/** New editor designs use UUIDs. Reproducible plans can supply their own anchor IDs. */
+export function createInitialScene(
+  areaLevel: AreaLevel,
+  gateId: string = crypto.randomUUID(),
+  houseId: string = crypto.randomUUID(),
+): SceneDocument {
+  const gridSize = getGridSize(areaLevel)
+  const anchor = (id: string, fixtureId: number): PlacedItem => ({
+    id, fixtureId, x: 0, y: 0, rotation: 0, layer: 'furniture', isSystem: true, supportId: null,
+  })
+  const placedItems = repositionSystemAnchors({
+    [gateId]: anchor(gateId, 900002),
+    [houseId]: anchor(houseId, DEFAULT_HOUSE_FIXTURE_ID),
+  }, gridSize)
+  return { areaLevel, gridSize, placedItems, placedEdges: {} }
 }
 
 function footprintsIntersect(left: PlacedItem, right: PlacedItem): boolean {

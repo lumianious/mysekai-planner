@@ -1,4 +1,4 @@
-import { compressToEncodedURIComponent } from 'lz-string'
+import LZString from 'lz-string'
 import type {
   PlacedItem,
   PlacedEdge,
@@ -110,5 +110,5 @@ export function encodeBlueprint(slice: {
     i: itemTuples,
     e: edgeTuples,
   }
-  return `v${BLUEPRINT_VERSION}.${compressToEncodedURIComponent(JSON.stringify(payload))}`
+  return `v${BLUEPRINT_VERSION}.${LZString.compressToEncodedURIComponent(JSON.stringify(payload))}`
 }

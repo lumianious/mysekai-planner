@@ -2,7 +2,7 @@
 
 ![Deploy](https://github.com/lumianious/mysekai-planner/actions/workflows/deploy.yml/badge.svg)
 
-A spatial layout editor for Project Sekai's MySekai outdoor area, with overhead and angled views, material calculations, autosave and blueprint codes. The v1 release candidate uses pinned 7.1.1 placement data and rule evidence. The issue #8 candidate passed built desktop/mobile workflows and a representative visual review against 7.1.1 references; it has not been deployed.
+A spatial layout editor for Project Sekai's MySekai outdoor area, with overhead and rotating angled views, crafting lists, material totals, autosave and blueprint codes. Placement uses pinned 7.1.1 data and rules.
 
 **Repository:** [lumianious/mysekai-planner](https://github.com/lumianious/mysekai-planner)
 
@@ -10,11 +10,9 @@ A spatial layout editor for Project Sekai's MySekai outdoor area, with overhead 
 
 ## Release status
 
-The issue #8 candidate has not been merged to `main` or deployed. The Pages
-URL currently serves the last revision published from `main`. The production
-build passed the desktop and emulated-touch mobile workflows and a representative
-side-by-side visual review against 7.1.1 daytime references. No live-game or
-physical-device acceptance is claimed.
+GitHub Pages serves the published version of `main`. The local planner adds a
+browser API and editable example layouts. These features stay local to the
+launcher. Blueprint codes transfer designs between editors.
 
 ## Stack
 
@@ -23,13 +21,83 @@ React 19 + TypeScript + Vite 8 + Three.js (active canvas) + Zustand persist / zu
 ## Local Development
 
 ```bash
-pnpm install
-pnpm dev          # http://localhost:5173
+pnpm install --frozen-lockfile
+pnpm local        # Open the local planner on 127.0.0.1:5180
+pnpm garden       # Open the French garden in its own save
+pnpm dev          # Standard Vite development server on port 5173
 pnpm test         # vitest
 pnpm build        # tsc -b && vite build -> dist/
 ```
 
-The main editor is at `http://127.0.0.1:5173/mysekai-planner/`. Pick furniture
+On Windows with Node and pnpm installed, double-click **French Garden.cmd**.
+It installs missing dependencies and opens the [French garden](http://127.0.0.1:5180/mysekai-planner/?layout=french-garden).
+The launcher reuses a running planner on port 5180. Append `--no-open` to
+`pnpm local` or `pnpm garden` for a headless session. Press Ctrl+C in the
+server terminal to stop it. The first launch needs network access for catalogue
+categories and recipes. Verified tables are cached under `node_modules/.cache/mysekai-planner`.
+Material icons still use the external asset host.
+
+### Agent workflow
+
+Use the same placement rules and catalogue as the editor from a shell. The
+[French garden plan](layouts/french-garden.json) is a complete example.
+
+```bash
+pnpm --silent planner catalog fountain
+pnpm --silent planner check layouts/french-garden.json
+pnpm --silent planner export layouts/french-garden.json garden.txt
+pnpm --silent planner inspect garden.txt
+pnpm --silent planner sheet layouts/french-garden.json garden.csv
+```
+
+Omit the catalogue query for the full outdoor list, or search by ID, Japanese
+name, asset name, `road`, `fence`, `house` or `gate`. Omit the output filename
+to get a blueprint code or JSON build sheet on stdout. Save a new plan as
+`layouts/courtyard.json` and use `pnpm local courtyard` to open it.
+
+```json
+{
+  "areaLevel": 2,
+  "commands": [
+    {"type":"fill","fixtureId":741,"x":0,"y":0,"width":4,"depth":6},
+    {"type":"place","fixtureId":178,"id":"bench","x":0,"y":0},
+    {"type":"fence","fixtureId":117,"x":4,"y":5,"toX":0,"toY":5}
+  ]
+}
+```
+
+Coordinates start at zero in the upper left of the overhead field. `x` goes
+right and `y` goes down. Fill dimensions use cells and must fit whole road or
+color tiles. Fences run between grid corners on one axis. Placement defaults to
+0° and automatic support. Supply `supportId` for a parent or `null` for ground.
+Use `move` with coordinates, `rotate` with `direction` set to `cw` or `ccw`,
+`swapFixture` with a style ID, or `remove` by instance ID. New plans seed
+`house` and `gate`. To continue an exported design, replace `areaLevel` with
+`"blueprint": "v2.…"` and use the IDs from `inspect`.
+
+Each layout name seeds its own autosave and camera once. Reopening it keeps
+manual edits. Use a new name for a fresh revision. The CLI reads the plan file.
+To work with the **open** editor, run JavaScript in the local planner tab.
+
+```js
+const editor = window.mysekai
+editor.read()  // current grid, placedItems and placedEdges
+const batch = [{ type: 'rotate', id: 'bench', direction: 'cw' }]
+const preview = editor.preview(batch)
+if (preview.ok) editor.apply(batch)
+editor.view({ view: 'angled', azimuthDegrees: 30, frame: 'board' })
+await editor.buildSheet()
+editor.blueprint()
+```
+
+`editor.start(plan)` requires an empty editor. `editor.catalog(query)` and
+`editor.summary()` report available fixtures and capacity. A rejected command
+reports its zero-based index and leaves the design unchanged. A successful
+batch is one undo step. The API operates only on the planner in that tab.
+
+### Using the editor
+
+The standard editor is at `http://127.0.0.1:5173/mysekai-planner/`. Pick furniture
 from the catalogue, then click the field. Catalogue cards identify schematic
 fixtures versus extracted game models with approximate appearance; the model
 filter finds all converted furniture without knowing fixture IDs.
@@ -44,15 +112,21 @@ gestures commit on release as one undo unit; Escape, tool changes, lost focus or
 pointer cancellation abandon the preview without changing the scene or redo.
 Use the inspector coordinates or drag to move, R / Shift+R to rotate, and
 Ctrl+Z / Ctrl+Shift+Z for undo / redo. Right-button or Alt-drag pans the camera.
-View controls offer overhead/angled, pointer-anchored zoom, focus-selection,
-focus-design and full-field framing. Fresh empty designs use a local editing
+In **斜视**, drag the angle beside the view buttons to orbit at fixed pitch.
+Double-click the angle to face front. Press **Q** or **E** or use the chevrons
+to turn 15° at a time. **Shift + left-drag** rotates the camera anywhere on the
+canvas, including over furniture. In selection mode you can also drag the blue
+background outside the field with a mouse or finger. **视图设置 → 水平视角**
+keeps the precise slider, **正面** and **恢复默认** presets.
+**俯视** stays north-up. **全场** keeps the field in view through turns and
+resizes until you pan or zoom. View controls also offer pointer-anchored zoom,
+focus-selection and focus-design. Fresh empty designs use a local editing
 scale; matching designs restore the camera from separate UI storage. On narrow
 screens, catalogue/details sheets are dismissible; choosing furniture closes
 the catalogue. Two-finger navigation cancels pending touch edits. Help contains
 shortcuts and the remaining appearance/rule limitations.
 
-The view controls include **地面外观**: **简洁** keeps the neutral ground by
-default, while **草地** uses the earlier planner's grass texture. This preference
+Under **地面外观**, **晴天草地** is the default and **简洁** uses neutral ground. This preference
 is remembered separately from the design and does not change blueprints or undo
 history. Grass loads on demand; grid lines, roads and rugs remain above it.
 
@@ -66,8 +140,13 @@ v1 import remains available. Imports violating current bounds, support, collisio
 or placement-capacity checks are rejected without replacing the current scene.
 Import preserves personal material inventory. Area changes reanchor existing
 house/gate instances and reject layouts that cannot fit, as one undo unit.
-Material totals and capacity include supported children and fence edges; capacity
-uses the pinned firstPutCost metadata. Older over-capacity saves remain removable
+Open **放置** (**已用** on mobile) for **材料总计** and **制作清单**. Copy
+the grouped quantities, including supported items, road tiles and individual
+fence segments. The sheet separates items with no recipe from unknown recipe
+data. Totals assume crafting all ordinary items from scratch. Fixed house and
+gate styles are excluded. A selected alternate house with a known recipe has
+its own one-time requirements. Capacity uses the pinned firstPutCost metadata.
+Older over-capacity saves remain removable
 without permitting additions or changing surviving objects. Stable IDs
 increase large blueprint lengths, so dense layouts should be shared as copied
 codes rather than short URLs.
@@ -145,7 +224,7 @@ and re-deploys automatically on every push to `main` via
 5. Upload `dist/` as Pages artifact
 6. Deploy artifact to `github-pages` environment
 
-A failing test, type error, or build error blocks the deploy step entirely; the previous successful deployment continues serving until a green build replaces it. At the time of this release-candidate review (2026-12-11), this branch has not been merged to `main` or deployed.
+A failing test, type error, or build error blocks deployment. The previous successful deployment continues serving until a green build replaces it.
 
 ### One-time setup for a fresh fork
 

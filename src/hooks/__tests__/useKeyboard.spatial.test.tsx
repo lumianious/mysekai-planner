@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useKeyboard } from '../useKeyboard'
 import { useEditorStore } from '../../stores/editorStore'
+import { endCatalogDrag, startCatalogDrag } from '../../utils/catalogDrag'
 import type { Fixture, PlacedItem } from '../../types/editor'
 
 const ordinary: PlacedItem = {
@@ -31,19 +32,91 @@ const fixture: Fixture = {
 function Harness(props: {
   onCancel?: () => void
   onRotate?: (direction: 'cw' | 'ccw') => void
+  onOrbit?: (direction: 'left' | 'right') => void
   onDelete?: () => void
   fixtureMap?: Map<number, Fixture>
 } = {}) {
   const ref = useRef<HTMLDivElement>(null)
   useKeyboard({ containerRef: ref, fixtureMap: props.fixtureMap ?? new Map([[fixture.id, fixture]]), ...props })
-  return <div ref={ref}><input aria-label="Search" /><textarea aria-label="Blueprint" /><button type="button">保存</button></div>
+  return <div ref={ref}>
+    <input aria-label="Search" />
+    <textarea aria-label="Blueprint" />
+    <div role="dialog" aria-label="Dialog" />
+    <button type="button">保存</button>
+  </div>
+}
+
+function dispatchKeyDown(
+  target: EventTarget,
+  init: KeyboardEventInit & { isComposing?: boolean },
+): KeyboardEvent {
+  const { isComposing, ...keyboardInit } = init
+  const event = new KeyboardEvent('keydown', { ...keyboardInit, bubbles: true, cancelable: true })
+  if (isComposing !== undefined) Object.defineProperty(event, 'isComposing', { value: isComposing })
+  target.dispatchEvent(event)
+  return event
 }
 
 beforeEach(() => {
   useEditorStore.setState({ toolMode: 'select', placedItems: {}, placedEdges: {}, previewRotation: 0, selectedItemId: null, activeFixtureId: null })
   useEditorStore.temporal.getState().clear()
 })
-afterEach(cleanup)
+afterEach(() => {
+  endCatalogDrag(false)
+  cleanup()
+})
+
+it('routes unmodified Q and E to orbit, including repeated keydowns', () => {
+  const onOrbit = vi.fn()
+  render(<Harness onOrbit={onOrbit} />)
+
+  const left = dispatchKeyDown(window, { key: 'Q' })
+  const repeatedRight = dispatchKeyDown(window, { key: 'e', repeat: true })
+
+  expect(onOrbit).toHaveBeenNthCalledWith(1, 'left')
+  expect(onOrbit).toHaveBeenNthCalledWith(2, 'right')
+  expect(left.defaultPrevented).toBe(true)
+  expect(repeatedRight.defaultPrevented).toBe(true)
+})
+
+it('ignores modified, composing, text-input, and dialog Q/E events', () => {
+  const onOrbit = vi.fn()
+  const view = render(<Harness onOrbit={onOrbit} />)
+  const dialog = view.getByRole('dialog', { name: 'Dialog' })
+  const search = view.getByLabelText('Search')
+  const events = [
+    dispatchKeyDown(window, { key: 'q', ctrlKey: true }),
+    dispatchKeyDown(window, { key: 'q', metaKey: true }),
+    dispatchKeyDown(window, { key: 'q', altKey: true }),
+    dispatchKeyDown(window, { key: 'Q', shiftKey: true }),
+    dispatchKeyDown(window, { key: 'e', isComposing: true }),
+    dispatchKeyDown(search, { key: 'q' }),
+    dispatchKeyDown(dialog, { key: 'e' }),
+  ]
+
+  expect(onOrbit).not.toHaveBeenCalled()
+  expect(events.every((event) => !event.defaultPrevented)).toBe(true)
+})
+
+it('does not orbit during an active catalogue drag', () => {
+  const onOrbit = vi.fn()
+  render(<Harness onOrbit={onOrbit} />)
+  startCatalogDrag(fixture, 10, 20)
+
+  const event = dispatchKeyDown(window, { key: 'q' })
+
+  expect(onOrbit).not.toHaveBeenCalled()
+  expect(event.defaultPrevented).toBe(false)
+})
+
+it('leaves Q/E alone when no orbit callback is provided', () => {
+  render(<Harness />)
+
+  const event = dispatchKeyDown(window, { key: 'e' })
+
+  expect(event.defaultPrevented).toBe(false)
+  expect(useEditorStore.getState().toolMode).toBe('select')
+})
 
 it('keeps catalogue typing and blueprint editing from issuing scene shortcuts', () => {
   const view = render(<Harness />)

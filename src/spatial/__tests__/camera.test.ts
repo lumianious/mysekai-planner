@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_CAMERA_AZIMUTH_DEGREES,
   fitCameraBounds,
   findNearestEmptyGridAnchor,
+  getAngledCameraDirection,
   getBoardMinimumPixelsPerCell,
+  getViewBasis,
   getZoomPercent,
+  normalizeCameraAzimuth,
   projectBounds,
   type CameraBounds,
 } from '../camera'
@@ -17,10 +21,15 @@ const largeBounds: CameraBounds = {
   maxZ: 5,
 }
 
-function fitsViewport(bounds: CameraBounds, viewport: { width: number; height: number }, view: 'top' | 'angled') {
-  const fit = fitCameraBounds(bounds, viewport, view)
+function fitsViewport(
+  bounds: CameraBounds,
+  viewport: { width: number; height: number },
+  view: 'top' | 'angled',
+  azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES,
+) {
+  const fit = fitCameraBounds(bounds, viewport, view, {}, azimuthDegrees)
   expect(fit).not.toBeNull()
-  const projected = projectBounds(bounds, view)
+  const projected = projectBounds(bounds, view, azimuthDegrees)
   const widthPixels = (projected.maxX - projected.minX) / 0.25 * fit!.pixelsPerCell
   const heightPixels = (projected.maxY - projected.minY) / 0.25 * fit!.pixelsPerCell
   expect(widthPixels).toBeLessThanOrEqual(viewport.width * 0.84 + 0.01)
@@ -56,6 +65,32 @@ describe('spatial camera projection and scale', () => {
       expect((projected.maxX - projected.minX) / 0.25 * minScale).toBeLessThanOrEqual(390 * 0.88 + 0.01)
       expect((projected.maxY - projected.minY) / 0.25 * minScale).toBeLessThanOrEqual(844 * 0.88 + 0.01)
     }
+  })
+
+  it('orbits the angled projection horizontally while keeping the historic default direction', () => {
+    const defaultDirection = getAngledCameraDirection()
+    const defaultDistance = Math.hypot(18, 22, 24)
+    expect(defaultDirection[0]).toBeCloseTo(18 / defaultDistance)
+    expect(defaultDirection[1]).toBeCloseTo(22 / defaultDistance)
+    expect(defaultDirection[2]).toBeCloseTo(24 / defaultDistance)
+    expect(getViewBasis('angled').right[0]).toBeCloseTo(0.8)
+    expect(getViewBasis('angled').right[2]).toBeCloseTo(-0.6)
+    expect(normalizeCameraAzimuth(-90)).toBe(270)
+
+    const bounds = { ...largeBounds, minZ: -2, maxZ: 2 }
+    const front = projectBounds(bounds, 'angled', 0)
+    const side = projectBounds(bounds, 'angled', 90)
+    expect(front.maxX - front.minX).toBeGreaterThan(side.maxX - side.minX)
+    expect(projectBounds(bounds, 'top', 0)).toEqual(projectBounds(bounds, 'top', 90))
+    fitsViewport(bounds, { width: 1280, height: 720 }, 'angled', 0)
+    fitsViewport(bounds, { width: 1280, height: 720 }, 'angled', 90)
+  })
+
+  it('recomputes the angled minimum scale from its current azimuth', () => {
+    const viewport = { width: 1024, height: 563 }
+    const frontMinimum = getBoardMinimumPixelsPerCell(100, 100, viewport, 'angled', 0.88, 0)
+    const diagonalMinimum = getBoardMinimumPixelsPerCell(100, 100, viewport, 'angled', 0.88, 45)
+    expect(frontMinimum).toBeGreaterThan(diagonalMinimum)
   })
 
   it('defines 100 percent as the stable desktop and narrow-screen editing scales', () => {

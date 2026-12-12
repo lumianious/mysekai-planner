@@ -39,6 +39,28 @@ export interface GridFootprint {
 
 const TOP_RIGHT: CameraTarget = [1, 0, 0]
 const TOP_UP: CameraTarget = [0, 0, -1]
+const ANGLED_HORIZONTAL_RADIUS = 30
+const ANGLED_HEIGHT = 22
+const ANGLED_DISTANCE = Math.hypot(ANGLED_HORIZONTAL_RADIUS, ANGLED_HEIGHT)
+
+/** The historic (18, 22, 24) camera direction, expressed as yaw from +Z. */
+export const DEFAULT_CAMERA_AZIMUTH_DEGREES = Math.atan2(18, 24) * 180 / Math.PI
+
+export function normalizeCameraAzimuth(degrees: number): number {
+  const normalized = ((degrees % 360) + 360) % 360
+  return Object.is(normalized, -0) ? 0 : normalized
+}
+
+/** Camera direction from its target; pitch stays fixed at the historic default. */
+export function getAngledCameraDirection(azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES): CameraTarget {
+  const azimuth = normalizeCameraAzimuth(azimuthDegrees) * Math.PI / 180
+  const horizontal = ANGLED_HORIZONTAL_RADIUS / ANGLED_DISTANCE
+  return [
+    horizontal * Math.sin(azimuth),
+    ANGLED_HEIGHT / ANGLED_DISTANCE,
+    horizontal * Math.cos(azimuth),
+  ]
+}
 
 function normalize(vector: CameraTarget): CameraTarget {
   const length = Math.hypot(...vector)
@@ -46,12 +68,19 @@ function normalize(vector: CameraTarget): CameraTarget {
 }
 
 /** Match the renderer camera's local screen axes without depending on Three.js. */
-export function getViewBasis(view: ViewMode): { right: CameraTarget; up: CameraTarget } {
+export function getViewBasis(
+  view: ViewMode,
+  azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES,
+): { right: CameraTarget; up: CameraTarget } {
   if (view === 'top') return { right: TOP_RIGHT, up: TOP_UP }
 
-  // The angled camera looks from (18, 22, 24) toward the target with world-up +Y.
-  const right = normalize([24, 0, -18])
-  const up = normalize([-396, 900, -528])
+  const azimuth = normalizeCameraAzimuth(azimuthDegrees) * Math.PI / 180
+  const sinAzimuth = Math.sin(azimuth)
+  const cosAzimuth = Math.cos(azimuth)
+  const sinTilt = ANGLED_HEIGHT / ANGLED_DISTANCE
+  const cosTilt = ANGLED_HORIZONTAL_RADIUS / ANGLED_DISTANCE
+  const right = normalize([cosAzimuth, 0, -sinAzimuth])
+  const up = normalize([-sinAzimuth * sinTilt, cosTilt, -cosAzimuth * sinTilt])
   return { right, up }
 }
 
@@ -69,8 +98,12 @@ function corners(bounds: CameraBounds): CameraTarget[] {
   return points
 }
 
-export function projectBounds(bounds: CameraBounds, view: ViewMode): ProjectedBounds {
-  const { right, up } = getViewBasis(view)
+export function projectBounds(
+  bounds: CameraBounds,
+  view: ViewMode,
+  azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES,
+): ProjectedBounds {
+  const { right, up } = getViewBasis(view, azimuthDegrees)
   const projected = corners(bounds).map((point) => ({ x: dot(point, right), y: dot(point, up) }))
   return {
     minX: Math.min(...projected.map(({ x }) => x)),
@@ -86,12 +119,13 @@ export function fitCameraBounds(
   viewport: CameraViewport,
   view: ViewMode,
   options: { padding?: number; maxPixelsPerCell?: number } = {},
+  azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES,
 ): CameraFit | null {
   if (![viewport.width, viewport.height, bounds.minX, bounds.maxX, bounds.minY, bounds.maxY, bounds.minZ, bounds.maxZ].every(Number.isFinite)
     || viewport.width <= 0 || viewport.height <= 0
     || bounds.minX > bounds.maxX || bounds.minY > bounds.maxY || bounds.minZ > bounds.maxZ) return null
 
-  const projectedBounds = projectBounds(bounds, view)
+  const projectedBounds = projectBounds(bounds, view, azimuthDegrees)
   const projectedWidthCells = Math.max((projectedBounds.maxX - projectedBounds.minX) / WORLD_UNIT, 0.01)
   const projectedHeightCells = Math.max((projectedBounds.maxY - projectedBounds.minY) / WORLD_UNIT, 0.01)
   const padding = Math.min(Math.max(options.padding ?? 0.84, 0.1), 0.98)
@@ -120,15 +154,17 @@ export function getBoardMinimumPixelsPerCell(
   viewport: CameraViewport,
   view: ViewMode,
   padding = 0.88,
+  azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES,
+  maxY = 0,
 ): number {
   const fit = fitCameraBounds({
     minX: -width * WORLD_UNIT / 2,
     maxX: width * WORLD_UNIT / 2,
     minY: -0.04,
-    maxY: 0,
+    maxY,
     minZ: -depth * WORLD_UNIT / 2,
     maxZ: depth * WORLD_UNIT / 2,
-  }, viewport, view, { padding, maxPixelsPerCell: 160 })
+  }, viewport, view, { padding, maxPixelsPerCell: 160 }, azimuthDegrees)
   return Math.max(0.5, fit?.pixelsPerCell ?? 0.5)
 }
 
@@ -173,6 +209,8 @@ export function isValidCameraState(value: unknown): value is {
   view: ViewMode
   pixelsPerCell: number
   zoomPercent?: number
+  azimuthDegrees?: number
+  fullBoard?: boolean
 } {
   if (!value || typeof value !== 'object') return false
   const state = value as Record<string, unknown>
@@ -181,4 +219,8 @@ export function isValidCameraState(value: unknown): value is {
     && (state.view === 'top' || state.view === 'angled')
     && typeof state.pixelsPerCell === 'number' && Number.isFinite(state.pixelsPerCell)
     && state.pixelsPerCell >= 0.5 && state.pixelsPerCell <= 160
+    && (state.fullBoard === undefined || typeof state.fullBoard === 'boolean')
+    && (state.azimuthDegrees === undefined
+      || (typeof state.azimuthDegrees === 'number' && Number.isFinite(state.azimuthDegrees)
+        && state.azimuthDegrees >= 0 && state.azimuthDegrees < 360))
 }

@@ -1,6 +1,6 @@
 // ======== 成本聚合测试 ========
 import { describe, it, expect } from 'vitest'
-import { buildCostIndex, computeLayoutCost, computeMaterialTotals } from '../cost'
+import { buildCostIndex, computeBuildSheet, computeLayoutCost, computeMaterialTotals } from '../cost'
 import type {
   Blueprint,
   Material,
@@ -36,6 +36,51 @@ function makeIndex(
 }
 
 describe('cost.ts', () => {
+  it('groups build-sheet quantities by fixture, including children, roads and every edge', () => {
+    const materials = [M(1, 'wood', '木')]
+    const blueprints: Blueprint[] = [
+      { id: 10, mysekaiCraftType: 'mysekai_fixture', craftTargetId: 100 },
+      { id: 20, mysekaiCraftType: 'mysekai_fixture', craftTargetId: 200 },
+      { id: 40, mysekaiCraftType: 'mysekai_fixture', craftTargetId: 400 },
+    ]
+    const costs: MaterialCost[] = [
+      { id: 1, mysekaiBlueprintId: 10, mysekaiMaterialId: 1, seq: 1, quantity: 2 },
+      { id: 2, mysekaiBlueprintId: 20, mysekaiMaterialId: 1, seq: 1, quantity: 3 },
+      { id: 3, mysekaiBlueprintId: 40, mysekaiMaterialId: 1, seq: 1, quantity: 5 },
+    ]
+    const index = makeIndex(materials, blueprints, costs)
+    const fixtureMap = new Map<number, Fixture>([
+      [100, F(100)], [200, F(200)], [300, F(300)], [400, F(400)],
+    ])
+    const items: PlacedItem[] = [
+      { id: 'road', fixtureId: 300, x: 0, y: 0, rotation: 0, layer: 'ground', isSystem: false },
+      { id: 'child', fixtureId: 200, x: 1, y: 0, rotation: 0, layer: 'furniture', isSystem: false, supportId: 'table' },
+      { id: 'house', fixtureId: 100, x: 2, y: 0, rotation: 0, layer: 'furniture', isSystem: true },
+      { id: 'table', fixtureId: 100, x: 3, y: 0, rotation: 0, layer: 'furniture', isSystem: false },
+    ]
+    const edges: PlacedEdge[] = [
+      { id: 'fence-1', fixtureId: 400, x: 0, y: 0, orientation: 'h' },
+      { id: 'fence-2', fixtureId: 400, x: 1, y: 0, orientation: 'v' },
+    ]
+
+    expect(computeBuildSheet(items, fixtureMap, index, edges)).toEqual([
+      { fixtureId: 100, name: 'fix_100', quantity: 1, hasRecipe: true },
+      { fixtureId: 200, name: 'fix_200', quantity: 1, hasRecipe: true },
+      { fixtureId: 300, name: 'fix_300', quantity: 1, hasRecipe: false },
+      { fixtureId: 400, name: 'fix_400', quantity: 2, hasRecipe: true },
+    ])
+  })
+
+  it('marks recipe availability unknown when cost data is not loaded', () => {
+    const item: PlacedItem = {
+      id: 'flower', fixtureId: 999, x: 0, y: 0, rotation: 0, layer: 'ground', isSystem: false,
+    }
+
+    expect(computeBuildSheet([item], new Map(), null)).toEqual([
+      { fixtureId: 999, name: '#999', quantity: 1, hasRecipe: null },
+    ])
+  })
+
   it('aggregates per-material totals across multiple placedItems', () => {
     const materials = [M(1, 'wood', '木'), M(2, 'stone', '石')]
     const blueprints: Blueprint[] = [

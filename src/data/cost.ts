@@ -12,6 +12,7 @@ import type {
 } from '../types/cost'
 import type { Fixture, PlacedEdge, PlacedItem } from '../types/editor'
 import { DATA_BASE_URL } from './baseline'
+import { DEFAULT_HOUSE_FIXTURE_ID, getSystemRoleByFixtureId } from './fixtures'
 
 let cachedMaterials: Material[] | null = null
 let cachedBlueprints: Blueprint[] | null = null
@@ -46,6 +47,29 @@ export async function fetchMaterialCosts(): Promise<MaterialCost[]> {
 export interface CostIndex {
   byFixtureId: Map<number, { materialId: number; quantity: number }[]>
   materialMap: Map<number, Material>
+}
+
+export interface BuildSheetRow {
+  fixtureId: number
+  name: string
+  quantity: number
+  hasRecipe: boolean | null
+}
+
+/** A chosen house style may already be owned. Keep its one-time recipe outside the layout totals. */
+export function getHouseRecipe(items: PlacedItem[], fixtures: Map<number, Fixture>, index: CostIndex | null) {
+  const house = items.find(item => item.isSystem && getSystemRoleByFixtureId(item.fixtureId) === 'house')
+  if (!index || !house || house.fixtureId === DEFAULT_HOUSE_FIXTURE_ID) return null
+  const { fixtureId } = house
+  const costs = index.byFixtureId.get(fixtureId)
+  if (!costs?.length) return null
+  return {
+    fixtureId,
+    name: fixtures.get(fixtureId)?.name ?? `#${fixtureId}`,
+    materials: costs.map(({ materialId, quantity }) => ({
+      materialId, name: index.materialMap.get(materialId)?.name ?? `#${materialId}`, quantity,
+    })),
+  }
 }
 
 export function buildCostIndex(
@@ -95,6 +119,35 @@ export function computeLayoutCost(
     total += fx.firstPutCost ?? 0
   }
   return total
+}
+
+// ======== 制作清单：按布局中出现的家具统计制作数量 ========
+// system 项（house/gate）不计入；承托子物品、道路图块和每条围栏边均分别计数。
+export function computeBuildSheet(
+  placedItems: PlacedItem[],
+  fixtureMap: Map<number, Fixture>,
+  index: CostIndex | null,
+  placedEdges: PlacedEdge[] = [],
+): BuildSheetRow[] {
+  const quantities = new Map<number, number>()
+  const addFixture = (fixtureId: number) => {
+    quantities.set(fixtureId, (quantities.get(fixtureId) ?? 0) + 1)
+  }
+
+  for (const item of placedItems) {
+    if (item.isSystem) continue
+    addFixture(item.fixtureId)
+  }
+  for (const edge of placedEdges) addFixture(edge.fixtureId)
+
+  return [...quantities.entries()]
+    .sort(([leftId], [rightId]) => leftId - rightId)
+    .map(([fixtureId, quantity]) => ({
+      fixtureId,
+      name: fixtureMap.get(fixtureId)?.name ?? `#${fixtureId}`,
+      quantity,
+      hasRecipe: index === null ? null : index.byFixtureId.has(fixtureId),
+    }))
 }
 
 // ======== 聚合：对家具和边求材料需求 ========

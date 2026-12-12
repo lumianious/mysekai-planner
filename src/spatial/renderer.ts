@@ -10,12 +10,16 @@ import { disposeObject, loadGameModel } from './gameModels'
 import { getFixtureAppearance, getModelRetryVersion } from './modelAvailability'
 import { DAYTIME_LIGHTING, installSunnyGrassShader, isClearSupportFixture } from './daytimeMaterials'
 import {
+  DEFAULT_CAMERA_AZIMUTH_DEGREES,
   fitCameraBounds,
   findNearestEmptyGridAnchor,
+  getAngledCameraDirection,
   getBoardMinimumPixelsPerCell,
   getEditingReferencePixelsPerCell,
+  getViewBasis,
   getZoomPercent,
   isValidCameraState,
+  normalizeCameraAzimuth,
   type CameraBounds,
   type CameraTarget,
   type ViewMode,
@@ -30,6 +34,7 @@ import {
 
 const GRASS_TEXTURE_URL = new URL('../assets/grass-texture.png', import.meta.url).href
 const GRASS_TEXTURE_CELLS = 16
+const BOARD_PADDING = 0.94
 
 type RoadConnectionKey = 'R' | 'L' | 'U' | 'D' | 'RU' | 'LU' | 'RD' | 'LD'
 type RoadConnections = Record<RoadConnectionKey, boolean>
@@ -578,6 +583,7 @@ function createRoundedRectHole(width: number, depth: number, radius: number): TH
 
 export interface RendererCameraState extends CameraViewState {
   zoomPercent: number
+  azimuthDegrees: number
 }
 
 /** Rendering is a projection of the store's document; it never owns editable state. */
@@ -599,7 +605,9 @@ export class SpatialRenderer {
   private raycaster = new THREE.Raycaster()
   private observer: ResizeObserver
   private alive = true
+  private loadingFrame: number | null = null
   private boardKey = ''
+  private boardHeight = 0
   private groundStyle: GroundStyle = 'neutral'
   private grassTexture: THREE.Texture | null = null
   private grassTexturePromise: Promise<THREE.Texture> | null = null
@@ -609,11 +617,14 @@ export class SpatialRenderer {
   private edgeRecord: SceneDocument['placedEdges'] | null = null
   private edgeRetrySignature = ''
   private view: ViewMode = 'top'
+  private azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES
+  private orbitStep: { target: number; frame: number } | null = null
   private pixelsPerCell = 24
   private target = new THREE.Vector3()
   private supportsVisible = true
   private selectedId: string | null = null
   private cameraInitialized = false
+  private fullBoard = false
   private cameraDesignIdentity: string | null = null
   private cameraSystemIdentity: string | null = null
   private referenceViewportWidth: number
@@ -621,7 +632,10 @@ export class SpatialRenderer {
   private container: HTMLElement
   private onAssetError: (message: string) => void
   private onCameraChange?: (state: RendererCameraState) => void
-  private handleWindowResize = (): void => this.resize()
+  private handleWindowResize = (): void => {
+    if (this.fullBoard && this.frame('board')) return
+    this.resize()
+  }
 
   constructor(container: HTMLElement, onAssetError: (message: string) => void, onCameraChange?: (state: RendererCameraState) => void) {
     this.container = container
@@ -654,7 +668,7 @@ export class SpatialRenderer {
     sun.shadow.camera.right = sun.shadow.camera.top = 16
     sun.shadow.mapSize.set(1024, 1024)
     this.scene.add(sun)
-    this.observer = new ResizeObserver(() => this.resize())
+    this.observer = new ResizeObserver(this.handleWindowResize)
     this.observer.observe(container)
     window.addEventListener('resize', this.handleWindowResize)
     this.resize()
@@ -682,6 +696,7 @@ export class SpatialRenderer {
         this.items.delete(id)
       }
     }
+    this.boardHeight = 0
     for (const item of Object.values(document.placedItems)) {
       let entry = this.items.get(item.id)
       if (!entry) {
@@ -691,6 +706,7 @@ export class SpatialRenderer {
         this.scene.add(group)
       }
       const spec = getSpatialSpec(item.fixtureId)
+      this.boardHeight = Math.max(this.boardHeight, (heights[item.id] ?? 0) + spec.height)
       const [w, d] = getEffectiveSize(spec.gridSize, item.rotation)
       entry.group.position.set(
         (item.x + w / 2 - document.gridSize.width / 2) * WORLD_UNIT,
@@ -716,6 +732,7 @@ export class SpatialRenderer {
     this.selection.visible = !this.selectedId || !this.previewIds.has(this.selectedId)
     const shouldRestoreOrInitialize = cameraNeedsInitialization || systemDesignChanged
     if (shouldRestoreOrInitialize) {
+      this.stopOrbit()
       const savedCamera = loadCameraView(document)
       if (savedCamera && this.applyCameraState(savedCamera)) this.cameraInitialized = true
       else this.initializeCamera(document)
@@ -733,8 +750,54 @@ export class SpatialRenderer {
     this.view = view
     if (supportsVisible !== undefined) this.supportsVisible = supportsVisible
     this.updateSupportVisibility()
-    if (viewChanged) this.resize()
-    if (viewChanged) this.notifyCameraChange()
+    if (viewChanged) {
+      this.stopOrbit()
+      if (this.fullBoard && this.frame('board')) return
+      this.pixelsPerCell = this.clampPixelsPerCell(this.pixelsPerCell)
+      this.resize()
+      this.notifyCameraChange()
+    }
+  }
+
+  /** Turn around the field horizontally while keeping the default camera pitch. */
+  setAzimuth(azimuthDegrees: number): void {
+    if (!Number.isFinite(azimuthDegrees)) return
+    this.stopOrbit()
+    this.applyAzimuth(azimuthDegrees)
+  }
+
+  stepAzimuth(delta: number): void {
+    const start = this.azimuthDegrees
+    // Repeated presses build on the destination, even halfway through a turn.
+    const target = normalizeCameraAzimuth((this.orbitStep?.target ?? start) + delta)
+    this.stopOrbit()
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      this.applyAzimuth(target)
+      return
+    }
+    const arc = normalizeCameraAzimuth(target - start + 180) - 180
+    const began = performance.now()
+    const tick = (now: number) => {
+      const t = Math.max(0, Math.min(1, (now - began) / 160))
+      this.orbitStep = t < 1 ? { target, frame: requestAnimationFrame(tick) } : null
+      this.applyAzimuth(t < 1 ? start + arc * (1 - (1 - t) ** 2) : target)
+    }
+    this.orbitStep = { target, frame: requestAnimationFrame(tick) }
+  }
+
+  stopOrbit(): void {
+    if (this.orbitStep) cancelAnimationFrame(this.orbitStep.frame)
+    this.orbitStep = null
+  }
+
+  private applyAzimuth(azimuthDegrees: number): void {
+    const next = normalizeCameraAzimuth(azimuthDegrees)
+    if (next === this.azimuthDegrees) return
+    this.azimuthDegrees = next
+    if (this.fullBoard && this.frame('board')) return
+    this.pixelsPerCell = this.clampPixelsPerCell(this.pixelsPerCell)
+    this.resize()
+    this.notifyCameraChange()
   }
 
   setSupportsVisible(visible: boolean): void {
@@ -773,13 +836,19 @@ export class SpatialRenderer {
     if (!this.document) return false
     const bounds = this.getFrameBounds(mode)
     if (!bounds) return false
-    const fit = fitCameraBounds(bounds, this.getViewport(), this.view, {
-      padding: 0.84,
+    const viewport = mode === 'board' ? this.getBoardViewport() : { ...this.getViewport(), offsetY: 0 }
+    const fit = fitCameraBounds(bounds, viewport, this.view, {
+      padding: mode === 'board' ? BOARD_PADDING : 0.84,
       maxPixelsPerCell: mode === 'design' ? 48 : 160,
-    })
+    }, this.azimuthDegrees)
     if (!fit) return false
+    this.fullBoard = mode === 'board'
     this.target.fromArray(fit.target)
     this.pixelsPerCell = this.clampPixelsPerCell(fit.pixelsPerCell)
+    if (viewport.offsetY) {
+      const { up } = getViewBasis(this.view, this.azimuthDegrees)
+      this.target.addScaledVector(new THREE.Vector3(...up), viewport.offsetY * WORLD_UNIT / this.pixelsPerCell)
+    }
     this.cameraInitialized = true
     this.resize()
     this.notifyCameraChange()
@@ -792,6 +861,8 @@ export class SpatialRenderer {
       view: this.view,
       pixelsPerCell: this.pixelsPerCell,
       zoomPercent: getZoomPercent(this.pixelsPerCell, this.referenceViewportWidth),
+      azimuthDegrees: this.azimuthDegrees,
+      ...(this.fullBoard ? { fullBoard: true } : {}),
     }
   }
 
@@ -805,8 +876,12 @@ export class SpatialRenderer {
 
   private applyCameraState(state: CameraViewState): boolean {
     if (!isValidCameraState(state)) return false
+    this.stopOrbit()
     this.target.fromArray(state.target)
     this.view = state.view
+    this.azimuthDegrees = state.azimuthDegrees ?? DEFAULT_CAMERA_AZIMUTH_DEGREES
+    if (state.fullBoard === true && this.frame('board')) return true
+    this.fullBoard = false
     this.pixelsPerCell = state.pixelsPerCell
     this.cameraInitialized = true
     this.resize()
@@ -822,6 +897,7 @@ export class SpatialRenderer {
     const groundBefore = this.groundPointAt(x, y)
     const next = this.clampPixelsPerCell(this.pixelsPerCell * factor)
     if (Math.abs(next - this.pixelsPerCell) < 1e-6) return
+    this.fullBoard = false
     this.pixelsPerCell = next
     this.resize()
     const groundAfter = this.groundPointAt(x, y)
@@ -834,6 +910,7 @@ export class SpatialRenderer {
   }
 
   pan(dx: number, dy: number): void {
+    this.fullBoard = false
     const rect = this.canvas.getBoundingClientRect()
     const centerX = rect.left + rect.width / 2
     const centerY = rect.top + rect.height / 2
@@ -1024,7 +1101,7 @@ export class SpatialRenderer {
           const roadDocument = preview ? configurationDocument : this.document ?? configurationDocument
           if (roadDocument) this.applyRoadConnections(item, model, collectRoadOccupancy(roadDocument, this.fixtures), roadDocument)
         }
-        this.render()
+        this.renderLoadedModels()
       }).catch(() => {
         if (this.alive && this.items.get(item.id)?.group === group) this.onAssetError('模型加载失败：当前显示占位体，请刷新重试。')
       })
@@ -1154,11 +1231,13 @@ export class SpatialRenderer {
   }
 
   private initializeCamera(document: SceneDocument): void {
+    this.fullBoard = false
     this.view = 'top'
+    this.azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES
     this.pixelsPerCell = getEditingReferencePixelsPerCell(this.referenceViewportWidth)
     const contentBounds = this.getFrameBounds('design', document)
     if (contentBounds) {
-      const fit = fitCameraBounds(contentBounds, this.getViewport(), this.view, { padding: 0.84, maxPixelsPerCell: 48 })
+      const fit = fitCameraBounds(contentBounds, this.getViewport(), this.view, { padding: 0.84, maxPixelsPerCell: 48 }, this.azimuthDegrees)
       if (fit) {
         this.target.fromArray(fit.target)
         this.pixelsPerCell = this.clampPixelsPerCell(fit.pixelsPerCell)
@@ -1191,7 +1270,7 @@ export class SpatialRenderer {
         minX: -document.gridSize.width * WORLD_UNIT / 2,
         maxX: document.gridSize.width * WORLD_UNIT / 2,
         minY: -0.04,
-        maxY: 0,
+        maxY: this.view === 'top' ? 0 : this.boardHeight,
         minZ: -document.gridSize.depth * WORLD_UNIT / 2,
         maxZ: document.gridSize.depth * WORLD_UNIT / 2,
       }
@@ -1266,10 +1345,23 @@ export class SpatialRenderer {
     return { width: Math.max(1, this.container.clientWidth), height: Math.max(1, this.container.clientHeight) }
   }
 
+  /** Leave the gate visible above the floating tools when framing the entire field. */
+  private getBoardViewport() {
+    const { width, height } = this.getViewport()
+    const shell = this.container.closest('.workspace-shell')
+    const top = shell?.querySelector('[data-top-rail]')?.getBoundingClientRect().bottom ?? 0
+    const bottom = Math.min(
+      shell?.querySelector('[data-bottom-dock]')?.getBoundingClientRect().top ?? height,
+      shell?.querySelector('[data-view-dock]')?.getBoundingClientRect().top ?? height,
+    )
+    if (bottom <= top) return { width, height, offsetY: 0 }
+    return { width, height: bottom - top, offsetY: (top + bottom - height) / 2 }
+  }
+
   private clampPixelsPerCell(pixelsPerCell: number): number {
-    const viewport = this.getViewport()
+    const viewport = this.getBoardViewport()
     const board = this.document?.gridSize ?? { width: 100, depth: 100 }
-    const min = getBoardMinimumPixelsPerCell(board.width, board.depth, viewport, this.view)
+    const min = getBoardMinimumPixelsPerCell(board.width, board.depth, viewport, this.view, BOARD_PADDING, this.azimuthDegrees, this.boardHeight)
     const max = Math.min(160, Math.max(48, Math.min(viewport.width, viewport.height) * 0.45))
     return Math.max(Math.min(min, max), Math.min(max, pixelsPerCell))
   }
@@ -1570,7 +1662,7 @@ export class SpatialRenderer {
           ;(edgeGroup.userData.loadedVertexKeys as Set<string>).add(assembly.key)
           this.updateFenceFallback(edgeGroup)
         }
-        this.render()
+        this.renderLoadedModels()
       }).catch(() => {
         // Keep the schematic spans visible when a native style cannot load.
       })
@@ -1590,7 +1682,10 @@ export class SpatialRenderer {
     const referenceChanged = (this.referenceViewportWidth <= 760) !== (window.innerWidth <= 760)
     if (referenceChanged) this.referenceViewportWidth = window.innerWidth
     const { width, height } = this.getViewport()
-    this.renderer.setSize(width, height)
+    // Three resets the canvas backing buffer on every setSize, even during a turn.
+    if (this.canvas.style.width !== `${width}px` || this.canvas.style.height !== `${height}px`) {
+      this.renderer.setSize(width, height)
+    }
     const worldPerPixel = WORLD_UNIT / this.pixelsPerCell
     const halfWidth = width * worldPerPixel / 2
     const halfHeight = height * worldPerPixel / 2
@@ -1603,7 +1698,7 @@ export class SpatialRenderer {
       this.camera.position.copy(this.target).add(new THREE.Vector3(0, cameraDistance, 0.001))
       this.camera.up.set(0, 0, -1)
     } else {
-      this.camera.position.copy(this.target).add(new THREE.Vector3(18, 22, 24).normalize().multiplyScalar(cameraDistance))
+      this.camera.position.copy(this.target).add(new THREE.Vector3(...getAngledCameraDirection(this.azimuthDegrees)).multiplyScalar(cameraDistance))
       this.camera.up.set(0, 1, 0)
     }
     this.camera.lookAt(this.target)
@@ -1627,10 +1722,21 @@ export class SpatialRenderer {
     disposeObject(root)
   }
 
+  // Repeated tiles and hedge segments resolve together from a shared model.
+  private renderLoadedModels(): void {
+    if (this.loadingFrame !== null) return
+    this.loadingFrame = requestAnimationFrame(() => {
+      this.loadingFrame = null
+      this.render()
+    })
+  }
+
   private render(): void { if (this.alive) this.renderer.render(this.scene, this.camera) }
   dispose(): void {
     if (!this.alive) return
     this.alive = false
+    this.stopOrbit()
+    if (this.loadingFrame !== null) cancelAnimationFrame(this.loadingFrame)
     this.observer.disconnect()
     window.removeEventListener('resize', this.handleWindowResize)
     this.disposeRendererObject(this.scene)

@@ -131,6 +131,7 @@ export function isBrushEligible(fixture: Fixture): boolean {
 // null              → 非 Brush 目标（地毯走 Stamp，其他家具走 Stamp）
 
 export type SystemRole = 'house' | 'gate'
+export const DEFAULT_HOUSE_FIXTURE_ID = 136
 
 const pinnedFixtureMap = new Map<number, Fixture>(PINNED_FIXTURES.map((fixture) => [fixture.id, fixture]))
 

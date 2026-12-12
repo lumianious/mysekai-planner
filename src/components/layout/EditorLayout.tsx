@@ -113,8 +113,15 @@ export function EditorLayout() {
     }
 
     sync()
+    // The orbit controls change the dock width without resizing the window.
+    const viewDock = document.querySelector('[data-view-dock]')
+    const observer = viewDock ? new ResizeObserver(sync) : null
+    if (viewDock) observer?.observe(viewDock)
     window.addEventListener('resize', sync)
-    return () => window.removeEventListener('resize', sync)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', sync)
+    }
   }, [mobile, catalogTop, floatbarX, dragCatalogTop, dragDockCenterX, catalogCollapsed, computeClampedPositions])
 
   const handleCatalogDragStart = useCallback(() => {

@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { X } from 'lucide-react'
-import { CostPanel } from '../costs/CostPanel'
+import { CostPanel, type CostPanelView } from '../costs/CostPanel'
 import { useEditorStore } from '../../stores/editorStore'
 import type { Fixture } from '../../types/editor'
-import { computeLayoutCost, computeMaterialTotals, type CostIndex } from '../../data/cost'
+import { computeBuildSheet, computeLayoutCost, computeMaterialTotals, getHouseRecipe, type CostIndex } from '../../data/cost'
 import { getPutCostLimit } from '../../data/areaLevels'
+import { getSpriteEntrySync } from '../../data/spriteManifest'
 
 interface CostPanelPopoverProps {
   fixtureMap: Map<number, Fixture>
@@ -12,6 +13,7 @@ interface CostPanelPopoverProps {
 }
 
 export function CostPanelPopover({ fixtureMap, costIndex }: CostPanelPopoverProps) {
+  const [view, setView] = useState<CostPanelView>('materials')
   const open = useEditorStore((state) => state.costPanelOpen)
   const setOpen = useEditorStore((state) => state.setCostPanelOpen)
   const placedItems = useEditorStore((state) => state.placedItems)
@@ -28,14 +30,23 @@ export function CostPanelPopover({ fixtureMap, costIndex }: CostPanelPopoverProp
   const nextCost = activeFixture?.firstPutCost ?? null
   const nextDeficit = nextCost === null ? 0 : Math.max(0, current + nextCost - max)
 
-  const totalMaterials = useMemo(() => {
-    if (!costIndex) return 0
-    return computeMaterialTotals(
-      Object.values(placedItems), fixtureMap, costIndex, {}, Object.values(placedEdges),
-    ).length
-  }, [costIndex, placedItems, placedEdges, fixtureMap])
-
-  if (!open) return null
+  const sheet = useMemo(() => {
+    if (!open) return null
+    const items = Object.values(placedItems)
+    const edges = Object.values(placedEdges)
+    return {
+      rows: costIndex && computeMaterialTotals(items, fixtureMap, costIndex, {}, edges),
+      houseRecipe: getHouseRecipe(items, fixtureMap, costIndex),
+      buildRows: computeBuildSheet(items, fixtureMap, costIndex, edges).map(row => {
+        const fixture = fixtureMap.get(row.fixtureId)
+        const thumbnail = fixture && getSpriteEntrySync(fixture.assetbundleName)?.thumbnails?.[0]
+        return { ...row, thumbnail }
+      }),
+    }
+  }, [open, costIndex, placedItems, placedEdges, fixtureMap])
+  if (!sheet) return null
+  const title = view === 'materials' ? '材料总计' : '制作清单'
+  const count = view === 'materials' ? sheet.rows?.length ?? 0 : sheet.buildRows.length
 
   return (
     <section
@@ -47,12 +58,12 @@ export function CostPanelPopover({ fixtureMap, costIndex }: CostPanelPopoverProp
     >
       <header className="workspace-cost-header">
         <div className="workspace-cost-title-group">
-          <h2 id="cost-panel-title">材料总计</h2>
-          {totalMaterials > 0 && (
-            <span className="workspace-cost-count-badge">{totalMaterials} 种</span>
+          <h2 id="cost-panel-title">{title}</h2>
+          {count > 0 && (
+            <span className="workspace-cost-count-badge">{count} 种</span>
           )}
         </div>
-        <button type="button" onClick={() => setOpen(false)} aria-label="关闭材料需求" title="关闭材料需求">
+        <button type="button" onClick={() => setOpen(false)} aria-label={`关闭${title}`} title={`关闭${title}`}>
           <X size={16} />
         </button>
       </header>
@@ -80,7 +91,7 @@ export function CostPanelPopover({ fixtureMap, costIndex }: CostPanelPopoverProp
       )}
 
       <div className="workspace-cost-body">
-        <CostPanel fixtureMap={fixtureMap} costIndex={costIndex} />
+        <CostPanel {...sheet} view={view} onViewChange={setView} />
       </div>
     </section>
   )

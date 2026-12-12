@@ -5,6 +5,7 @@ Spatial layout editor for Project Sekai's MySekai outdoor area (React 19, TypeSc
 - Active canvas is Three.js (`src/spatial/`, `src/components/canvas/SpatialCanvas.tsx`).
 - UI is in Chinese (`zh`); game fixture and material names stay in Japanese (from game data).
 - See `README.md` for architecture behavior, data baselines, and deployment details; see `package.json` for scripts (`pnpm dev`, `pnpm test`, `pnpm build`, `pnpm lint`).
+- For layout requests, see the README's **Agent workflow**. Use `pnpm --silent planner` for catalogue search, plan validation and exports, or `window.mysekai` in a `pnpm local` tab for editing the open design. Preview before applying a batch.
 
 ## Agent skills
 

@@ -26,12 +26,12 @@ import type {
 } from '../types/editor'
 import { getGridSize } from '../data/areaLevels'
 import { tileKey, getEffectiveSize, isInBounds } from '../utils/grid'
-import { getBrushInteraction, getGroundSubtype, getSystemRoleByFixtureId } from '../data/fixtures'
+import { getBrushInteraction, getGroundSubtype } from '../data/fixtures'
 import { getEdgesForTileFootprint } from '../utils/edgeRasterize'
 import {
   executeSpatialCommand,
-  getSpatialSpec,
-  getSubtreeIds,
+  createInitialScene,
+  repositionSystemAnchors,
   validateSceneDocument,
   type SceneDocument,
   type SpatialCommandResult,
@@ -205,34 +205,6 @@ function documentStateUpdate(
       : { selectedItemId, sceneError: null }
   }
   return { ...document, selectedItemId, sceneError: null }
-}
-
-/** Move the existing house and gate anchors with the grid, preserving their IDs and styles. */
-function repositionSystemAnchors(
-  placedItems: Record<string, PlacedItem>,
-  gridSize: { width: number; depth: number },
-): Record<string, PlacedItem> {
-  const next = { ...placedItems }
-  for (const role of ['gate', 'house'] as const) {
-    const root = Object.values(placedItems).find(
-      (item) => item.isSystem && getSystemRoleByFixtureId(item.fixtureId) === role,
-    )
-    if (!root) continue
-    const [w, d] = getEffectiveSize(getSpatialSpec(root.fixtureId).gridSize, root.rotation)
-    const targetX = Math.max(0, Math.floor((gridSize.width - w) / 2))
-    const targetY =
-      role === 'gate'
-        ? Math.max(0, gridSize.depth - d)
-        : Math.max(0, Math.floor((gridSize.depth - d) / 2) - 4)
-    const dx = targetX - root.x
-    const dy = targetY - root.y
-    if (dx === 0 && dy === 0) continue
-    for (const id of getSubtreeIds(placedItems, root.id)) {
-      const item = placedItems[id]
-      if (item) next[id] = { ...item, x: item.x + dx, y: item.y + dy }
-    }
-  }
-  return next
 }
 
 function commandStateUpdate(
@@ -450,53 +422,7 @@ export const useEditorStore = create<EditorState>()(
       },
 
       startEditor: (level: AreaLevel) => {
-        const grid = getGridSize(level)
-        // D-23: 自动放置必要建筑（门和房子）—— 用 mysekaiFixtures.json 的真实 ID
-        // 门: id=900002 "ゲート"（mysekaiFixtureType="gate"，gridSize 8×2×6）
-        // 房: id=136   "ナチュラルな家"（mysekaiFixtureType="system"，gridSize 12×12×13）
-        const SYSTEM_GATE_ID = 900002
-        const SYSTEM_HOUSE_ID = 136
-        const GATE_W = 8
-        const GATE_D = 2
-        const HOUSE_W = 12
-        const HOUSE_D = 12
-
-        const gateId = crypto.randomUUID()
-        const houseId = crypto.randomUUID()
-        // 门贴底边居中
-        const gateX = Math.floor((grid.width - GATE_W) / 2)
-        const gateY = grid.depth - GATE_D
-        // 房子在区域上半，水平居中，距门保留缓冲
-        const houseX = Math.floor((grid.width - HOUSE_W) / 2)
-        const houseY = Math.floor((grid.depth - HOUSE_D) / 2) - 4
-
-        const next: SceneDocument = {
-          areaLevel: level,
-          gridSize: grid,
-          placedEdges: {},
-          placedItems: {
-            [gateId]: {
-              id: gateId,
-              fixtureId: SYSTEM_GATE_ID,
-              x: gateX,
-              y: gateY,
-              rotation: 0 as Rotation,
-              supportId: null,
-              layer: 'furniture' as const,
-              isSystem: true,
-            },
-            [houseId]: {
-              id: houseId,
-              fixtureId: SYSTEM_HOUSE_ID,
-              x: houseX,
-              y: houseY,
-              rotation: 0 as Rotation,
-              supportId: null,
-              layer: 'furniture' as const,
-              isSystem: true,
-            },
-          },
-        }
+        const next = createInitialScene(level)
         const validation = validateSceneDocument(next)
         if (!validation.valid) {
           set({ sceneError: spatialErrorMessage(validation.issue) })
@@ -504,14 +430,10 @@ export const useEditorStore = create<EditorState>()(
         }
 
         set({
-          areaLevel: level,
-          gridSize: grid,
+          ...next,
           isEditorReady: true,
           sceneError: null,
           selectedItemId: null,
-          // Phase 02.1 Pitfall 6: startEditor 重置必须同步清空 placedEdges
-          placedEdges: next.placedEdges,
-          placedItems: next.placedItems,
         })
       },
 

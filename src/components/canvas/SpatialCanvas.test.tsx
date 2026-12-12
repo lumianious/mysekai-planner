@@ -6,21 +6,27 @@ import { commitSceneDocument, useEditorStore } from '../../stores/editorStore'
 import { PINNED_FIXTURES } from '../../data/fixtures'
 import { DESIGN_STORAGE_KEY } from '../../persistence/storageKey'
 import { GROUND_APPEARANCE_STORAGE_KEY } from './SpatialCanvas'
+import { DEFAULT_CAMERA_AZIMUTH_DEGREES } from '../../spatial/camera'
 import type { PlacedEdge, PlacedItem, SceneDocument } from '../../types/editor'
 
 const renderer = vi.hoisted(() => ({
   hit: vi.fn(), sync: vi.fn(), pan: vi.fn(), zoomAt: vi.fn(), frame: vi.fn(),
-  setView: vi.fn(), setSupportsVisible: vi.fn(), setGroundStyle: vi.fn().mockResolvedValue(true), showScenePreview: vi.fn(), dispose: vi.fn(),
+  stepAzimuth: vi.fn(), stopOrbit: vi.fn(),
+  setView: vi.fn(), setAzimuth: vi.fn(), setSupportsVisible: vi.fn(), setGroundStyle: vi.fn().mockResolvedValue(true), showScenePreview: vi.fn(), dispose: vi.fn(),
+  cameraChange: null as ((state: { target: [number, number, number]; view: 'top' | 'angled'; pixelsPerCell: number; zoomPercent: number; azimuthDegrees: number }) => void) | null,
 }))
 vi.mock('../../spatial/renderer', () => ({ SpatialRenderer: class {
-  constructor() { return renderer }
+  constructor(_container: HTMLElement, _onAssetError: (message: string) => void, onCameraChange: (state: { target: [number, number, number]; view: 'top' | 'angled'; pixelsPerCell: number; zoomPercent: number; azimuthDegrees: number }) => void) {
+    renderer.cameraChange = onCameraChange
+    return renderer
+  }
 } }))
 vi.mock('../../spatial/gameModels', () => ({ retryFixtureModel: vi.fn().mockResolvedValue(undefined) }))
 const fixtureMap = new Map(PINNED_FIXTURES.map((fixture) => [fixture.id, fixture]))
 
-function pointer(stage: HTMLElement, type: string, pointerId: number, x = 10, y = 10, pointerType = 'touch') {
+function pointer(stage: HTMLElement, type: string, pointerId: number, x = 10, y = 10, pointerType = 'touch', shiftKey = false) {
   const event = new Event(type, { bubbles: true })
-  Object.assign(event, { pointerId, pointerType, clientX: x, clientY: y, button: 0 })
+  Object.assign(event, { pointerId, pointerType, clientX: x, clientY: y, button: 0, shiftKey })
   fireEvent(stage, event)
 }
 function sceneDocument(): SceneDocument {
@@ -37,6 +43,7 @@ function lastScenePreview(): SceneDocument | null {
 }
 beforeEach(() => {
   vi.clearAllMocks()
+  renderer.cameraChange = null
   HTMLElement.prototype.setPointerCapture = vi.fn()
   HTMLElement.prototype.releasePointerCapture = vi.fn()
   HTMLElement.prototype.hasPointerCapture = vi.fn().mockReturnValue(true)
@@ -119,6 +126,49 @@ describe('Phase 2A touch navigation', () => {
 })
 
 describe('Phase 2A camera controls', () => {
+  it('orbits from the sky or with Shift over an active stamp and leaves the field editable', () => {
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    const stage = screen.getByLabelText('规划画布')
+    act(() => renderer.cameraChange?.({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 0 }))
+    renderer.hit.mockReturnValueOnce({ x: -2, y: 6, id: null })
+    pointer(stage, 'pointerdown', 1, 120)
+    pointer(stage, 'pointermove', 1, 60)
+    pointer(stage, 'pointerup', 1, 60)
+    expect(renderer.setAzimuth).toHaveBeenLastCalledWith(330)
+    expect(renderer.pan).not.toHaveBeenCalled()
+    act(() => useEditorStore.getState().setActiveFixture(7, fixtureMap.get(7)))
+    pointer(stage, 'pointerdown', 2, 100, 10, 'mouse', true)
+    pointer(stage, 'pointermove', 2, 280, 10, 'mouse')
+    pointer(stage, 'pointerup', 2, 280, 10, 'mouse')
+    expect(renderer.setAzimuth).toHaveBeenLastCalledWith(90)
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+    pointer(stage, 'pointerdown', 3)
+    pointer(stage, 'pointerup', 3)
+    expect(Object.values(useEditorStore.getState().placedItems)).toHaveLength(1)
+  })
+
+  it('turns in 15° steps and drags through north from the dock without opening settings', () => {
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    const camera = { target: [0, 0, 0] as [number, number, number], view: 'angled' as const, pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 355 }
+    act(() => renderer.cameraChange?.(camera))
+    expect(screen.queryByRole('region', { name: '视图与镜头设置' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '向右环绕' }))
+    expect(renderer.stepAzimuth).toHaveBeenLastCalledWith(15)
+    fireEvent.click(screen.getByRole('button', { name: '向左环绕' }))
+    expect(renderer.stepAzimuth).toHaveBeenLastCalledWith(-15)
+    const dial = screen.getByRole('slider', { name: '环绕视角' })
+    pointer(dial, 'pointerdown', 7, 100)
+    expect(renderer.stopOrbit).toHaveBeenCalled()
+    pointer(dial, 'pointermove', 7, 120)
+    pointer(dial, 'pointerup', 7, 120)
+    expect(renderer.setAzimuth).toHaveBeenLastCalledWith(5)
+    fireEvent.keyDown(dial, { key: 'ArrowLeft' })
+    expect(renderer.setAzimuth).toHaveBeenLastCalledWith(354)
+    act(() => renderer.cameraChange?.({ ...camera, view: 'top' }))
+    expect(screen.queryByRole('slider', { name: '环绕视角' })).toBeNull()
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+  })
+
   it('camera buttons and support visibility leave scene and undo history untouched', () => {
     render(<SpatialCanvas fixtureMap={fixtureMap} />)
     const before = useEditorStore.getState().placedItems
@@ -133,6 +183,27 @@ describe('Phase 2A camera controls', () => {
     expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
     expect(screen.getByRole('button', { name: '聚焦设计' })).toBeDisabled()
     expect(screen.getByRole('button', { name: '聚焦选中' })).toBeDisabled()
+  })
+
+  it('turns the angled camera by touch-friendly controls without changing design history', () => {
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    const stage = screen.getByLabelText('规划画布')
+    const initialCamera = { target: [0, 0, 0] as [number, number, number], view: 'angled' as const, pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: DEFAULT_CAMERA_AZIMUTH_DEGREES }
+    act(() => renderer.cameraChange?.(initialCamera))
+    expect(stage).toHaveAttribute('data-camera-azimuth', DEFAULT_CAMERA_AZIMUTH_DEGREES.toFixed(2))
+    fireEvent.click(screen.getByRole('button', { name: '视图设置' }))
+
+    fireEvent.change(screen.getByRole('slider', { name: '水平视角' }), { target: { value: '91' } })
+    expect(renderer.setAzimuth).toHaveBeenLastCalledWith(91)
+    act(() => renderer.cameraChange?.({ ...initialCamera, azimuthDegrees: 91 }))
+    expect(stage).toHaveAttribute('data-camera-azimuth', '91.00')
+
+    fireEvent.click(screen.getByRole('button', { name: '正面' }))
+    expect(renderer.setAzimuth).toHaveBeenLastCalledWith(0)
+    fireEvent.click(screen.getByRole('button', { name: '恢复默认' }))
+    expect(renderer.setAzimuth).toHaveBeenLastCalledWith(DEFAULT_CAMERA_AZIMUTH_DEGREES)
+    expect(useEditorStore.getState().placedItems).toEqual({})
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
   })
 
   it('defaults to sunny grass when no saved ground preference exists', () => {

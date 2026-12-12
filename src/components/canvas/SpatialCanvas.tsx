@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { HelpCircle, Info, Minus, Plus, RotateCcw, RotateCw, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { ChevronLeft, ChevronRight, HelpCircle, Info, Minus, Plus, RotateCcw, RotateCw, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
 import type { Fixture, PlacedEdge, PlacedItem, SceneDocument } from '../../types/editor'
 import { commitSceneDocument, useEditorStore } from '../../stores/editorStore'
 import { deriveElevations, deriveGridBottomLevels, getPlacementRuleLabel, getSpatialSpec, listEligibleSupportOptions, registerSpatialFixtures, type EligibleSupportOption } from '../../spatial/scene'
@@ -8,15 +8,16 @@ import { destinationFields, overlappingItems, planCommand, planErase, planFence,
 import type { Destination, PreviewPlan } from '../../spatial/interaction'
 import { SpatialRenderer } from '../../spatial/renderer'
 import type { GroundStyle, RendererCameraState, SpatialHit } from '../../spatial/renderer'
+import { DEFAULT_CAMERA_AZIMUTH_DEGREES, normalizeCameraAzimuth } from '../../spatial/camera'
 import { getFixtureAppearance, useModelAvailability, useModelLoadState } from '../../spatial/modelAvailability'
 import { SPATIAL_ASSET_MODEL_KEYS } from '../../spatial/assetManifest'
 import { isClearSupportFixture } from '../../spatial/daytimeMaterials'
 import { retryFixtureModel } from '../../spatial/gameModels'
 import { useKeyboard } from '../../hooks/useKeyboard'
-import { getBrushInteraction, getItemLayer, getSystemRole, getSystemRoleByFixtureId, getSystemStyleCandidates, getThumbnailUrl, type SystemRole } from '../../data/fixtures'
+import { DEFAULT_HOUSE_FIXTURE_ID, getBrushInteraction, getItemLayer, getSystemRole, getSystemRoleByFixtureId, getSystemStyleCandidates, getThumbnailUrl, type SystemRole } from '../../data/fixtures'
 import { getGateStyleFixture } from '../../data/gateStyles'
 import { getSpriteEntrySync } from '../../data/spriteManifest'
-import { getEffectiveSize } from '../../utils/grid'
+import { getEffectiveSize, isInBounds } from '../../utils/grid'
 import { rasterizeLine } from '../../utils/rasterize'
 import { dominantAxis, edgeKey, rasterizeEdgeLine } from '../../utils/edgeRasterize'
 import {
@@ -120,7 +121,8 @@ type EditingGesture = {
   | { kind: 'fence'; edges: Map<string, PlacedEdge>; singleId: string }
   | { kind: 'remove'; ids: Set<string> }
 )
-type Gesture = EditingGesture | { kind: 'pan'; clientX: number; clientY: number }
+type OrbitDrag = { kind: 'orbit'; pointerId: number; startX: number; degrees: number }
+type Gesture = EditingGesture | { kind: 'pan'; clientX: number; clientY: number } | OrbitDrag
 type Pending = { plan: PreviewPlan; base: SceneDocument; kind: 'hover' | 'gesture' | 'form' }
 
 function Appearance({ fixtureId }: { fixtureId: number }) {
@@ -152,8 +154,8 @@ function SystemStyleDrawer({ item, role, fixtures, close, onSelectStyle }: {
     const right3d = getFixtureAppearance(right.id).geometryAvailable ? 0 : 1
     if (left3d !== right3d) return left3d - right3d
     if (role === 'house') {
-      if (left.id === 136 && right.id !== 136) return -1
-      if (right.id === 136 && left.id !== 136) return 1
+      if (left.id === DEFAULT_HOUSE_FIXTURE_ID && right.id !== DEFAULT_HOUSE_FIXTURE_ID) return -1
+      if (right.id === DEFAULT_HOUSE_FIXTURE_ID && left.id !== DEFAULT_HOUSE_FIXTURE_ID) return 1
     }
     return left.id - right.id
   })
@@ -403,7 +405,28 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
     cancel(); const state = useEditorStore.getState(), id = state.selectedItemId
     if (id) { if (state.placedEdges[id]) state.removeEdge(id); else state.removeItem(id) }
   }
+  const orbit = (angleOrDirection: number | 'left' | 'right') => {
+    if (camera?.view !== 'angled' || navigating.current || gestureRef.current || pendingSelectionRef.current) return
+    if (pendingRef.current?.kind === 'hover') cancel()
+    if (typeof angleOrDirection === 'number') rendererRef.current?.setAzimuth(normalizeCameraAzimuth(angleOrDirection))
+    else rendererRef.current?.stepAzimuth(angleOrDirection === 'left' ? -15 : 15)
+  }
+  const startOrbit = (event: ReactPointerEvent) => {
+    if (event.button !== 0 || camera?.view !== 'angled' || navigating.current || gestureRef.current) return
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId)
+    gestureRef.current = { kind: 'orbit', pointerId: event.pointerId, startX: event.clientX, degrees: camera.azimuthDegrees }
+  }
+  const dragOrbit = (event: ReactPointerEvent) => {
+    const drag = gestureRef.current
+    if (drag?.kind !== 'orbit' || drag.pointerId !== event.pointerId) return
+    rendererRef.current?.setAzimuth(normalizeCameraAzimuth(drag.degrees + (event.clientX - drag.startX) / 2))
+  }
+  const endOrbit = (event: ReactPointerEvent) => {
+    const drag = gestureRef.current
+    if (drag?.kind === 'orbit' && drag.pointerId === event.pointerId) gestureRef.current = null
+  }
   useKeyboard({ containerRef: hostRef, fixtureMap, onCancel: cancel, onRotate: rotate, onDelete: removeSelected,
+    onOrbit: camera?.view === 'angled' ? orbit : undefined,
     onNudge: (id, x, y) => { cancel(); useEditorStore.getState().moveItem(id, x, y, ...moveArgs(moveDestination)) },
     onCycleSelection: () => {
       const state = useEditorStore.getState(), item = state.selectedItemId ? state.placedItems[state.selectedItemId] : null
@@ -433,6 +456,16 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
     return () => { unsubscribe(); unsubscribeDrag(); window.removeEventListener('blur', blur); rendererRef.current?.dispose(); rendererRef.current = null }
   }, [])
   useEffect(() => { rendererRef.current?.sync({ placedItems, placedEdges, gridSize, areaLevel }, fixtureMap, selectedId) }, [placedItems, placedEdges, gridSize, areaLevel, fixtureMap, selectedId, retries])
+  useEffect(() => {
+    if (!import.meta.env.DEV || import.meta.env.MODE !== 'planner') return
+    const renderer = rendererRef.current
+    if (!renderer) return
+    let disconnect: (() => void) | undefined
+    void import('../../agent/browser').then(({ connectPlannerCamera }) => {
+      if (renderer === rendererRef.current) disconnect = connectPlannerCamera(renderer)
+    })
+    return () => disconnect?.()
+  }, [])
   useEffect(() => { rendererRef.current?.setSupportsVisible(showSupports) }, [showSupports])
   useEffect(() => {
     let current = true
@@ -545,7 +578,11 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
     if (gesture.kind !== 'paint') gesture.last = hit
     present(plan, gesture.base, 'gesture')
   }
-  const finish = (abandon = false) => { if (abandon || gestureRef.current?.kind === 'pan') cancel(); else if (gestureRef.current) commitPending() }
+  const finish = (abandon = false) => {
+    const gesture = gestureRef.current
+    if (abandon || gesture?.kind === 'pan' || gesture?.kind === 'orbit') cancel()
+    else if (gesture) commitPending()
+  }
   const stopTool = () => { cancel(); const state = useEditorStore.getState(); state.setActiveFixture(null); state.setToolMode('select') }
   const remembered = overlapCell.current
   const selectedSize = selected ? getEffectiveSize(getSpatialSpec(selected.fixtureId).gridSize, selected.rotation) : null
@@ -563,6 +600,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
     } catch { /* invalid support remains visibly rejected */ }
   }
   const activeFixture = activeId === null ? null : fixtureMap.get(activeId) ?? null
+  const angle = Math.round(camera?.azimuthDegrees ?? 0) % 360
   const selectedSystemRole = selected ? getSystemRole(fixtureMap.get(selected.fixtureId)) ?? getSystemRoleByFixtureId(selected.fixtureId) : null
   const candidate: PlacedItem | null = activeId === null ? null : { id: '__placement__', fixtureId: activeId, x: 0, y: 0, rotation: previewRotation, layer: 'furniture', isSystem: false }
 
@@ -574,12 +612,14 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
         aria-label="规划画布"
         data-pixels-per-cell={camera?.pixelsPerCell}
         data-camera-target={camera?.target.join(',')}
+        data-camera-azimuth={camera?.azimuthDegrees?.toFixed(2)}
         data-view={camera?.view}
         onContextMenu={(event) => event.preventDefault()}
         onWheel={(event) => rendererRef.current?.zoomAt(event.deltaY > 0 ? 1 / 1.1 : 1.1, event.clientX, event.clientY)}
         onPointerDown={(event) => {
           const renderer = rendererRef.current
           if (!renderer) return
+          renderer.stopOrbit()
           event.currentTarget.focus(); event.currentTarget.setPointerCapture(event.pointerId)
           if (event.pointerType === 'touch') {
             pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -588,8 +628,11 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           }
           cancel()
           if (event.button === 1 || event.button === 2 || event.altKey) { gestureRef.current = { kind: 'pan', clientX: event.clientX, clientY: event.clientY }; return }
+          if (camera?.view === 'angled' && event.shiftKey) return startOrbit(event)
           const state = useEditorStore.getState(), hit = renderer.hit(event.clientX, event.clientY, state.toolMode === 'brush' ? 0 : undefined)
           if (!hit) return
+          if (camera?.view === 'angled' && state.toolMode === 'select' && !hit.id &&
+            !isInBounds(hit.x, hit.y, 1, 1, gridSize.width, gridSize.depth)) return startOrbit(event)
           const base = sceneDocument(), common = { base, last: hit, fixtureId: state.activeFixtureId, rotation: state.previewRotation, destination: placementDestination, overwrite: state.overwriteEnabled }
           if (state.toolMode === 'select') {
             const id = hit.id ?? overlappingItems(base, hit.x, hit.y)[0]?.id ?? null
@@ -632,6 +675,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
             }
           }
           const gesture = gestureRef.current
+          if (gesture?.kind === 'orbit') return dragOrbit(event)
           if (gesture?.kind === 'pan') { renderer.pan(event.clientX - gesture.clientX, event.clientY - gesture.clientY); gesture.clientX = event.clientX; gesture.clientY = event.clientY; return }
           const hit = renderer.hit(event.clientX, event.clientY, gesture?.kind === 'move' ? gesture.height : gesture?.kind === 'paint' || gesture?.kind === 'fence' ? 0 : undefined)
           if (!hit) return
@@ -696,7 +740,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
             {previewItem
               ? `${pending.kind === 'form' ? '移动预览' : '预览'}：${previewSupport ? fixtureMap.get(previewSupport.fixtureId)?.name ?? '承托物' : '地面'} · 网格 Y${previewGridBottom} · 离地 ${Number(previewHeight.toPrecision(4))}`
               : `预览：${pending.plan.affectedIds.length} 个物品 / 围栏`}
-            {previewItem && (pending.kind === 'hover' ? placementDestination : gestureRef.current && gestureRef.current.kind !== 'pan' ? gestureRef.current.destination : moveDestination).kind === 'auto' && ' · 自动'}
+            {previewItem && (pending.kind === 'hover' ? placementDestination : gestureRef.current && 'destination' in gestureRef.current ? gestureRef.current.destination : moveDestination).kind === 'auto' && ' · 自动'}
             {pending.plan.affectedIds.length > 1 && ` · 共 ${pending.plan.affectedIds.length} 项`}
             {!pending.plan.ok && <strong> · {spatialErrorMessage(pending.plan.issue ?? pending.plan.error ?? '')} 此次操作不会保存。</strong>}
           </span>
@@ -806,6 +850,39 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
               <span>透明块</span>
             </label>
 
+            {camera?.view === 'angled' && (
+              <div className="spatial-orbit-controls">
+                <div className="spatial-orbit-heading">
+                  <label htmlFor="spatial-camera-azimuth">水平视角</label>
+                  <output htmlFor="spatial-camera-azimuth">
+                    {angle}°
+                  </output>
+                </div>
+                <input
+                  id="spatial-camera-azimuth"
+                  type="range"
+                  min="0"
+                  max="359"
+                  step="1"
+                  aria-label="水平视角"
+                  value={angle}
+                  onChange={(event) => rendererRef.current?.setAzimuth(Number(event.target.value))}
+                />
+                <div className="spatial-orbit-presets">
+                  <button
+                    type="button"
+                    aria-pressed={camera.azimuthDegrees < 0.5 || camera.azimuthDegrees > 359.5}
+                    onClick={() => rendererRef.current?.setAzimuth(0)}
+                  >正面</button>
+                  <button
+                    type="button"
+                    aria-pressed={Math.abs(camera.azimuthDegrees - DEFAULT_CAMERA_AZIMUTH_DEGREES) < 0.5}
+                    onClick={() => rendererRef.current?.setAzimuth(DEFAULT_CAMERA_AZIMUTH_DEGREES)}
+                  >恢复默认</button>
+                </div>
+              </div>
+            )}
+
             <div className="spatial-frame-controls">
               <button type="button" disabled={!selected && !selectedEdge} title={!selected && !selectedEdge ? '先选择一个物品或围栏' : '包含承托在其上的物品'} onClick={() => rendererRef.current?.frame('selection')}>聚焦选中</button>
               <button type="button" disabled={!Object.values(placedItems).some((item) => !item.isSystem) && !Object.keys(placedEdges).length} onClick={() => rendererRef.current?.frame('design')}>聚焦设计</button>
@@ -818,6 +895,55 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           <button type="button" aria-pressed={camera?.view === 'top'} onClick={() => rendererRef.current?.setView('top')}>俯视</button>
           <button type="button" aria-pressed={camera?.view === 'angled'} onClick={() => rendererRef.current?.setView('angled')}>斜视</button>
         </div>
+
+        {camera?.view === 'angled' && (
+          <div className="spatial-dock-pill spatial-orbit-dock" role="group" aria-label="旋转镜头">
+            <button type="button" className="spatial-dock-icon" aria-label="向左环绕" aria-keyshortcuts="Q" title="向左环绕 15°（Q）" onClick={() => orbit('left')}>
+              <ChevronLeft size={16} strokeWidth={2.4} />
+            </button>
+            <span
+              className="spatial-orbit-dial"
+              role="slider"
+              tabIndex={0}
+              aria-label="环绕视角"
+              aria-valuemin={0}
+              aria-valuemax={359}
+              aria-valuenow={angle}
+              aria-valuetext={`${angle}°`}
+              title="左右拖动旋转镜头 · 双击回到正面"
+              onPointerDown={(event) => { rendererRef.current?.stopOrbit(); startOrbit(event) }}
+              onPointerMove={dragOrbit}
+              onPointerUp={endOrbit}
+              onPointerCancel={endOrbit}
+              onLostPointerCapture={endOrbit}
+              onDoubleClick={() => orbit(0)}
+              onKeyDown={(event) => {
+                const key = event.key
+                if (key === 'ArrowRight' || key === 'ArrowUp') orbit(angle + 1)
+                else if (key === 'ArrowLeft' || key === 'ArrowDown') orbit(angle - 1)
+                else if (key === 'Home') orbit(0)
+                else if (key === 'End') orbit(359)
+                else return
+                event.preventDefault()
+                event.stopPropagation()
+              }}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10.75" fill="#fff" stroke="#9fcde7" strokeWidth="1.5" />
+                <path d="M12 2v1.5M22 12h-1.5M12 22v-1.5M2 12h1.5" stroke="#76a6c5" strokeWidth="1.5" strokeLinecap="round" />
+                <g transform={`rotate(${camera.azimuthDegrees} 12 12)`}>
+                  <path d="M12 3.5 15.25 12h-6.5Z" fill="#128ed5" />
+                  <path d="M12 20.5 8.75 12h6.5Z" fill="#9bbed6" />
+                  <circle cx="12" cy="12" r="1.4" fill="#fff" />
+                </g>
+              </svg>
+              <span>{angle}°</span>
+            </span>
+            <button type="button" className="spatial-dock-icon" aria-label="向右环绕" aria-keyshortcuts="E" title="向右环绕 15°（E）" onClick={() => orbit('right')}>
+              <ChevronRight size={16} strokeWidth={2.4} />
+            </button>
+          </div>
+        )}
 
         <div className="spatial-dock-pill">
           <button type="button" className="spatial-dock-icon" aria-label="缩小" onClick={() => rendererRef.current?.zoomAt(1 / 1.2)}>
@@ -834,7 +960,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
             aria-label="视图设置"
             aria-expanded={viewMenuOpen}
             aria-pressed={viewMenuOpen}
-            title="地面外观、透明块与聚焦"
+            title="水平视角、地面外观、透明块与聚焦"
             onClick={() => { setHelpOpen(false); setViewMenuOpen((open) => !open) }}
           >
             <SlidersHorizontal size={15} />
@@ -873,7 +999,9 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           </header>
           <p>选择物品后拖动；放置模式点击空位，可连续放置。悬停左侧目录家具并按 1–9 可快速分配到下方快捷栏。</p>
           <p>画刷、围栏转角、擦除和拖动在松开时一起保存；无效操作全部拒绝。Esc、取消、换工具、第二根手指和失去焦点都会取消当前预览，不改变设计或撤销记录。</p>
-          <p>手机单指编辑，双指平移和缩放。滚轮缩放；右键 / Alt 拖动平移。R 旋转，方向键微调，画布内 Tab 或“同位置物品”切换重叠物品，Ctrl / ⌘ Z 撤销。</p>
+          <p>斜视下，横拖工具栏的角度或按 Q / E 环绕查看。双击角度回到正面。选择模式可横拖场外的蓝色背景，也可按住 Shift 在画布任意位置拖动。</p>
+          <p>在“视图设置”中选择“全场”，旋转时可保持整个场地可见。</p>
+          <p>手机单指编辑，双指平移和缩放。滚轮缩放，右键 / Alt 拖动平移。R 旋转，方向键微调，画布内 Tab 或“同位置物品”切换重叠物品，Ctrl / ⌘ Z 撤销。</p>
           <p>场地占地、承托格、叠放高度和 15 格高度上限按 7.1.1 数据校验。聚焦设计忽略系统物品；聚焦选中包含承托物品。</p>
           <small>100% 对应桌面 24 像素 / 格，手机 20 像素 / 格。</small>
         </section>

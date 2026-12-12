@@ -1,4 +1,4 @@
-import { decompressFromEncodedURIComponent } from 'lz-string'
+import LZString from 'lz-string'
 import type { PlacedItem, PlacedEdge, AreaLevel } from '../types/editor'
 import {
   BLUEPRINT_VERSION,
@@ -171,7 +171,7 @@ export function decodeBlueprint(raw: string): DecodedBlueprint | null {
 
   let json: string | null
   try {
-    json = decompressFromEncodedURIComponent(match[2])
+    json = LZString.decompressFromEncodedURIComponent(match[2])
   } catch {
     return null
   }

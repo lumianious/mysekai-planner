@@ -15,6 +15,7 @@ interface UseKeyboardOptions {
   onCycleSelection?: () => void
   onCancel?: () => void
   onRotate?: (direction: 'cw' | 'ccw') => void
+  onOrbit?: (direction: 'left' | 'right') => void
   onDelete?: () => void
   // D-30: 用于在 1-9 激活热栏时解析 fixture，以便 activateHotbar 路由到 brush/stamp
   fixtureMap?: Map<number, Fixture>
@@ -26,13 +27,15 @@ export function useKeyboard({
   onCycleSelection,
   onCancel,
   onRotate,
+  onOrbit,
   onDelete,
   fixtureMap,
 }: UseKeyboardOptions) {
   // 键盘事件处理器 — 使用 getState() 避免选择器导致的频繁重渲染
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (getActiveCatalogDrag()) {
+      const catalogDragActive = getActiveCatalogDrag() !== null
+      if (catalogDragActive) {
         if (e.key === 'Escape') {
           e.preventDefault()
           endCatalogDrag(false)
@@ -47,6 +50,23 @@ export function useKeyboard({
 
       const target = e.target
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
+
+      if (
+        onOrbit &&
+        !catalogDragActive &&
+        !e.isComposing &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.shiftKey
+      ) {
+        const key = e.key.toLowerCase()
+        if (key === 'q' || key === 'e') {
+          e.preventDefault()
+          onOrbit(key === 'q' ? 'left' : 'right')
+          return
+        }
+      }
 
       const state = useEditorStore.getState()
       const { undo, redo } = useEditorStore.temporal.getState()
@@ -175,7 +195,7 @@ export function useKeyboard({
         return
       }
     },
-    [onNudge, onCycleSelection, onCancel, onRotate, onDelete, fixtureMap, containerRef],
+    [onNudge, onCycleSelection, onCancel, onRotate, onOrbit, onDelete, fixtureMap, containerRef],
   )
 
   useEffect(() => {

@@ -1,13 +1,21 @@
+import { LAYOUT_SUFFIX } from '../persistence/storageKey'
 import type { SceneDocument } from '../types/editor'
-import { isValidCameraState, type CameraTarget, type ViewMode } from './camera'
+import {
+  DEFAULT_CAMERA_AZIMUTH_DEGREES,
+  isValidCameraState,
+  type CameraTarget,
+  type ViewMode,
+} from './camera'
 
-export const CAMERA_VIEW_STORAGE_KEY = 'mysekai:camera-view:v1'
+export const CAMERA_VIEW_STORAGE_KEY = 'mysekai:camera-view:v1' + LAYOUT_SUFFIX
 
 export interface CameraViewState {
   target: CameraTarget
   view: ViewMode
   pixelsPerCell: number
   zoomPercent?: number
+  azimuthDegrees?: number
+  fullBoard?: boolean
 }
 
 interface CameraViewRecord {
@@ -64,6 +72,8 @@ export function loadCameraView(
       ...(typeof record.camera.zoomPercent === 'number' && Number.isFinite(record.camera.zoomPercent)
         ? { zoomPercent: record.camera.zoomPercent }
         : {}),
+      azimuthDegrees: record.camera.azimuthDegrees ?? DEFAULT_CAMERA_AZIMUTH_DEGREES,
+      ...(record.camera.fullBoard === true ? { fullBoard: true } : {}),
     }
   } catch {
     return null

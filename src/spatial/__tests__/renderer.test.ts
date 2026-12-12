@@ -13,6 +13,7 @@ import { PREVIEW_INVALID_COLOR, PREVIEW_VALID_COLOR, SpatialRenderer, type Rende
 import { planCommand, planFence } from '../interaction'
 import { getFixtureAppearance, requestModelRetry, useModelAvailability } from '../modelAvailability'
 import { getRuntimeAsset } from '../assetManifest'
+import { DEFAULT_CAMERA_AZIMUTH_DEGREES, getBoardMinimumPixelsPerCell, getViewBasis } from '../camera'
 
 const loadGameModelMock = vi.hoisted(() => vi.fn())
 
@@ -341,6 +342,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
   renderers.forEach((renderer) => renderer.dispose())
   hosts.forEach(({ element }) => element.remove())
@@ -354,16 +356,119 @@ afterEach(() => {
 })
 
 describe('SpatialRenderer camera integration', () => {
+  it('keeps a full field framed across viewport changes until the user pans', () => {
+    const host = makeHost(1500, 1000)
+    const { renderer } = createRenderer(host)
+    renderer.sync(systemOnlyScene(), fixtures, null)
+    renderer.setView('angled')
+    renderer.frame('board')
+    const wide = renderer.getCameraState()
+    host.resize(390, 844)
+    TestResizeObserver.instances[0].trigger()
+    expect(renderer.getCameraState().pixelsPerCell).toBeLessThan(wide.pixelsPerCell)
+    renderer.pan(20, 10)
+    const panned = renderer.getCameraState()
+    renderer.setAzimuth(85)
+    expect(renderer.getCameraState().target).toEqual(panned.target)
+  })
+
+  it('frames the tall château and entrance together when orbiting a full garden', () => {
+    const { renderer } = createRenderer(makeHost(1500, 1000))
+    renderer.sync(scene([
+      item('house', 1016, 12, 0, { system: true }),
+      item('gate', 900002, 14, 34, { system: true }),
+    ], [], 36), fixtures, null)
+    renderer.setView('angled')
+    renderer.setAzimuth(0)
+    renderer.frame('board')
+    for (const angle of [0, 45, 90, 180]) {
+      renderer.setAzimuth(angle)
+      const { pixelsPerCell, target, view } = renderer.getCameraState()
+      const { up } = getViewBasis(view, angle)
+      for (const [x, y, z] of [[6, 20, -18], [-6, 20, -18], [18, 0, 18], [-18, 0, 18], [-18, 0, -18]]) {
+        const offset = [x, y, z].reduce((sum, n, i) => sum + (n - 4 * target[i]) * up[i], 0)
+        expect(Math.abs(offset * pixelsPerCell)).toBeLessThan(500)
+      }
+    }
+  })
+
   it.each(['top', 'angled'] as const)('anchors pointer zoom to the same ground cell in %s view', (view) => {
     const host = makeHost(1024, 563)
     const { renderer } = createRenderer(host)
     renderer.sync(systemOnlyScene(), fixtures, null)
-    renderer.setCameraState({ target: [0, 0, 0], view, pixelsPerCell: 24 })
+    renderer.setCameraState({ target: [0, 0, 0], view, pixelsPerCell: 24, azimuthDegrees: 228 })
     const before = renderer.hit(640, 430, 0)
     renderer.zoomAt(1.8, 640, 430)
     expect(renderer.hit(640, 430, 0)).toEqual(before)
     expect(renderer.getCameraState().target).not.toEqual([0, 0, 0])
     expect(renderer.getCameraState().pixelsPerCell).toBeCloseTo(43.2)
+  })
+
+  it('eases orbit steps through north, counting rapid presses and yielding to a drag', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const { renderer } = createRenderer(makeHost())
+    renderer.setView('angled')
+    renderer.setAzimuth(350)
+    renderer.stepAzimuth(15)
+    vi.advanceTimersByTime(32)
+    expect(renderer.getCameraState().azimuthDegrees).toBeGreaterThan(350)
+    expect(renderer.getCameraState().azimuthDegrees).toBeLessThan(360)
+    renderer.stepAzimuth(15)
+    vi.advanceTimersByTime(200)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(20)
+    renderer.stepAzimuth(-15)
+    vi.advanceTimersByTime(32)
+    renderer.setAzimuth(90)
+    vi.advanceTimersByTime(200)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(90)
+  })
+
+  it('applies the whole orbit step immediately for reduced motion', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }))
+    const { renderer } = createRenderer(makeHost())
+    renderer.setView('angled')
+    renderer.setAzimuth(10)
+    renderer.stepAzimuth(-15)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(355)
+  })
+
+  it('uses the selected azimuth for picking and restores the north-up angle after top view', () => {
+    const host = makeHost(1024, 563)
+    const { renderer } = createRenderer(host)
+    renderer.sync(systemOnlyScene(), fixtures, null)
+    renderer.setCameraState({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, azimuthDegrees: 0 })
+    const centerX = 512, centerY = 281.5
+    const frontRight = renderer.hit(centerX + 100, centerY, 0)!
+    expect(frontRight.x).toBeGreaterThan(50)
+    expect(frontRight.y).toBeGreaterThanOrEqual(49)
+    expect(frontRight.y).toBeLessThanOrEqual(50)
+
+    renderer.setAzimuth(90)
+    const sideRight = renderer.hit(centerX + 100, centerY, 0)!
+    expect(sideRight.x).toBeGreaterThanOrEqual(49)
+    expect(sideRight.x).toBeLessThanOrEqual(50)
+    expect(sideRight.y).toBeLessThan(50)
+
+    renderer.setView('top')
+    expect(renderer.getCameraState().azimuthDegrees).toBe(90)
+    const northTop = renderer.hit(centerX, centerY - 100, 0)!
+    expect(northTop.y).toBeLessThan(50)
+    renderer.setView('angled')
+    expect(renderer.getCameraState().azimuthDegrees).toBe(90)
+  })
+
+  it('keeps the full board in view after rotating past its minimum zoom limit', () => {
+    const host = makeHost(1024, 563)
+    const { renderer } = createRenderer(host)
+    renderer.sync(systemOnlyScene(), fixtures, null)
+    renderer.setCameraState({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 5, azimuthDegrees: 45 })
+    renderer.setAzimuth(0)
+    const state = renderer.getCameraState()
+    expect(state.pixelsPerCell).toBeGreaterThanOrEqual(
+      getBoardMinimumPixelsPerCell(100, 100, { width: 1024, height: 563 }, 'angled', 0.94, 0, 13 * 0.25),
+    )
+    expect(state.azimuthDegrees).toBe(0)
   })
 
   it('restores a matching saved view before its first camera callback and resets for a new system design', () => {
@@ -376,6 +481,7 @@ describe('SpatialRenderer camera integration', () => {
     renderer.sync(original, fixtures, null)
     expect(onCameraChange).toHaveBeenCalledTimes(1)
     expect(renderer.getCameraState()).toMatchObject(saved)
+    expect(renderer.getCameraState().azimuthDegrees).toBeCloseTo(DEFAULT_CAMERA_AZIMUTH_DEGREES)
     expect(onCameraChange.mock.calls[0][0]).toMatchObject(saved)
     expect(JSON.parse(localStorage.getItem(CAMERA_VIEW_STORAGE_KEY)!)).toMatchObject({ camera: expect.objectContaining(saved) })
 
@@ -400,7 +506,7 @@ describe('SpatialRenderer camera integration', () => {
     const host = makeHost()
     const { renderer } = createRenderer(host)
     renderer.sync(first, fixtures, null)
-    const saved = { target: [-2.5, 1, 4] as [number, number, number], view: 'angled' as const, pixelsPerCell: 46 }
+    const saved = { target: [-2.5, 1, 4] as [number, number, number], view: 'angled' as const, pixelsPerCell: 46, azimuthDegrees: 176.5 }
     expect(renderer.setCameraState(saved)).toBe(true)
     renderer.sync(updated, fixtures, null)
     expect(renderer.getCameraState()).toMatchObject(saved)
@@ -415,11 +521,11 @@ describe('SpatialRenderer camera integration', () => {
     const host = makeHost(900, 650)
     const { renderer } = createRenderer(host)
     renderer.sync(systemOnlyScene(), fixtures, null)
-    expect(renderer.setCameraState({ target: [-1.5, 2, 3.25], view: 'top', pixelsPerCell: 37 })).toBe(true)
+    expect(renderer.setCameraState({ target: [-1.5, 2, 3.25], view: 'top', pixelsPerCell: 37, azimuthDegrees: 125 })).toBe(true)
     const before = renderer.getCameraState()
 
     renderer.setView('angled')
-    expect(renderer.getCameraState()).toMatchObject({ target: before.target, pixelsPerCell: before.pixelsPerCell, view: 'angled' })
+    expect(renderer.getCameraState()).toMatchObject({ target: before.target, pixelsPerCell: before.pixelsPerCell, view: 'angled', azimuthDegrees: 125 })
     const afterView = renderer.getCameraState()
     host.resize(540, 640)
     TestResizeObserver.instances[0].trigger()
@@ -430,7 +536,7 @@ describe('SpatialRenderer camera integration', () => {
     const host = makeHost()
     const { renderer, onCameraChange } = createRenderer(host)
     renderer.sync(systemOnlyScene(), fixtures, null)
-    renderer.setCameraState({ target: [0, 2, 0], view: 'angled', pixelsPerCell: 24 })
+    renderer.setCameraState({ target: [0, 2, 0], view: 'angled', pixelsPerCell: 24, azimuthDegrees: 247 })
     renderer.pan(24, 18)
     expect(renderer.getCameraState().target[1]).toBe(2)
     expect(renderer.getCameraState().target).not.toEqual([0, 2, 0])
@@ -482,6 +588,7 @@ describe('SpatialRenderer camera integration', () => {
     const historyBefore = useEditorStore.temporal.getState().pastStates.length
     renderer.sync({ placedItems: store.placedItems, placedEdges: store.placedEdges, gridSize: store.gridSize, areaLevel: store.areaLevel }, fixtures, null)
     renderer.setView('angled')
+    renderer.setAzimuth(123)
     renderer.frame('board')
     renderer.zoomAt(1.1)
     renderer.pan(12, -7)

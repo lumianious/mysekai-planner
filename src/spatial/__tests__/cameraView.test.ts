@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { SceneDocument } from '../../types/editor'
+import { DEFAULT_CAMERA_AZIMUTH_DEGREES } from '../camera'
 import {
   CAMERA_VIEW_STORAGE_KEY,
   getCameraDesignIdentity,
@@ -25,7 +26,9 @@ function storage() {
   }
 }
 
-const savedView: CameraViewState = { target: [1.5, 0.75, -2], view: 'angled', pixelsPerCell: 44, zoomPercent: 183 }
+const savedView: CameraViewState = {
+  target: [1.5, 0.75, -2], view: 'angled', pixelsPerCell: 44, zoomPercent: 183, azimuthDegrees: 211.25,
+}
 
 describe('camera view persistence', () => {
   it('keys normal designs by fixed system UUIDs and restores camera-only state', () => {
@@ -66,5 +69,18 @@ describe('camera view persistence', () => {
     expect(loadCameraView(scene, { getItem: () => '{broken', setItem: () => undefined })).toBeNull()
     expect(loadCameraView(scene, { getItem: () => JSON.stringify({ version: 1, designId: 'another', camera: savedView }), setItem: () => undefined })).toBeNull()
     expect(loadCameraView(scene, { getItem: () => JSON.stringify({ version: 1, designId: getCameraDesignIdentity(scene), camera: { ...savedView, pixelsPerCell: 500 } }), setItem: () => undefined })).toBeNull()
+    expect(loadCameraView(scene, { getItem: () => JSON.stringify({ version: 1, designId: getCameraDesignIdentity(scene), camera: { ...savedView, azimuthDegrees: 360 } }), setItem: () => undefined })).toBeNull()
+  })
+
+  it('loads version 1 camera records without azimuth at the historic default angle', () => {
+    const scene = document()
+    const legacyCamera = { ...savedView }
+    delete legacyCamera.azimuthDegrees
+    const legacyRecord = { version: 1, designId: getCameraDesignIdentity(scene), camera: legacyCamera }
+    const loaded = loadCameraView(scene, {
+      getItem: () => JSON.stringify(legacyRecord),
+      setItem: () => undefined,
+    })
+    expect(loaded).toEqual({ ...legacyCamera, azimuthDegrees: DEFAULT_CAMERA_AZIMUTH_DEGREES })
   })
 })

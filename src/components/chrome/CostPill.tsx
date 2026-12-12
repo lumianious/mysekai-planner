@@ -33,8 +33,8 @@ export function CostPill({ current, max, nextCost = null }: CostPillProps) {
       onClick={toggle}
       aria-expanded={costPanelOpen}
       aria-controls="cost-panel"
-      aria-label={`放置成本 ${current.toLocaleString()}，上限 ${max.toLocaleString()}。${remainingText}。点击查看材料需求`}
-      title={`放置成本使用 firstPutCost 数据。${remainingText}；点击查看材料需求。`}
+      aria-label={`放置成本 ${current.toLocaleString()}，上限 ${max.toLocaleString()}。${remainingText}。点击查看材料总计与制作清单`}
+      title={`放置成本使用 firstPutCost 数据。${remainingText}。点击查看材料总计与制作清单。`}
     >
       <span className="workspace-cost-dot" aria-hidden="true" />
       <span className="workspace-cost-trigger-label">放置</span>
