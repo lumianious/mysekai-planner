@@ -1,0 +1,2863 @@
+{
+  "areaLevel": 5,
+  "commands": [
+    {
+      "type": "swapFixture",
+      "id": "house",
+      "fixtureId": 1016
+    },
+    {
+      "type": "rotate",
+      "id": "house",
+      "direction": "cw"
+    },
+    {
+      "type": "rotate",
+      "id": "house",
+      "direction": "cw"
+    },
+    {
+      "type": "move",
+      "id": "house",
+      "x": 44,
+      "y": 9
+    },
+    {
+      "type": "swapFixture",
+      "id": "gate",
+      "fixtureId": 900003
+    },
+    {
+      "type": "move",
+      "id": "gate",
+      "x": 46,
+      "y": 70
+    },
+    {
+      "type": "rotate",
+      "id": "gate",
+      "direction": "cw"
+    },
+    {
+      "type": "rotate",
+      "id": "gate",
+      "direction": "cw"
+    },
+    {
+      "type": "move",
+      "id": "gate",
+      "x": 46,
+      "y": 76
+    },
+    {
+      "type": "place",
+      "fixtureId": 1700,
+      "x": 26,
+      "y": 36
+    },
+    {
+      "type": "place",
+      "fixtureId": 1708,
+      "x": 70,
+      "y": 36
+    },
+    {
+      "type": "place",
+      "fixtureId": 1696,
+      "x": 26,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 318,
+      "x": 25,
+      "y": 65
+    },
+    {
+      "type": "place",
+      "fixtureId": 1449,
+      "x": 32,
+      "y": 60
+    },
+    {
+      "type": "place",
+      "fixtureId": 1449,
+      "x": 34,
+      "y": 60
+    },
+    {
+      "type": "place",
+      "fixtureId": 1704,
+      "x": 70,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 277,
+      "x": 68,
+      "y": 62
+    },
+    {
+      "type": "fill",
+      "fixtureId": 551,
+      "x": 42,
+      "y": 40,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 551,
+      "x": 42,
+      "y": 42,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 550,
+      "x": 52,
+      "y": 40,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 550,
+      "x": 52,
+      "y": 42,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 546,
+      "x": 42,
+      "y": 48,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 546,
+      "x": 42,
+      "y": 50,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 555,
+      "x": 52,
+      "y": 48,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 555,
+      "x": 52,
+      "y": 50,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 560,
+      "x": 48,
+      "y": 38,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 560,
+      "x": 48,
+      "y": 40,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 560,
+      "x": 48,
+      "y": 50,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 560,
+      "x": 48,
+      "y": 52,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 560,
+      "x": 42,
+      "y": 44,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 560,
+      "x": 42,
+      "y": 46,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 560,
+      "x": 54,
+      "y": 44,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 560,
+      "x": 54,
+      "y": 46,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 556,
+      "x": 48,
+      "y": 42,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 556,
+      "x": 46,
+      "y": 44,
+      "width": 8,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 556,
+      "x": 46,
+      "y": 46,
+      "width": 8,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 556,
+      "x": 48,
+      "y": 48,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 54,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 56,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 58,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 60,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 62,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 64,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 66,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 68,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 70,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 72,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 48,
+      "y": 74,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 44,
+      "y": 34,
+      "width": 12,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 44,
+      "y": 36,
+      "width": 12,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 36,
+      "y": 44,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 36,
+      "y": 46,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 58,
+      "y": 44,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 58,
+      "y": 46,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 32,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 34,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 36,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 38,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 40,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 42,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 44,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 46,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 48,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 50,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 30,
+      "y": 52,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 32,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 34,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 36,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 38,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 40,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 42,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 44,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 46,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 48,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 50,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 52,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 551,
+      "x": 24,
+      "y": 32,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 551,
+      "x": 24,
+      "y": 34,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 550,
+      "x": 70,
+      "y": 32,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 550,
+      "x": 70,
+      "y": 34,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 547,
+      "x": 26,
+      "y": 58,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 547,
+      "x": 26,
+      "y": 60,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 555,
+      "x": 68,
+      "y": 58,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 555,
+      "x": 68,
+      "y": 60,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 113,
+      "x": 24,
+      "y": 62,
+      "width": 12,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 113,
+      "x": 32,
+      "y": 64,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 113,
+      "x": 32,
+      "y": 66,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 113,
+      "x": 32,
+      "y": 68,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 113,
+      "x": 24,
+      "y": 70,
+      "width": 12,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 112,
+      "x": 44,
+      "y": 72,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 112,
+      "x": 52,
+      "y": 72,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 112,
+      "x": 44,
+      "y": 74,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 112,
+      "x": 52,
+      "y": 74,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 22,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 26,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 30,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 34,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 42,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 46,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 50,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 54,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 66,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 70,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 22,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 26,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 30,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 34,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 42,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 46,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 50,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 54,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 66,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 70,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 34,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 42,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 46,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 50,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 54,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 34,
+      "y": 34
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 34
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 34
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 34
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 22,
+      "y": 38
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 34,
+      "y": 38
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 38
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 38
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 38
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 38
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 22,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 26,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 70,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 22,
+      "y": 46
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 26,
+      "y": 46
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 70,
+      "y": 46
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 46
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 22,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 26,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 34,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 70,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 22,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 30,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 34,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 42,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 54,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 66,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 54
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 22,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 42,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 54,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 42,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 54,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 42,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 54,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 38,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 58,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 62,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 66,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 70,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 1155,
+      "x": 74,
+      "y": 70
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 46,
+      "y": 54,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 54,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 46,
+      "y": 56,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 56,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 46,
+      "y": 58,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 58,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 46,
+      "y": 60,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 60,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 46,
+      "y": 62,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 62,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 46,
+      "y": 64,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 64,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 46,
+      "y": 66,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 66,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 46,
+      "y": 68,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 68,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 42,
+      "y": 70,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 70,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 42,
+      "y": 72,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 56,
+      "y": 72,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 42,
+      "y": 38,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 38,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 38,
+      "y": 42,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 58,
+      "y": 42,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 38,
+      "y": 48,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 58,
+      "y": 48,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 42,
+      "y": 52,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 52,
+      "y": 52,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 24,
+      "y": 36,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 26,
+      "y": 40,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 34,
+      "y": 42,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 34,
+      "y": 44,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 74,
+      "y": 36,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 70,
+      "y": 40,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 62,
+      "y": 42,
+      "width": 4,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 64,
+      "y": 44,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 32,
+      "y": 58,
+      "width": 6,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 36,
+      "y": 60,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 36,
+      "y": 62,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 36,
+      "y": 64,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 36,
+      "y": 66,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 36,
+      "y": 68,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 36,
+      "y": 70,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 58,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 60,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 62,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 64,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 66,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "fill",
+      "fixtureId": 741,
+      "x": 66,
+      "y": 68,
+      "width": 2,
+      "depth": 2
+    },
+    {
+      "type": "place",
+      "fixtureId": 125,
+      "x": 40,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 125,
+      "x": 56,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 42,
+      "y": 27
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 56,
+      "y": 27
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 42,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 56,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 175,
+      "x": 42,
+      "y": 34
+    },
+    {
+      "type": "place",
+      "fixtureId": 175,
+      "x": 56,
+      "y": 34
+    },
+    {
+      "type": "place",
+      "fixtureId": 1026,
+      "x": 46,
+      "y": 36,
+      "rotation": 180
+    },
+    {
+      "type": "place",
+      "fixtureId": 191,
+      "x": 46,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 1019,
+      "x": 40,
+      "y": 41,
+      "rotation": 90
+    },
+    {
+      "type": "place",
+      "fixtureId": 1020,
+      "x": 55,
+      "y": 41,
+      "rotation": 270
+    },
+    {
+      "type": "place",
+      "fixtureId": 178,
+      "x": 48,
+      "y": 39
+    },
+    {
+      "type": "place",
+      "fixtureId": 178,
+      "x": 48,
+      "y": 51
+    },
+    {
+      "type": "place",
+      "fixtureId": 190,
+      "x": 43,
+      "y": 39
+    },
+    {
+      "type": "place",
+      "fixtureId": 1448,
+      "x": 41,
+      "y": 49
+    },
+    {
+      "type": "place",
+      "fixtureId": 1448,
+      "x": 55,
+      "y": 49
+    },
+    {
+      "type": "place",
+      "fixtureId": 1021,
+      "x": 44,
+      "y": 37
+    },
+    {
+      "type": "place",
+      "fixtureId": 1021,
+      "x": 54,
+      "y": 37
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 45,
+      "y": 41
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 54,
+      "y": 41
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 45,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 54,
+      "y": 50
+    },
+    {
+      "type": "place",
+      "fixtureId": 1643,
+      "x": 46,
+      "y": 53
+    },
+    {
+      "type": "place",
+      "fixtureId": 1148,
+      "x": 35,
+      "y": 54,
+      "rotation": 180
+    },
+    {
+      "type": "place",
+      "fixtureId": 1147,
+      "x": 57,
+      "y": 54,
+      "rotation": 180
+    },
+    {
+      "type": "place",
+      "fixtureId": 1152,
+      "x": 37,
+      "y": 63,
+      "id": "cafe_tbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 1153,
+      "x": 35,
+      "y": 63
+    },
+    {
+      "type": "place",
+      "fixtureId": 1153,
+      "x": 39,
+      "y": 63
+    },
+    {
+      "type": "place",
+      "fixtureId": 1149,
+      "x": 43,
+      "y": 62,
+      "rotation": 180
+    },
+    {
+      "type": "place",
+      "fixtureId": 1149,
+      "x": 54,
+      "y": 62,
+      "rotation": 180
+    },
+    {
+      "type": "place",
+      "fixtureId": 1643,
+      "x": 46,
+      "y": 63
+    },
+    {
+      "type": "place",
+      "fixtureId": 1444,
+      "x": 46,
+      "y": 72
+    },
+    {
+      "type": "place",
+      "fixtureId": 1017,
+      "x": 36,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 1442,
+      "x": 58,
+      "y": 67
+    },
+    {
+      "type": "place",
+      "fixtureId": 1445,
+      "x": 60,
+      "y": 63
+    },
+    {
+      "type": "place",
+      "fixtureId": 1445,
+      "x": 43,
+      "y": 72
+    },
+    {
+      "type": "place",
+      "fixtureId": 1445,
+      "x": 54,
+      "y": 72
+    },
+    {
+      "type": "place",
+      "fixtureId": 1443,
+      "x": 42,
+      "y": 68
+    },
+    {
+      "type": "place",
+      "fixtureId": 1443,
+      "x": 55,
+      "y": 68
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 46,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 53,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 1018,
+      "x": 24,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1023,
+      "x": 33,
+      "y": 23
+    },
+    {
+      "type": "place",
+      "fixtureId": 1505,
+      "x": 33,
+      "y": 30,
+      "id": "f1505_147"
+    },
+    {
+      "type": "place",
+      "fixtureId": 1506,
+      "x": 38,
+      "y": 36,
+      "rotation": 90
+    },
+    {
+      "type": "place",
+      "fixtureId": 1699,
+      "x": 27,
+      "y": 37,
+      "id": "haruka_ped"
+    },
+    {
+      "type": "place",
+      "fixtureId": 642,
+      "x": 27,
+      "y": 37,
+      "supportId": "haruka_ped"
+    },
+    {
+      "type": "place",
+      "fixtureId": 1024,
+      "x": 31,
+      "y": 36,
+      "id": "haruka_tbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 444,
+      "x": 31,
+      "y": 36,
+      "supportId": "haruka_tbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 359,
+      "x": 23,
+      "y": 36
+    },
+    {
+      "type": "place",
+      "fixtureId": 708,
+      "x": 23,
+      "y": 39
+    },
+    {
+      "type": "place",
+      "fixtureId": 845,
+      "x": 24,
+      "y": 31
+    },
+    {
+      "type": "place",
+      "fixtureId": 845,
+      "x": 34,
+      "y": 39
+    },
+    {
+      "type": "place",
+      "fixtureId": 846,
+      "x": 26,
+      "y": 31
+    },
+    {
+      "type": "place",
+      "fixtureId": 846,
+      "x": 31,
+      "y": 39
+    },
+    {
+      "type": "place",
+      "fixtureId": 1025,
+      "x": 25,
+      "y": 41
+    },
+    {
+      "type": "place",
+      "fixtureId": 1025,
+      "x": 29,
+      "y": 41
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 23,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 36,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 476,
+      "x": 22,
+      "y": 31
+    },
+    {
+      "type": "place",
+      "fixtureId": 476,
+      "x": 22,
+      "y": 33
+    },
+    {
+      "type": "place",
+      "fixtureId": 482,
+      "x": 24,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 482,
+      "x": 25,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 483,
+      "x": 27,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 483,
+      "x": 28,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 1018,
+      "x": 68,
+      "y": 22
+    },
+    {
+      "type": "place",
+      "fixtureId": 1023,
+      "x": 61,
+      "y": 23
+    },
+    {
+      "type": "place",
+      "fixtureId": 1525,
+      "x": 61,
+      "y": 30,
+      "id": "f1525_169"
+    },
+    {
+      "type": "place",
+      "fixtureId": 1526,
+      "x": 60,
+      "y": 36,
+      "rotation": 90
+    },
+    {
+      "type": "place",
+      "fixtureId": 1707,
+      "x": 71,
+      "y": 37,
+      "id": "shizuku_ped"
+    },
+    {
+      "type": "place",
+      "fixtureId": 672,
+      "x": 71,
+      "y": 37,
+      "supportId": "shizuku_ped"
+    },
+    {
+      "type": "place",
+      "fixtureId": 671,
+      "x": 67,
+      "y": 37
+    },
+    {
+      "type": "place",
+      "fixtureId": 363,
+      "x": 67,
+      "y": 39
+    },
+    {
+      "type": "place",
+      "fixtureId": 1024,
+      "x": 64,
+      "y": 41,
+      "id": "shizuku_tbl1"
+    },
+    {
+      "type": "place",
+      "fixtureId": 1027,
+      "x": 64,
+      "y": 41,
+      "supportId": "shizuku_tbl1"
+    },
+    {
+      "type": "place",
+      "fixtureId": 1025,
+      "x": 62,
+      "y": 41
+    },
+    {
+      "type": "place",
+      "fixtureId": 1025,
+      "x": 66,
+      "y": 41
+    },
+    {
+      "type": "place",
+      "fixtureId": 1523,
+      "x": 73,
+      "y": 31
+    },
+    {
+      "type": "place",
+      "fixtureId": 1523,
+      "x": 63,
+      "y": 39
+    },
+    {
+      "type": "place",
+      "fixtureId": 1524,
+      "x": 72,
+      "y": 33
+    },
+    {
+      "type": "place",
+      "fixtureId": 865,
+      "x": 75,
+      "y": 36
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 76,
+      "y": 30
+    },
+    {
+      "type": "place",
+      "fixtureId": 1022,
+      "x": 62,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 129,
+      "x": 75,
+      "y": 31
+    },
+    {
+      "type": "place",
+      "fixtureId": 129,
+      "x": 76,
+      "y": 31
+    },
+    {
+      "type": "place",
+      "fixtureId": 128,
+      "x": 70,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 133,
+      "x": 73,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 480,
+      "x": 68,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 480,
+      "x": 69,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 1639,
+      "x": 25,
+      "y": 49
+    },
+    {
+      "type": "place",
+      "fixtureId": 471,
+      "x": 22,
+      "y": 53
+    },
+    {
+      "type": "place",
+      "fixtureId": 1695,
+      "x": 27,
+      "y": 55,
+      "id": "minori_ped"
+    },
+    {
+      "type": "place",
+      "fixtureId": 500,
+      "x": 27,
+      "y": 55,
+      "supportId": "minori_ped"
+    },
+    {
+      "type": "place",
+      "fixtureId": 918,
+      "x": 24,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 499,
+      "x": 31,
+      "y": 55
+    },
+    {
+      "type": "place",
+      "fixtureId": 915,
+      "x": 23,
+      "y": 61
+    },
+    {
+      "type": "place",
+      "fixtureId": 915,
+      "x": 31,
+      "y": 51
+    },
+    {
+      "type": "place",
+      "fixtureId": 916,
+      "x": 30,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 916,
+      "x": 31,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 319,
+      "x": 32,
+      "y": 66,
+      "id": "minori_pic_tbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 322,
+      "x": 32,
+      "y": 66,
+      "supportId": "minori_pic_tbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 323,
+      "x": 33,
+      "y": 66,
+      "supportId": "minori_pic_tbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 325,
+      "x": 32,
+      "y": 67,
+      "supportId": "minori_pic_tbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 327,
+      "x": 33,
+      "y": 67,
+      "supportId": "minori_pic_tbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 320,
+      "x": 27,
+      "y": 71
+    },
+    {
+      "type": "place",
+      "fixtureId": 321,
+      "x": 25,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 321,
+      "x": 31,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 1447,
+      "x": 28,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 1447,
+      "x": 31,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 1445,
+      "x": 22,
+      "y": 69
+    },
+    {
+      "type": "place",
+      "fixtureId": 475,
+      "x": 23,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 475,
+      "x": 23,
+      "y": 67
+    },
+    {
+      "type": "place",
+      "fixtureId": 478,
+      "x": 34,
+      "y": 68
+    },
+    {
+      "type": "place",
+      "fixtureId": 478,
+      "x": 34,
+      "y": 69
+    },
+    {
+      "type": "place",
+      "fixtureId": 479,
+      "x": 25,
+      "y": 72
+    },
+    {
+      "type": "place",
+      "fixtureId": 489,
+      "x": 26,
+      "y": 72
+    },
+    {
+      "type": "place",
+      "fixtureId": 1640,
+      "x": 71,
+      "y": 48
+    },
+    {
+      "type": "place",
+      "fixtureId": 1441,
+      "x": 66,
+      "y": 51
+    },
+    {
+      "type": "place",
+      "fixtureId": 1703,
+      "x": 71,
+      "y": 55,
+      "id": "airi_ped"
+    },
+    {
+      "type": "place",
+      "fixtureId": 569,
+      "x": 71,
+      "y": 55,
+      "supportId": "airi_ped"
+    },
+    {
+      "type": "place",
+      "fixtureId": 766,
+      "x": 68,
+      "y": 56
+    },
+    {
+      "type": "place",
+      "fixtureId": 271,
+      "x": 70,
+      "y": 64,
+      "id": "airi_ftbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 284,
+      "x": 71,
+      "y": 65,
+      "supportId": "airi_ftbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 281,
+      "x": 72,
+      "y": 66,
+      "supportId": "airi_ftbl"
+    },
+    {
+      "type": "place",
+      "fixtureId": 283,
+      "x": 66,
+      "y": 64
+    },
+    {
+      "type": "place",
+      "fixtureId": 1442,
+      "x": 64,
+      "y": 67
+    },
+    {
+      "type": "place",
+      "fixtureId": 1447,
+      "x": 68,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 1447,
+      "x": 71,
+      "y": 70
+    },
+    {
+      "type": "place",
+      "fixtureId": 1446,
+      "x": 66,
+      "y": 59
+    },
+    {
+      "type": "place",
+      "fixtureId": 1446,
+      "x": 74,
+      "y": 59
+    },
+    {
+      "type": "place",
+      "fixtureId": 1445,
+      "x": 75,
+      "y": 49
+    },
+    {
+      "type": "place",
+      "fixtureId": 125,
+      "x": 74,
+      "y": 72
+    },
+    {
+      "type": "place",
+      "fixtureId": 474,
+      "x": 66,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 484,
+      "x": 66,
+      "y": 63
+    },
+    {
+      "type": "place",
+      "fixtureId": 481,
+      "x": 76,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 477,
+      "x": 76,
+      "y": 64
+    },
+    {
+      "type": "place",
+      "fixtureId": 130,
+      "x": 66,
+      "y": 71
+    },
+    {
+      "type": "place",
+      "fixtureId": 126,
+      "x": 67,
+      "y": 71
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 22,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 32,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 38,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 60,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 66,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 76,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 22,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 76,
+      "y": 26
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 76,
+      "y": 38
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 22,
+      "y": 46
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 76,
+      "y": 46
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 76,
+      "y": 56
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 34,
+      "y": 72
+    },
+    {
+      "type": "place",
+      "fixtureId": 1028,
+      "x": 62,
+      "y": 72
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 24,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 26,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 28,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 30,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 34,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 36,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 62,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 64,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 68,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 70,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 72,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 74,
+      "y": 20
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 42,
+      "y": 37
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 56,
+      "y": 37
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 22,
+      "y": 58
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 76,
+      "y": 66
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 76,
+      "y": 68
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 36,
+      "y": 74
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 38,
+      "y": 74
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 40,
+      "y": 74
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 58,
+      "y": 74
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 60,
+      "y": 74
+    },
+    {
+      "type": "place",
+      "fixtureId": 543,
+      "x": 62,
+      "y": 74
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 22,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 22,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 76,
+      "y": 34
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 76,
+      "y": 42
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 76,
+      "y": 44
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 63,
+      "y": 62
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 63,
+      "y": 64
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 22,
+      "y": 73
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 24,
+      "y": 73
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 26,
+      "y": 73
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 70,
+      "y": 73
+    },
+    {
+      "type": "place",
+      "fixtureId": 542,
+      "x": 72,
+      "y": 73
+    },
+    {
+      "type": "fence",
+      "fixtureId": 117,
+      "x": 20,
+      "y": 48,
+      "toX": 20,
+      "toY": 56
+    },
+    {
+      "type": "fence",
+      "fixtureId": 117,
+      "x": 80,
+      "y": 48,
+      "toX": 80,
+      "toY": 56
+    },
+    {
+      "type": "fence",
+      "fixtureId": 115,
+      "x": 40,
+      "y": 78,
+      "toX": 44,
+      "toY": 78
+    },
+    {
+      "type": "fence",
+      "fixtureId": 115,
+      "x": 56,
+      "y": 78,
+      "toX": 60,
+      "toY": 78
+    }
+  ]
+}

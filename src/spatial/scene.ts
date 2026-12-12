@@ -467,6 +467,7 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
   }
 
   const byId = new Map<string, PlacedItem>()
+  const houses: PlacedItem[] = []
   for (const [key, item] of Object.entries(placedItems)) {
     if (!item || typeof item !== 'object') {
       issue('invalid-item', `Placed item ${key} is malformed`, key)
@@ -521,10 +522,10 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
       isNonnegativeInteger(item.x) &&
       isNonnegativeInteger(item.y) &&
       isPositiveInteger(spec.gridSize.width) &&
-      isPositiveInteger(spec.gridSize.depth) &&
-      !inBounds(item, gridSize)
+      isPositiveInteger(spec.gridSize.depth)
     ) {
-      issue('out-of-bounds', `Item ${item.id} is outside the grid`, item.id)
+      if (!inBounds(item, gridSize)) issue('out-of-bounds', `Item ${item.id} is outside the grid`, item.id)
+      else if (item.isSystem && getSystemRoleByFixtureId(item.fixtureId) === 'house') houses.push(item)
     }
   }
 
@@ -594,8 +595,8 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
   }
 
   // The native grid occupies integer levels from the item's bottom through its
-  // authored height. Underlays share the floor with furniture but conflict with
-  // other underlays at the same cell.
+  // authored height. Underlays can share the floor with furniture and gates,
+  // but must stay clear of houses and other underlays.
   const occupantsByCell = new Map<string, string[]>()
   const underlaysByCell = new Map<string, string>()
   const checkedPairs = new Set<string>()
@@ -605,6 +606,13 @@ export function validateSpatialScene(document: SceneDocument): SpatialValidation
     if (!isPositiveInteger(spec.gridSize.width) || !isPositiveInteger(spec.gridSize.depth) ||
         !isPositiveInteger(spec.gridHeight) || !inBounds(item, gridSize)) continue
     const size = getEffectiveSize(item)
+    if (spec.underlay) {
+      for (const house of houses) {
+        if (footprintsIntersect(house, item)) {
+          issue('house-underlay-overlap', `House ${house.id} overlaps underlay ${item.id}`, house.id, item.id)
+        }
+      }
+    }
     for (let x = item.x; x < item.x + size.width; x += 1) {
       for (let y = item.y; y < item.y + size.depth; y += 1) {
         const cell = `${x},${y}`
@@ -817,6 +825,10 @@ export function validateSceneDocument(
 ): { valid: true } | { valid: false; error: string; issue: SpatialValidationIssue } {
   const spatial = validateSpatialScene(document)
   if (!spatial.valid) {
+    if (
+      spatial.errors.every((issue) => issue.code === 'house-underlay-overlap') &&
+      isStrictSubtraction(document, previous)
+    ) return { valid: true }
     const issue = spatial.errors[0] ?? { code: 'invalid-scene', message: 'Invalid spatial scene' }
     return { valid: false, error: issue.message, issue }
   }
@@ -826,8 +838,8 @@ export function validateSceneDocument(
 }
 
 /**
- * Legacy saved scenes may exceed a later capacity limit. Permit an over-limit
- * result only when the operation removes records without changing any survivors.
+ * A legacy save may exceed capacity or contain paving under the house.
+ * Allow incremental removal without changing any surviving records.
  */
 function isStrictSubtraction(document: SceneDocument, previous?: SceneDocument): boolean {
   if (!previous || document.areaLevel !== previous.areaLevel ||

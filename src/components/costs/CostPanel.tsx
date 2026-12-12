@@ -137,7 +137,7 @@ function BuildSheetGroup({
         {rows.map((row) => (
           <li key={row.fixtureId}>
             {row.thumbnail && <img alt="" width="24" height="24" loading="lazy" src={import.meta.env.BASE_URL + row.thumbnail} />}
-            <span className="workspace-build-sheet-name">{row.name}</span>
+            <span className="workspace-build-sheet-name" lang="ja">{row.name}</span>
             <span className="workspace-build-sheet-quantity" aria-label={`数量 ${row.quantity.toLocaleString()}`}>
               ×{row.quantity.toLocaleString()}
             </span>
@@ -220,7 +220,7 @@ export function CostPanel({ rows, buildRows, houseRecipe, view, onViewChange }: 
                     </Tooltip.Trigger>
                     <Tooltip.Portal>
                       <Tooltip.Content className="workspace-catalog-tooltip" sideOffset={6} side="left">
-                        <strong>{row.material.name}</strong>
+                        <strong lang="ja">{row.material.name}</strong>
                         {typeLabel && <span>类别：{typeLabel}</span>}
                         <span>共需 {row.needed.toLocaleString()}</span>
                         <Tooltip.Arrow className="fill-white" />

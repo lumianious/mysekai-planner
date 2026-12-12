@@ -22,6 +22,14 @@
   height: 100%;
 }
 
+.spatial-stage[data-tool='pan'] {
+  cursor: grab;
+}
+
+.spatial-stage[data-tool='pan']:active {
+  cursor: grabbing;
+}
+
 .spatial-editor button:focus-visible,
 .spatial-editor input:focus-visible,
 .spatial-editor select:focus-visible,
@@ -834,6 +842,12 @@
   color: #1f3556;
 }
 
+.spatial-orbit-dock button {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .spatial-orbit-dial {
   display: inline-grid;
   grid-template-columns: 22px 30px;
@@ -903,6 +917,96 @@
   backdrop-filter: blur(12px);
   box-shadow: 0 14px 32px -12px rgba(31, 53, 86, 0.24), 0 4px 10px -4px rgba(31, 53, 86, 0.12);
 }
+
+.spatial-dock-pill .spatial-layer-button {
+  gap: 5px;
+  padding: 0 8px;
+}
+
+.spatial-layers {
+  width: min(284px, calc(100vw - 20px));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.spatial-layers > * { flex-shrink: 0; }
+
+.spatial-layers :is(header, button, .layer-step, .layer-options) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.spatial-layers button {
+  justify-content: center;
+  border-radius: 10px;
+  min-height: 32px;
+  padding: 4px 7px;
+  cursor: pointer;
+  color: var(--ms-ink-2);
+  font-weight: 650;
+}
+
+.spatial-layers button:hover:not(:disabled) {
+  color: var(--ms-sky-ink);
+  background: #e3f4ff;
+}
+
+.spatial-layers button:disabled { opacity: 0.42; cursor: default; }
+.spatial-layers header { gap: 5px; padding-left: 3px; }
+.spatial-layers header strong { font-size: 14px; margin-right: auto; }
+.spatial-layers header button, .layer-options button { min-height: 26px; padding: 3px 5px; color: #126797; }
+
+.layer-modes, .layer-structures {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 6px;
+}
+
+.layer-modes {
+  padding: 3px;
+  border-radius: 13px;
+  background: #e8f1f8;
+}
+
+.spatial-layers .layer-modes button[aria-pressed='true'] {
+  color: var(--ms-sky-ink);
+  background: white;
+  box-shadow: var(--ms-shadow-tile);
+}
+
+.spatial-layers .layer-list {
+  display: grid;
+  gap: 4px;
+  max-height: 290px;
+  min-height: 44px;
+  flex-shrink: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.spatial-layers :is(.layer-toggle, .layer-list button, .layer-step button) {
+  border: 1px solid var(--ms-edge);
+  color: var(--ms-ink);
+  background: rgba(255, 255, 255, 0.88);
+  min-height: 36px;
+}
+
+.spatial-layers button span { flex: 1; text-align: left; overflow-wrap: anywhere; }
+.spatial-layers small { font-size: 11px; font-weight: 700; color: var(--ms-ink-2); }
+.layer-toggle[aria-pressed='true'] svg { color: #167eb7; }
+.spatial-layers .layer-toggle[aria-pressed='false'] { background: #edf1f6; color: #62728a; border-style: dashed; }
+.layer-list img { width: 32px; height: 32px; object-fit: contain; }
+.layer-list button[aria-pressed='true']:not(.layer-toggle) { background: #e2f5ff; border-color: var(--ms-sky-accent); }
+.layer-step, .layer-options { justify-content: space-between; }
+.layer-step strong { font-size: 13px; }
+.layer-step small { margin-right: 8px; }
+.layer-progress { height: 4px; background: #e2eaf2; border-radius: 4px; }
+.layer-progress span { display: block; height: 100%; border-radius: inherit; background: var(--ms-sky-accent); }
+.layer-options { min-height: 26px; font-size: 11px; color: var(--ms-ink-2); }
+.layer-options label { cursor: pointer; }
 
 .spatial-ground-appearance,
 .spatial-support-toggle {
@@ -1052,7 +1156,7 @@
 
 /* ==================== MOBILE ==================== */
 
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .spatial-view-dock {
     --view-dock-bottom: 114px;
   }
@@ -1082,9 +1186,13 @@
     font-size: 11px;
   }
 
-  .spatial-dock-pill button.spatial-dock-icon {
+  .spatial-dock-pill button.spatial-dock-icon,
+  .spatial-dock-pill button.spatial-layer-button {
     width: 30px;
+    padding: 0;
   }
+
+  .spatial-layer-button span { display: none; }
 
   .spatial-inspector-dock {
     top: auto;
@@ -1109,7 +1217,7 @@
 }
 
 /* Allow room for the extra details button while a fixture is selected. */
-@media (max-width: 484px) {
+@media (max-width: 520px) {
   .spatial-view-dock:has(.spatial-orbit-dock) {
     display: grid;
     grid-template-columns: auto auto;
@@ -1124,9 +1232,18 @@
 
   .spatial-editor:has(.spatial-orbit-dock) .spatial-view-popover {
     max-height: calc(100dvh - 268px);
+    right: 50%;
+    transform: translateX(50%);
   }
 
   .spatial-editor:has(.spatial-orbit-dock) :is(.spatial-preview-info, .spatial-inspector-dock) {
     bottom: 204px;
+  }
+}
+
+@media (max-width: 366px) {
+  .spatial-view-dock:not(:has(.spatial-orbit-dock)) {
+    flex-direction: column;
+    align-items: flex-end;
   }
 }

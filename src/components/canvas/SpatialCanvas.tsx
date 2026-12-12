@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { ChevronLeft, ChevronRight, HelpCircle, Info, Minus, Plus, RotateCcw, RotateCw, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { ChevronLeft, ChevronRight, HelpCircle, Info, Layers, Minus, Plus, RotateCcw, RotateCw, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
 import type { Fixture, PlacedEdge, PlacedItem, SceneDocument } from '../../types/editor'
 import { commitSceneDocument, useEditorStore } from '../../stores/editorStore'
 import { deriveElevations, deriveGridBottomLevels, getPlacementRuleLabel, getSpatialSpec, listEligibleSupportOptions, registerSpatialFixtures, type EligibleSupportOption } from '../../spatial/scene'
 import { spatialErrorMessage } from '../../spatial/sceneErrors'
+import { activeLayerView, ALL_LAYERS, buildLayers, hiddenLayerIds, type LayerView } from '../../spatial/layers'
+import { LayerPanel } from './LayerPanel'
 import { destinationFields, overlappingItems, planCommand, planErase, planFence, planMoveWithRotation } from '../../spatial/interaction'
 import type { Destination, PreviewPlan } from '../../spatial/interaction'
 import { SpatialRenderer } from '../../spatial/renderer'
@@ -14,6 +16,7 @@ import { SPATIAL_ASSET_MODEL_KEYS } from '../../spatial/assetManifest'
 import { isClearSupportFixture } from '../../spatial/daytimeMaterials'
 import { retryFixtureModel } from '../../spatial/gameModels'
 import { useKeyboard } from '../../hooks/useKeyboard'
+import { ToolTooltip } from '../chrome/ToolTooltip'
 import { DEFAULT_HOUSE_FIXTURE_ID, getBrushInteraction, getItemLayer, getSystemRole, getSystemRoleByFixtureId, getSystemStyleCandidates, getThumbnailUrl, type SystemRole } from '../../data/fixtures'
 import { getGateStyleFixture } from '../../data/gateStyles'
 import { getSpriteEntrySync } from '../../data/spriteManifest'
@@ -203,7 +206,7 @@ function SystemStyleDrawer({ item, role, fixtures, close, onSelectStyle }: {
 function SelectedPanel({ item, document, fixtures, close, destination, setDestination, previewMove, rotate, remove, select, systemRole, styleDrawerOpen, onToggleStyleDrawer }: {
   item: PlacedItem; document: SceneDocument; fixtures: Map<number, Fixture>; close: () => void; destination: Destination;
   setDestination: (value: Destination) => void; previewMove: (x: number, y: number, destination: Destination) => void;
-  rotate: (direction: 'cw' | 'ccw') => void; remove: () => void; select: (id: string) => void;
+  rotate: (direction: 'cw' | 'ccw') => void; remove: () => void; select?: (id: string) => void;
   systemRole: SystemRole | null; styleDrawerOpen: boolean; onToggleStyleDrawer: () => void
 }) {
   const [x, setX] = useState(String(item.x)), [y, setY] = useState(String(item.y))
@@ -253,7 +256,7 @@ function SelectedPanel({ item, document, fixtures, close, destination, setDestin
         <span> · Y{gridBottom}–{gridBottom + spec.gridHeight - 1}{height > 0 ? `（离地 ${Number(height.toPrecision(4))}）` : ''}</span>
       </p>
 
-      {support && (
+      {support && select && (
         <button type="button" className="spatial-secondary-btn" onClick={() => select(support.id)}>选择承托物</button>
       )}
 
@@ -336,6 +339,7 @@ function SelectedPanel({ item, document, fixtures, close, destination, setDestin
 export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { fixtureMap: Map<number, Fixture>; selectionDetailsHidden?: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null), rendererRef = useRef<SpatialRenderer | null>(null), gestureRef = useRef<Gesture | null>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>()), navigating = useRef(false)
+  const orbitPress = useRef<'keyboard' | number | null>(null)
   const pendingRef = useRef<Pending | null>(null), pendingSelectionRef = useRef<{ id: string | null; hit: SpatialHit } | null>(null), overlapCell = useRef<{ x: number; y: number } | null>(null)
   const lastHoverHitRef = useRef<SpatialHit | null>(null)
   const catalogDragBaseRef = useRef<SceneDocument | null>(null)
@@ -346,8 +350,15 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
   const [moveChoice, setMoveChoice] = useState<{ id: string; destination: Destination } | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(true), [styleDrawerOpen, setStyleDrawerOpen] = useState(true), [helpOpen, setHelpOpen] = useState(false), [overlapsOpen, setOverlapsOpen] = useState(false)
   const [viewMenuOpen, setViewMenuOpen] = useState(false)
+  const [layersOpen, setLayersOpen] = useState(false)
+  const [layerChoice, setLayerChoice] = useState<LayerView>(ALL_LAYERS)
   const [assetError, setAssetError] = useState<string | null>(null)
   const placedItems = useEditorStore((s) => s.placedItems), placedEdges = useEditorStore((s) => s.placedEdges)
+  const layers = useMemo(() => buildLayers(placedItems, placedEdges), [placedItems, placedEdges])
+  const layerView = useMemo(() => activeLayerView(layers, layerChoice), [layers, layerChoice])
+  const hiddenIds = useMemo(() => hiddenLayerIds(layers, layerView), [layers, layerView])
+  const visibleOverlaps = (scene: SceneDocument, x: number, y: number) =>
+    overlappingItems(scene, x, y).filter((item) => !hiddenIds.has(item.id))
   const gridSize = useEditorStore((s) => s.gridSize), areaLevel = useEditorStore((s) => s.areaLevel)
   const selectedId = useEditorStore((s) => s.selectedItemId), error = useEditorStore((s) => s.sceneError)
   const activeId = useEditorStore((s) => s.activeFixtureId), previewRotation = useEditorStore((s) => s.previewRotation), toolMode = useEditorStore((s) => s.toolMode)
@@ -405,12 +416,37 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
     cancel(); const state = useEditorStore.getState(), id = state.selectedItemId
     if (id) { if (state.placedEdges[id]) state.removeEdge(id); else state.removeItem(id) }
   }
-  const orbit = (angleOrDirection: number | 'left' | 'right') => {
+  const orbit = (angleOrDirection: number | 'left' | 'right', source?: 'keyboard' | number) => {
     if (camera?.view !== 'angled' || navigating.current || gestureRef.current || pendingSelectionRef.current) return
     if (pendingRef.current?.kind === 'hover') cancel()
-    if (typeof angleOrDirection === 'number') rendererRef.current?.setAzimuth(normalizeCameraAzimuth(angleOrDirection))
-    else rendererRef.current?.stepAzimuth(angleOrDirection === 'left' ? -15 : 15)
+    orbitPress.current = source ?? null
+    if (typeof angleOrDirection === 'number') return rendererRef.current?.setAzimuth(normalizeCameraAzimuth(angleOrDirection))
+    const delta = angleOrDirection === 'left' ? -15 : 15
+    if (source === undefined) rendererRef.current?.stepAzimuth(delta)
+    else rendererRef.current?.stepAzimuth(delta, true)
   }
+  const interruptOrbit = () => {
+    orbitPress.current = null
+    rendererRef.current?.stopOrbit()
+  }
+  const releaseOrbit = (source: 'keyboard' | number, cancelled = false) => {
+    if (orbitPress.current !== source) return
+    if (cancelled) return interruptOrbit()
+    orbitPress.current = null
+    rendererRef.current?.releaseOrbit()
+  }
+  const orbitButtonProps = (direction: 'left' | 'right') => ({
+    onPointerDown: (event: ReactPointerEvent) => {
+      if (event.button !== 0 || event.isPrimary === false) return
+      event.currentTarget.setPointerCapture(event.pointerId)
+      orbit(direction, event.pointerId)
+    },
+    onPointerUp: (event: ReactPointerEvent) => releaseOrbit(event.pointerId),
+    onPointerCancel: (event: ReactPointerEvent) => releaseOrbit(event.pointerId, true),
+    onLostPointerCapture: (event: ReactPointerEvent) => releaseOrbit(event.pointerId, true),
+    // 指针已在按下时启动。键盘和辅助技术的点击仍单步旋转。
+    onClick: (event: React.MouseEvent) => { if (event.detail === 0) orbit(direction) },
+  })
   const startOrbit = (event: ReactPointerEvent) => {
     if (event.button !== 0 || camera?.view !== 'angled' || navigating.current || gestureRef.current) return
     if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId)
@@ -426,13 +462,19 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
     if (drag?.kind === 'orbit' && drag.pointerId === event.pointerId) gestureRef.current = null
   }
   useKeyboard({ containerRef: hostRef, fixtureMap, onCancel: cancel, onRotate: rotate, onDelete: removeSelected,
-    onOrbit: camera?.view === 'angled' ? orbit : undefined,
+    onOrbit: camera?.view === 'angled' ? (direction) => orbit(direction, 'keyboard') : undefined,
+    onOrbitEnd: (cancelled) => releaseOrbit('keyboard', cancelled),
+    onPan: (dx, dy) => {
+      if (navigating.current || gestureRef.current || pendingSelectionRef.current) return
+      if (pendingRef.current?.kind === 'hover') cancel()
+      rendererRef.current?.pan(dx, dy)
+    },
     onNudge: (id, x, y) => { cancel(); useEditorStore.getState().moveItem(id, x, y, ...moveArgs(moveDestination)) },
     onCycleSelection: () => {
       const state = useEditorStore.getState(), item = state.selectedItemId ? state.placedItems[state.selectedItemId] : null
       const cell = overlapCell.current, document = sceneDocument()
-      let overlaps = cell ? overlappingItems(document, cell.x, cell.y) : []
-      if (item && !overlaps.some((candidate) => candidate.id === item.id)) overlaps = overlappingItems(document, item.x, item.y)
+      let overlaps = cell ? visibleOverlaps(document, cell.x, cell.y) : []
+      if (item && !overlaps.some((candidate) => candidate.id === item.id)) overlaps = visibleOverlaps(document, item.x, item.y)
       const next = overlaps[(overlaps.findIndex((candidate) => candidate.id === state.selectedItemId) + 1) % overlaps.length]
       if (next) select(next.id)
     },
@@ -448,6 +490,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
       }
     })
     const blur = () => {
+      if (orbitPress.current !== null) interruptOrbit()
       endCatalogDrag(false)
       gestureRef.current = null; pendingSelectionRef.current = null; pendingRef.current = null; setPending(null); rendererRef.current?.showScenePreview(null); pointers.current.clear(); navigating.current = false
     }
@@ -456,6 +499,10 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
     return () => { unsubscribe(); unsubscribeDrag(); window.removeEventListener('blur', blur); rendererRef.current?.dispose(); rendererRef.current = null }
   }, [])
   useEffect(() => { rendererRef.current?.sync({ placedItems, placedEdges, gridSize, areaLevel }, fixtureMap, selectedId) }, [placedItems, placedEdges, gridSize, areaLevel, fixtureMap, selectedId, retries])
+  useEffect(() => { rendererRef.current?.setHiddenIds(hiddenIds) }, [hiddenIds])
+  useEffect(() => {
+    if (selectedId && hiddenIds.has(selectedId)) useEditorStore.getState().setSelectedItem(null)
+  }, [hiddenIds, selectedId])
   useEffect(() => {
     if (!import.meta.env.DEV || import.meta.env.MODE !== 'planner') return
     const renderer = rendererRef.current
@@ -493,6 +540,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
       return
     }
     if (event.type === 'start') {
+      interruptOrbit()
       cancel()
       catalogDragBaseRef.current = sceneDocument()
     }
@@ -588,7 +636,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
   const selectedSize = selected ? getEffectiveSize(getSpatialSpec(selected.fixtureId).gridSize, selected.rotation) : null
   const rememberedCoversSelection = selected && remembered && selectedSize && remembered.x >= selected.x && remembered.x < selected.x + selectedSize[0] && remembered.y >= selected.y && remembered.y < selected.y + selectedSize[1]
   const overlapPoint = selected && !rememberedCoversSelection ? selected : remembered ?? selected
-  const overlaps = overlapPoint ? overlappingItems(document, overlapPoint.x, overlapPoint.y) : []
+  const overlaps = overlapPoint ? visibleOverlaps(document, overlapPoint.x, overlapPoint.y) : []
   const heights = deriveElevations(placedItems)
   const previewItem = pending?.plan.rootId ? pending.plan.document.placedItems[pending.plan.rootId] : undefined
   const previewSupport = previewItem?.supportId ? pending?.plan.document.placedItems[previewItem.supportId] : null
@@ -614,12 +662,13 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
         data-camera-target={camera?.target.join(',')}
         data-camera-azimuth={camera?.azimuthDegrees?.toFixed(2)}
         data-view={camera?.view}
+        data-tool={toolMode}
         onContextMenu={(event) => event.preventDefault()}
         onWheel={(event) => rendererRef.current?.zoomAt(event.deltaY > 0 ? 1 / 1.1 : 1.1, event.clientX, event.clientY)}
         onPointerDown={(event) => {
           const renderer = rendererRef.current
           if (!renderer) return
-          renderer.stopOrbit()
+          interruptOrbit()
           event.currentTarget.focus(); event.currentTarget.setPointerCapture(event.pointerId)
           if (event.pointerType === 'touch') {
             pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -627,15 +676,19 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
             if (navigating.current) return
           }
           cancel()
-          if (event.button === 1 || event.button === 2 || event.altKey) { gestureRef.current = { kind: 'pan', clientX: event.clientX, clientY: event.clientY }; return }
-          if (camera?.view === 'angled' && event.shiftKey) return startOrbit(event)
-          const state = useEditorStore.getState(), hit = renderer.hit(event.clientX, event.clientY, state.toolMode === 'brush' ? 0 : undefined)
+          if (event.button === 0 && !event.altKey && camera?.view === 'angled' && event.shiftKey) return startOrbit(event)
+          const state = useEditorStore.getState()
+          if (state.toolMode === 'pan' || event.button === 1 || event.button === 2 || event.altKey) {
+            gestureRef.current = { kind: 'pan', clientX: event.clientX, clientY: event.clientY }
+            return
+          }
+          const hit = renderer.hit(event.clientX, event.clientY, state.toolMode === 'brush' ? 0 : undefined)
           if (!hit) return
           if (event.pointerType === 'touch' && camera?.view === 'angled' && state.toolMode === 'select' && !hit.id &&
             !isInBounds(hit.x, hit.y, 1, 1, gridSize.width, gridSize.depth)) return startOrbit(event)
           const base = sceneDocument(), common = { base, last: hit, fixtureId: state.activeFixtureId, rotation: state.previewRotation, destination: placementDestination, overwrite: state.overwriteEnabled }
           if (state.toolMode === 'select') {
-            const id = hit.id ?? overlappingItems(base, hit.x, hit.y)[0]?.id ?? null
+            const id = hit.id ?? visibleOverlaps(base, hit.x, hit.y)[0]?.id ?? null
             pendingSelectionRef.current = { id, hit }
             const item = id ? state.placedItems[id] : null
             if (item) {
@@ -677,6 +730,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           const gesture = gestureRef.current
           if (gesture?.kind === 'orbit') return dragOrbit(event)
           if (gesture?.kind === 'pan') { renderer.pan(event.clientX - gesture.clientX, event.clientY - gesture.clientY); gesture.clientX = event.clientX; gesture.clientY = event.clientY; return }
+          if (toolMode === 'pan') return
           const hit = renderer.hit(event.clientX, event.clientY, gesture?.kind === 'move' ? gesture.height : gesture?.kind === 'paint' || gesture?.kind === 'fence' ? 0 : undefined)
           if (!hit) return
           if (gesture) updateGesture(hit, gesture)
@@ -694,6 +748,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
               const changed = selection.id !== useEditorStore.getState().selectedItemId
               overlapCell.current = selection.hit
               useEditorStore.getState().setSelectedItem(selection.id)
+              if (selection.id) setLayersOpen(false)
               setDetailsOpen(true)
               if (changed) setStyleDrawerOpen(true)
             }
@@ -753,7 +808,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
         </div>
       )}
 
-      {(selected || selectedEdge) && detailsOpen && !selectionDetailsHidden && (
+      {(selected || selectedEdge) && detailsOpen && !selectionDetailsHidden && !layersOpen && (
         <div className="spatial-inspector-dock">
           {selected && selectedSystemRole !== null && styleDrawerOpen && (
             <SystemStyleDrawer
@@ -780,7 +835,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
                 previewMove={(x, y, destination) => { cancel(); const base = sceneDocument(); present(planCommand(base, { type: 'move', id: selected.id, x, y, ...destinationFields(destination, true) }), base, 'form') }}
                 rotate={(direction) => { cancel(); useEditorStore.getState().rotateItem(selected.id, direction) }}
                 remove={removeSelected}
-                select={select}
+                select={selected.supportId && hiddenIds.has(selected.supportId) ? undefined : select}
                 systemRole={selectedSystemRole}
                 styleDrawerOpen={styleDrawerOpen}
                 onToggleStyleDrawer={() => setStyleDrawerOpen((open) => !open)}
@@ -827,6 +882,13 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
 
       {/* Bottom-Right Floating View & Camera Dock */}
       <div className="spatial-view-dock" data-view-dock aria-label="视图控制">
+        {layersOpen && (
+          <LayerPanel
+            layers={layers} view={layerView} fixtures={fixtureMap} thumbnail={getThumbSrc}
+            onChange={(view) => { cancel(); setLayerChoice(view) }}
+            close={() => setLayersOpen(false)}
+          />
+        )}
         {viewMenuOpen && (
           <div className="spatial-view-popover" role="region" aria-label="视图与镜头设置">
             <label className="spatial-ground-appearance">
@@ -898,9 +960,11 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
 
         {camera?.view === 'angled' && (
           <div className="spatial-dock-pill spatial-orbit-dock" role="group" aria-label="旋转镜头">
-            <button type="button" className="spatial-dock-icon" aria-label="向左环绕" aria-keyshortcuts="Q" title="向左环绕 15°（Q）" onClick={() => orbit('left')}>
-              <ChevronLeft size={16} strokeWidth={2.4} />
-            </button>
+            <ToolTooltip label="向左环绕 15°" shortcut="Q">
+              <button type="button" className="spatial-dock-icon" aria-label="向左环绕" aria-keyshortcuts="Q" {...orbitButtonProps('left')}>
+                <ChevronLeft size={16} strokeWidth={2.4} />
+              </button>
+            </ToolTooltip>
             <span
               className="spatial-orbit-dial"
               role="slider"
@@ -911,7 +975,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
               aria-valuenow={angle}
               aria-valuetext={`${angle}°`}
               title="左右拖动旋转镜头 · 双击回到正面"
-              onPointerDown={(event) => { rendererRef.current?.stopOrbit(); startOrbit(event) }}
+              onPointerDown={(event) => { interruptOrbit(); startOrbit(event) }}
               onPointerMove={dragOrbit}
               onPointerUp={endOrbit}
               onPointerCancel={endOrbit}
@@ -939,9 +1003,11 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
               </svg>
               <span>{angle}°</span>
             </span>
-            <button type="button" className="spatial-dock-icon" aria-label="向右环绕" aria-keyshortcuts="E" title="向右环绕 15°（E）" onClick={() => orbit('right')}>
-              <ChevronRight size={16} strokeWidth={2.4} />
-            </button>
+            <ToolTooltip label="向右环绕 15°" shortcut="E">
+              <button type="button" className="spatial-dock-icon" aria-label="向右环绕" aria-keyshortcuts="E" {...orbitButtonProps('right')}>
+                <ChevronRight size={16} strokeWidth={2.4} />
+              </button>
+            </ToolTooltip>
           </div>
         )}
 
@@ -956,12 +1022,23 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           <span className="spatial-dock-divider" aria-hidden="true" />
           <button
             type="button"
+            className="spatial-layer-button"
+            aria-label="图层"
+            aria-expanded={layersOpen}
+            aria-pressed={layersOpen || hiddenIds.size > 0}
+            title={hiddenIds.size ? `图层 · 已隐藏 ${hiddenIds.size} 件` : '图层与逐层搭建'}
+            onClick={() => { setViewMenuOpen(false); setHelpOpen(false); setLayersOpen(!layersOpen) }}
+          >
+            <Layers size={16} /><span>图层</span>
+          </button>
+          <button
+            type="button"
             className="spatial-dock-icon"
             aria-label="视图设置"
             aria-expanded={viewMenuOpen}
             aria-pressed={viewMenuOpen}
             title="水平视角、地面外观、透明块与聚焦"
-            onClick={() => { setHelpOpen(false); setViewMenuOpen((open) => !open) }}
+            onClick={() => { setLayersOpen(false); setHelpOpen(false); setViewMenuOpen((open) => !open) }}
           >
             <SlidersHorizontal size={15} />
           </button>
@@ -970,9 +1047,9 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
               type="button"
               className="spatial-dock-icon"
               aria-label="详情"
-              aria-pressed={detailsOpen}
+              aria-pressed={detailsOpen && !layersOpen}
               title="切换选中详情"
-              onClick={() => setDetailsOpen(!detailsOpen)}
+              onClick={() => { setLayersOpen(false); setDetailsOpen(layersOpen || !detailsOpen) }}
             >
               <Info size={15} />
             </button>
@@ -984,7 +1061,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
             aria-expanded={helpOpen}
             aria-pressed={helpOpen}
             title="操作帮助"
-            onClick={() => { setViewMenuOpen(false); setHelpOpen(!helpOpen) }}
+            onClick={() => { setLayersOpen(false); setViewMenuOpen(false); setHelpOpen(!helpOpen) }}
           >
             <HelpCircle size={15} />
           </button>
@@ -999,8 +1076,10 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           </header>
           <p>选择物品后拖动；放置模式点击空位，可连续放置。悬停左侧目录家具并按 1–9 可快速分配到下方快捷栏。</p>
           <p>画刷、围栏转角、擦除和拖动在松开时一起保存；无效操作全部拒绝。Esc、取消、换工具、第二根手指和失去焦点都会取消当前预览，不改变设计或撤销记录。</p>
+          <p>按住 W / A / S / D 平移镜头。按 H 切换到手形工具，在家具上拖动也只平移画布。按 V 或 Esc 返回选择模式。</p>
           <p>选择模式下，鼠标左键拖动空地或蓝色背景可平移画面，拖动物品可移动物品。</p>
-          <p>斜视下，按住 Shift 拖动鼠标左键、横拖工具栏的角度或按 Q / E 旋转镜头。双击角度回到正面。触屏上，选择模式下可单指横拖蓝色背景旋转镜头。</p>
+          <p>斜视下，轻按 Q / E 或点击角度两侧的按钮可向左 / 右旋转 15°。按住可连续旋转，松开即停。</p>
+          <p>按住 Shift 拖动鼠标左键或横拖角度也可旋转镜头。双击角度回到正面。触屏上，选择模式下可单指横拖蓝色背景旋转镜头。</p>
           <p>在“视图设置”中选择“全场”，旋转时可保持整个场地可见。</p>
           <p>手机单指编辑，双指平移和缩放。滚轮缩放，右键 / Alt 拖动平移。R 旋转，方向键微调，画布内 Tab 或“同位置物品”切换重叠物品，Ctrl / ⌘ Z 撤销。</p>
           <p>场地占地、承托格、叠放高度和 15 格高度上限按 7.1.1 数据校验。聚焦设计忽略系统物品；聚焦选中包含承托物品。</p>

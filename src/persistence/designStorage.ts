@@ -40,7 +40,7 @@ interface StorageLike {
 }
 
 type ValidationResult =
-  | { valid: true; state: PersistedEditorState }
+  | { valid: true; state: PersistedEditorState; warning?: string }
   | { valid: false; reason: string }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -119,18 +119,19 @@ function validatePersistedEditorState(value: unknown): ValidationResult {
       depth: value.gridSize.depth as number,
     },
   }
-  const validation = validateSpatialScene(scene)
-  if (!validation.valid) {
-    const issue = validation.errors[0]
+  // 旧版允许住宅下铺路。保留原件供用户移开住宅或逐块拆除铺装。
+  const { errors } = validateSpatialScene(scene)
+  const issue = errors.find((error) => error.code !== 'house-underlay-overlap')
+  if (issue) {
     return {
       valid: false,
-      reason: `保存的设计不符合 7.1.1 空间规则：${issue ? spatialErrorMessage(issue) : '无法识别空间错误。'}`,
+      reason: `保存的设计不符合 7.1.1 空间规则：${spatialErrorMessage(issue)}`,
     }
   }
 
   // Merge only known, validated fields. Persisted data cannot replace store actions or transients.
   const state = Object.fromEntries(PERSISTED_FIELDS.map((field) => [field, value[field]])) as PersistedEditorState
-  return { valid: true, state }
+  return { valid: true, state, warning: errors.length ? spatialErrorMessage(errors[0]) : undefined }
 }
 
 export function migratePersistedEditorState(persistedState: unknown, fromVersion: number): Record<string, unknown> {

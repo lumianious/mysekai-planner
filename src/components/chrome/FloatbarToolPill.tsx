@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import {
   MousePointer2,
+  Hand,
   Eraser,
   Replace,
   Undo2,
@@ -8,7 +9,7 @@ import {
   RotateCw,
   RotateCcw,
 } from 'lucide-react'
-import * as Tooltip from '@radix-ui/react-tooltip'
+import { ToolTooltip } from './ToolTooltip'
 import { useEditorStore, undoWithFlash, redoWithFlash } from '../../stores/editorStore'
 import { PINNED_FIXTURES } from '../../data/fixtures'
 import type { ToolMode } from '../../types/editor'
@@ -39,30 +40,20 @@ interface ToolbarButtonProps {
 }
 
 function ToolbarButton({ label, shortcut, hint, active = false, danger = false, disabled = false, onClick, children }: ToolbarButtonProps) {
-  const title = hint ?? (shortcut ? `${label}（${shortcut}）` : label)
   const activeClass = active ? (danger ? ' is-active-danger' : ' is-active') : ''
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>
-        <button
-          type="button"
-          className={`workspace-tool-button${activeClass}`}
-          aria-label={hint ? `${label}：${hint}` : label}
-          aria-pressed={active}
-          title={title}
-          disabled={disabled}
-          onClick={onClick}
-        >
-          {children}
-        </button>
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content className="workspace-tool-tooltip" sideOffset={8}>
-          {title}
-          <Tooltip.Arrow className="fill-white" />
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+    <ToolTooltip label={hint ?? label} shortcut={hint ? undefined : shortcut}>
+      <button
+        type="button"
+        className={`workspace-tool-button${activeClass}`}
+        aria-label={hint ? `${label}：${hint}` : label}
+        aria-pressed={active}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {children}
+      </button>
+    </ToolTooltip>
   )
 }
 
@@ -99,6 +90,7 @@ export function FloatbarToolPill() {
 
   const tools: { mode: ToolMode; label: string; shortcut: string; icon: typeof MousePointer2 }[] = [
     { mode: 'select', label: '选择', shortcut: 'V', icon: MousePointer2 },
+    { mode: 'pan', label: '平移画布', shortcut: 'H', icon: Hand },
     { mode: 'remove', label: '擦除', shortcut: 'X', icon: Eraser },
   ]
 

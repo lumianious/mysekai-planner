@@ -35,9 +35,7 @@ export function CatalogSearch({ value, onChange }: CatalogSearchProps) {
           border: '1px solid rgba(55, 84, 130, 0.14)',
           borderRadius: 14,
           padding: '0 32px 0 32px',
-          fontFamily: "'Nunito', 'M PLUS Rounded 1c', system-ui, sans-serif",
-          fontWeight: 700,
-          fontSize: 12,
+          fontSize: 13,
           color: '#1f3556',
         }}
       />

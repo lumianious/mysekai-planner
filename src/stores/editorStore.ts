@@ -352,7 +352,7 @@ export const useEditorStore = create<EditorState>()(
         set((state) => ({
           toolMode: mode,
           selectedItemId: null,
-          activeFixtureId: mode === 'select' || mode === 'remove' ? null : state.activeFixtureId,
+          activeFixtureId: mode === 'stamp' || mode === 'brush' ? state.activeFixtureId : null,
         })),
 
       setAreaLevel: (level: AreaLevel) =>
@@ -515,6 +515,7 @@ export const useEditorStore = create<EditorState>()(
         return {
           ...currentState,
           ...persisted,
+          sceneError: validation.warning ?? null,
           isEditorReady: hasDesign || Boolean(persisted.isEditorReady),
         }
       },

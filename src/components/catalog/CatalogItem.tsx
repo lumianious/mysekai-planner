@@ -100,7 +100,7 @@ export function CatalogItem({
                 />
               ) : (
                 <span className="workspace-catalog-thumbnail-fallback" style={{ backgroundColor: fallbackColor }}>
-                  <span>{fixture.name}</span>
+                  <span lang="ja">{fixture.name}</span>
                 </span>
               )}
 
@@ -123,7 +123,7 @@ export function CatalogItem({
             </span>
 
             {!compact && (
-              <span className="workspace-catalog-name" title={fixture.name}>{fixture.name}</span>
+              <span className="workspace-catalog-name" lang="ja" title={fixture.name}>{fixture.name}</span>
             )}
           </button>
         </Tooltip.Trigger>
@@ -141,7 +141,7 @@ export function CatalogItem({
 
         <Tooltip.Portal>
           <Tooltip.Content className="workspace-catalog-tooltip" sideOffset={8} side="right">
-            <strong>{fixture.name}</strong>
+            <strong lang="ja">{fixture.name}</strong>
             <span>{fixture.gridSize.width}×{fixture.gridSize.depth} 格</span>
             {breadcrumbMainGenreName && <span>分类：{breadcrumbMainGenreName}</span>}
             <span>{appearance.label}</span>

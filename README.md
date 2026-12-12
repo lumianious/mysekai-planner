@@ -112,12 +112,16 @@ gestures commit on release as one undo unit; Escape, tool changes, lost focus or
 pointer cancellation abandon the preview without changing the scene or redo.
 Use the inspector coordinates or drag to move, R / Shift+R to rotate, and
 Ctrl+Z / Ctrl+Shift+Z for undo / redo. Right-button or Alt-drag pans the camera.
+Hold **W/A/S/D** to pan up, left, down or right in either view without changing
+tools. Choose the hand (**平移画布**, **H**) to drag anywhere, even over furniture,
+without editing the layout. **V** or **Esc** returns to Select.
 In **斜视**, drag the angle beside the view buttons to orbit at fixed pitch.
-Double-click the angle to face front. Press **Q** or **E** or use the chevrons
-to turn 15° at a time. **Shift + left-drag** rotates the camera anywhere on the
+Double-click the angle to face front. Tap **Q** or **E** or either onscreen
+chevron to turn 15°. Hold to rotate smoothly and release to stop.
+**Shift + left-drag** rotates the camera anywhere on the
 canvas, including over furniture. In selection mode, left-drag empty ground or
-the blue background to pan. On a touchscreen, drag the blue background with
-one finger to orbit. **视图设置 → 水平视角**
+the blue background to pan. On a touchscreen in selection mode, drag the blue
+background with one finger to orbit. **视图设置 → 水平视角**
 keeps the precise slider, **正面** and **恢复默认** presets.
 **俯视** stays north-up. **全场** keeps the field in view through turns and
 resizes until you pan or zoom. View controls also offer pointer-anchored zoom,
@@ -131,10 +135,21 @@ Under **地面外观**, **晴天草地** is the default and **简洁** uses neut
 is remembered separately from the design and does not change blueprints or undo
 history. Grass loads on demand; grid lines, roads and rugs remain above it.
 
+Open **图层** in the view dock to hide the house, gate, paving, fences or a
+particular furniture height. **逐层搭建** starts at the lowest occupied layer
+and keeps earlier work visible. Use **只看本层** to isolate a step or select a
+row in its quantity list to show just that fixture on the current layer.
+**全部显示** restores all layers. These filters leave saves, costs and undo
+history unchanged. Hidden items still occupy their space.
+
+Keep the entire house footprint clear of roads, rugs and color tiles. Paving
+may meet the house at its edge. Older local saves with this overlap open with
+a warning so you can move the house or remove paving one piece at a time.
+
 The authoritative scene is the store's item/edge records, area level and grid
 size; elevations derive from stable support IDs. Saves migrate legacy flat
 items to ground after validation. Failed writes show a failure state while the
-current design remains exportable. Malformed, newer or spatially invalid saves
+current design remains exportable. Malformed, newer or otherwise spatially invalid saves
 are protected from automatic replacement; recovery offers the original download
 and a verified backup before an explicit replacement. Spatial blueprint v2 preserves instance IDs and support links;
 v1 import remains available. Imports violating current bounds, support, collision

@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import * as Tooltip from '@radix-ui/react-tooltip'
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SpatialCanvas } from './SpatialCanvas'
+import { FloatbarToolPill } from '../chrome/FloatbarToolPill'
 import { commitSceneDocument, useEditorStore } from '../../stores/editorStore'
 import { PINNED_FIXTURES } from '../../data/fixtures'
 import { DESIGN_STORAGE_KEY } from '../../persistence/storageKey'
@@ -11,8 +13,8 @@ import type { PlacedEdge, PlacedItem, SceneDocument } from '../../types/editor'
 
 const renderer = vi.hoisted(() => ({
   hit: vi.fn(), sync: vi.fn(), pan: vi.fn(), zoomAt: vi.fn(), frame: vi.fn(),
-  stepAzimuth: vi.fn(), stopOrbit: vi.fn(),
-  setView: vi.fn(), setAzimuth: vi.fn(), setSupportsVisible: vi.fn(), setGroundStyle: vi.fn().mockResolvedValue(true), showScenePreview: vi.fn(), dispose: vi.fn(),
+  stepAzimuth: vi.fn(), releaseOrbit: vi.fn(), stopOrbit: vi.fn(),
+  setView: vi.fn(), setAzimuth: vi.fn(), setSupportsVisible: vi.fn(), setHiddenIds: vi.fn(), setGroundStyle: vi.fn().mockResolvedValue(true), showScenePreview: vi.fn(), dispose: vi.fn(),
   cameraChange: null as ((state: { target: [number, number, number]; view: 'top' | 'angled'; pixelsPerCell: number; zoomPercent: number; azimuthDegrees: number }) => void) | null,
 }))
 vi.mock('../../spatial/renderer', () => ({ SpatialRenderer: class {
@@ -53,7 +55,10 @@ beforeEach(() => {
   useEditorStore.temporal.getState().clear()
   renderer.hit.mockReturnValue({ x: 10, y: 10, id: null })
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 describe('Phase 2A touch navigation', () => {
   it('places on single-finger release, never on touch-down', () => {
@@ -125,12 +130,142 @@ describe('Phase 2A touch navigation', () => {
   })
 })
 
+describe('Build layers', () => {
+  function openLayers() {
+    const item = (id: string, fixtureId: number, x: number, supportId?: string): PlacedItem => ({
+      id, fixtureId, x, y: 10, layer: 'ground', rotation: 0, isSystem: false, supportId,
+    })
+    setScene({
+      house: { ...item('house', 1016, 50), isSystem: true },
+      gate: { ...item('gate', 900002, 80), isSystem: true },
+      path: item('path', 741, 10),
+      lamp: item('lamp', 15, 10, 'table'),
+      table: item('table', 7, 10),
+      chair: item('chair', 178, 20),
+      chair2: item('chair2', 178, 26),
+    }, { fence: { id: 'fence', fixtureId: 117, x: 4, y: 1, orientation: 'h' } })
+    render(<SpatialCanvas fixtureMap={fixtureMap} />, { wrapper: Tooltip.Provider })
+    fireEvent.click(screen.getByRole('button', { name: '图层' }))
+  }
+  function hidden() {
+    return renderer.setHiddenIds.mock.lastCall?.[0] as ReadonlySet<string>
+  }
+
+  it('hides structures independently, clears hidden selections and keeps the filter after closing', () => {
+    openLayers()
+    act(() => useEditorStore.getState().setSelectedItem('house'))
+    fireEvent.click(screen.getByRole('button', { name: '隐藏住宅' }))
+    expect(useEditorStore.getState().selectedItemId).toBeNull()
+    expect(hidden()).toEqual(new Set(['house']))
+    fireEvent.click(screen.getByRole('button', { name: '隐藏大门' }))
+    fireEvent.click(screen.getByRole('button', { name: '显示住宅' }))
+    fireEvent.click(screen.getByRole('button', { name: '关闭图层' }))
+    expect(hidden()).toEqual(new Set(['gate']))
+    expect(screen.queryByLabelText('图层面板')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '图层' })).toHaveAttribute('aria-pressed', 'true')
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+  })
+
+  it('never selects a hidden layer by footprint, overlap menu, Tab or parent shortcut', () => {
+    openLayers()
+    fireEvent.click(screen.getByRole('button', { name: '隐藏落地家具' }))
+    fireEvent.click(screen.getByRole('button', { name: '隐藏地面铺装' }))
+    const stage = screen.getByLabelText('规划画布')
+    pointer(stage, 'pointerdown', 1)
+    pointer(stage, 'pointerup', 1)
+    expect(useEditorStore.getState().selectedItemId).toBe('lamp')
+    expect(screen.queryByRole('button', { name: '选择承托物' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/同位置物品/)).not.toBeInTheDocument()
+    fireEvent.keyDown(stage, { key: 'Tab' })
+    expect(useEditorStore.getState().selectedItemId).toBe('lamp')
+    fireEvent.click(screen.getByRole('button', { name: '图层' }))
+    fireEvent.click(screen.getByRole('button', { name: /隐藏叠放家具/ }))
+    pointer(stage, 'pointerdown', 2)
+    pointer(stage, 'pointerup', 2)
+    expect(useEditorStore.getState().selectedItemId).toBeNull()
+  })
+
+  it('builds up from paving to fences, furniture and occupied heights, with a per-layer list', () => {
+    openLayers()
+    const before = sceneDocument()
+    fireEvent.click(screen.getByRole('button', { name: '逐层搭建' }))
+    expect(hidden()).toEqual(new Set(['house', 'gate', 'fence', 'table', 'lamp', 'chair', 'chair2']))
+    expect(screen.getByText('白砂の道')).toBeInTheDocument()
+    const next = screen.getByRole('button', { name: '下一层' })
+    fireEvent.click(next)
+    expect(hidden()).not.toContain('fence')
+    expect(hidden()).toContain('table')
+    fireEvent.click(next)
+    expect(hidden()).toEqual(new Set(['house', 'gate', 'lamp']))
+    expect(screen.getByText('×2')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /きらめく流星のテーブル/ }))
+    expect(hidden()).toEqual(new Set(['house', 'gate', 'lamp', 'chair', 'chair2']))
+    fireEvent.click(next)
+    expect(next).toBeDisabled()
+    expect(screen.getByText(/叠放家具.*Y2/)).toBeInTheDocument()
+    expect(hidden()).toEqual(new Set(['house', 'gate']))
+    fireEvent.click(screen.getByLabelText('只看本层'))
+    expect(hidden()).toEqual(new Set(['house', 'gate', 'path', 'fence', 'table', 'chair', 'chair2']))
+    fireEvent.click(screen.getByRole('button', { name: '上一层' }))
+    expect(hidden()).toEqual(new Set(['house', 'gate', 'path', 'fence', 'lamp']))
+    fireEvent.click(screen.getByRole('button', { name: '全部显示' }))
+    expect(hidden().size).toBe(0)
+    expect(sceneDocument()).toEqual(before)
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+  })
+})
+
 describe('Phase 2A camera controls', () => {
+  it.each(['mouse', 'touch'])('pans over furniture with the hand tool and returns to Select for editing (%s)', (pointerType) => {
+    setScene({ table: { id: 'table', fixtureId: 7, x: 10, y: 10, rotation: 0, layer: 'furniture', isSystem: false } })
+    useEditorStore.getState().setActiveFixture(7, fixtureMap.get(7))
+    render(<Tooltip.Provider><SpatialCanvas fixtureMap={fixtureMap} /><FloatbarToolPill /></Tooltip.Provider>)
+    const stage = screen.getByLabelText('规划画布')
+    const hand = screen.getByRole('button', { name: '平移画布' })
+    fireEvent.click(hand)
+    expect(hand).toHaveAttribute('aria-pressed', 'true')
+    expect(useEditorStore.getState().activeFixtureId).toBeNull()
+    renderer.hit.mockReturnValue({ x: 10, y: 10, id: 'table' })
+    pointer(stage, 'pointerdown', 1, 40, 40, pointerType)
+    pointer(stage, 'pointermove', 1, 120, 65, pointerType)
+    pointer(stage, 'pointerup', 1, 120, 65, pointerType)
+    expect(renderer.pan).toHaveBeenCalledWith(80, 25)
+    expect(renderer.hit).not.toHaveBeenCalled()
+    expect(useEditorStore.getState().selectedItemId).toBeNull()
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+    fireEvent.keyDown(window, { key: 'v' })
+    pointer(stage, 'pointerdown', 2, 40, 40, pointerType)
+    pointer(stage, 'pointerup', 2, 40, 40, pointerType)
+    expect(useEditorStore.getState().selectedItemId).toBe('table')
+  })
+
+  it('uses WASD to pan without nudging a selected item or interrupting an active drag', () => {
+    setScene({ table: { id: 'table', fixtureId: 7, x: 10, y: 10, rotation: 0, layer: 'furniture', isSystem: false } }, {}, 'table')
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    const stage = screen.getByLabelText('规划画布')
+    const before = useEditorStore.getState().placedItems
+    fireEvent.keyDown(stage, { key: 'd' })
+    fireEvent.keyUp(stage, { key: 'd' })
+    expect(renderer.pan).toHaveBeenCalledWith(expect.any(Number), 0)
+    expect(renderer.pan.mock.calls[0][0]).toBeLessThan(0)
+    expect(useEditorStore.getState()).toMatchObject({ toolMode: 'select', selectedItemId: 'table' })
+
+    renderer.pan.mockClear()
+    renderer.hit.mockReturnValue({ x: 10, y: 10, id: 'table' })
+    pointer(stage, 'pointerdown', 1, 40, 40, 'mouse')
+    fireEvent.keyDown(stage, { key: 'a' })
+    fireEvent.keyUp(stage, { key: 'a' })
+    expect(renderer.pan).not.toHaveBeenCalled()
+    pointer(stage, 'pointerup', 1, 40, 40, 'mouse')
+    expect(useEditorStore.getState().placedItems).toBe(before)
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+  })
+
   it.each([
     ['blue background', -2],
     ['empty field', 2],
   ] as const)('pans on a plain left drag over the %s in angled view', (_, x) => {
-    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    render(<SpatialCanvas fixtureMap={fixtureMap} />, { wrapper: Tooltip.Provider })
     const stage = screen.getByLabelText('规划画布')
     act(() => renderer.cameraChange?.({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 30 }))
     renderer.hit.mockReturnValue({ x, y: 6, id: null })
@@ -142,7 +277,7 @@ describe('Phase 2A camera controls', () => {
   })
 
   it('orbits with a finger on the background or Shift over an active stamp and leaves the field editable', () => {
-    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    render(<SpatialCanvas fixtureMap={fixtureMap} />, { wrapper: Tooltip.Provider })
     const stage = screen.getByLabelText('规划画布')
     act(() => renderer.cameraChange?.({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 0 }))
     renderer.hit.mockReturnValueOnce({ x: -2, y: 6, id: null })
@@ -162,8 +297,82 @@ describe('Phase 2A camera controls', () => {
     expect(Object.values(useEditorStore.getState().placedItems)).toHaveLength(1)
   })
 
+  it.each([['向左环绕', 'Q'], ['向右环绕', 'E']])('shows the %s shortcut on hover', async (label, key) => {
+    vi.stubGlobal('ResizeObserver', class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn() })
+    render(<Tooltip.Provider delayDuration={0}><SpatialCanvas fixtureMap={fixtureMap} /></Tooltip.Provider>)
+    act(() => renderer.cameraChange?.({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 0 }))
+    const arrow = screen.getByRole('button', { name: label })
+    pointer(arrow, 'pointermove', 1, 10, 10, 'mouse')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(`${label} 15°（${key}）`)
+    expect(arrow).not.toHaveAttribute('title')
+    expect(arrow).toHaveAttribute('aria-keyshortcuts', key)
+  })
+
+  it.each([['向左环绕', -15, 'mouse'], ['向右环绕', 15, 'touch']] as const)('holds %s from press to release without a second click step', (label, delta, pointerType) => {
+    render(<SpatialCanvas fixtureMap={fixtureMap} />, { wrapper: Tooltip.Provider })
+    act(() => renderer.cameraChange?.({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 0 }))
+    const button = screen.getByRole('button', { name: label })
+    pointer(button, 'pointerdown', 8, 10, 10, pointerType)
+    expect(renderer.stepAzimuth).toHaveBeenCalledExactlyOnceWith(delta, true)
+    expect(button.setPointerCapture).toHaveBeenCalledWith(8)
+    pointer(button, 'pointerup', 8, 240, 180, pointerType)
+    pointer(button, 'lostpointercapture', 8, 240, 180, pointerType)
+    fireEvent.click(button, { detail: 1 })
+    expect(renderer.releaseOrbit).toHaveBeenCalledOnce()
+    expect(renderer.stepAzimuth).toHaveBeenCalledOnce()
+    expect(renderer.stopOrbit).not.toHaveBeenCalled()
+
+    pointer(button, 'pointerdown', 9, 10, 10, pointerType)
+    pointer(button, 'pointercancel', 9, 10, 10, pointerType)
+    expect(renderer.stopOrbit).toHaveBeenCalledOnce()
+    expect(renderer.releaseOrbit).toHaveBeenCalledOnce()
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+  })
+
+  it('yields a held turn to a canvas drag and ignores the later key release', () => {
+    render(<SpatialCanvas fixtureMap={fixtureMap} />, { wrapper: Tooltip.Provider })
+    act(() => renderer.cameraChange?.({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 0 }))
+    const stage = screen.getByLabelText('规划画布')
+    fireEvent.keyDown(stage, { key: 'q' })
+    pointer(stage, 'pointerdown', 2, 10, 10, 'mouse')
+    expect(renderer.stopOrbit).toHaveBeenCalledOnce()
+    pointer(stage, 'pointermove', 2, 50, 30, 'mouse')
+    pointer(stage, 'pointerup', 2, 50, 30, 'mouse')
+    fireEvent.keyUp(stage, { key: 'q' })
+    expect(renderer.pan).toHaveBeenCalledWith(40, 20)
+    expect(renderer.releaseOrbit).not.toHaveBeenCalled()
+    expect(renderer.stepAzimuth).toHaveBeenCalledExactlyOnceWith(-15, true)
+  })
+
+  it('rotates with Q/E while panning and keeps keyboard arrows available for furniture', () => {
+    setScene({ table: { id: 'table', fixtureId: 7, x: 10, y: 10, rotation: 0, layer: 'furniture', isSystem: false } }, {}, 'table')
+    render(<SpatialCanvas fixtureMap={fixtureMap} />, { wrapper: Tooltip.Provider })
+    const camera = { target: [0, 0, 0] as [number, number, number], view: 'angled' as const, pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 0 }
+    act(() => renderer.cameraChange?.(camera))
+    const stage = screen.getByLabelText('规划画布')
+    fireEvent.keyDown(stage, { key: 'e' })
+    fireEvent.keyDown(stage, { key: 'w' })
+    act(() => renderer.cameraChange?.({ ...camera, azimuthDegrees: 37 }))
+    fireEvent.keyUp(stage, { key: 'w' })
+    expect(renderer.pan).toHaveBeenCalled()
+    expect(renderer.releaseOrbit).not.toHaveBeenCalled()
+    fireEvent.keyUp(stage, { key: 'e' })
+    expect(renderer.stepAzimuth).toHaveBeenCalledExactlyOnceWith(15, true)
+    expect(renderer.releaseOrbit).toHaveBeenCalledOnce()
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(0)
+    fireEvent.keyDown(stage, { key: 'ArrowLeft' })
+    expect(useEditorStore.getState().placedItems.table.x).toBe(9)
+    act(() => useEditorStore.getState().setSelectedItem(null))
+    fireEvent.keyDown(stage, { key: 'ArrowRight' })
+    expect(renderer.stepAzimuth).toHaveBeenCalledOnce()
+    fireEvent.keyDown(stage, { key: 'q' })
+    fireEvent.blur(window)
+    expect(renderer.stepAzimuth).toHaveBeenLastCalledWith(-15, true)
+    expect(renderer.stopOrbit).toHaveBeenCalled()
+  })
+
   it('turns in 15° steps and drags through north from the dock without opening settings', () => {
-    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    render(<SpatialCanvas fixtureMap={fixtureMap} />, { wrapper: Tooltip.Provider })
     const camera = { target: [0, 0, 0] as [number, number, number], view: 'angled' as const, pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 355 }
     act(() => renderer.cameraChange?.(camera))
     expect(screen.queryByRole('region', { name: '视图与镜头设置' })).toBeNull()
@@ -201,7 +410,7 @@ describe('Phase 2A camera controls', () => {
   })
 
   it('turns the angled camera by touch-friendly controls without changing design history', () => {
-    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    render(<SpatialCanvas fixtureMap={fixtureMap} />, { wrapper: Tooltip.Provider })
     const stage = screen.getByLabelText('规划画布')
     const initialCamera = { target: [0, 0, 0] as [number, number, number], view: 'angled' as const, pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: DEFAULT_CAMERA_AZIMUTH_DEGREES }
     act(() => renderer.cameraChange?.(initialCamera))

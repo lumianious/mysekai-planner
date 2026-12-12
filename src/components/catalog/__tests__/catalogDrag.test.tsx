@@ -12,10 +12,12 @@ const renderer = vi.hoisted(() => ({
   hit: vi.fn(),
   sync: vi.fn(),
   pan: vi.fn(),
+  stopOrbit: vi.fn(),
   zoomAt: vi.fn(),
   frame: vi.fn(),
   setView: vi.fn(),
   setSupportsVisible: vi.fn(),
+  setHiddenIds: vi.fn(),
   setGroundStyle: vi.fn().mockResolvedValue(true),
   showScenePreview: vi.fn(),
   dispose: vi.fn(),
@@ -100,6 +102,7 @@ describe('drag-from-catalog to ground placement', () => {
     elPointerDown(cardBtn, 1, 50, 120)
     // Cross threshold while still over catalog
     winPointer('pointermove', 1, 100, 120)
+    expect(renderer.stopOrbit).toHaveBeenCalledOnce()
     expect(document.querySelector('.workspace-drag-chip')).not.toBeNull()
     expect(useEditorStore.getState().placedItems).toEqual({})
 

@@ -1,6 +1,6 @@
 // ======== 编辑器核心类型 ========
 
-export type ToolMode = 'select' | 'stamp' | 'remove' | 'brush'
+export type ToolMode = 'select' | 'pan' | 'stamp' | 'remove' | 'brush'
 export type Rotation = 0 | 90 | 180 | 270
 export type ItemLayer = 'ground' | 'furniture'
 export type AreaLevel = 1 | 2 | 3 | 4 | 5

@@ -433,6 +433,111 @@ describe('SpatialRenderer camera integration', () => {
     expect(renderer.getCameraState().azimuthDegrees).toBe(355)
   })
 
+  it('finishes one eased orbit step when a hold is released before the first destination', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const { renderer } = createRenderer(makeHost())
+    renderer.setAzimuth(350)
+    renderer.stepAzimuth(15, true)
+    vi.advanceTimersByTime(64)
+    const beforeRelease = renderer.getCameraState().azimuthDegrees
+    const beforeReleaseTravel = (beforeRelease - 350 + 360) % 360
+    expect(beforeReleaseTravel).toBeGreaterThan(0)
+    expect(beforeReleaseTravel).toBeLessThan(15)
+
+    renderer.releaseOrbit()
+    vi.advanceTimersByTime(300)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(5)
+  })
+
+  it('continues a held orbit at steady speed and releases at the current fractional angle', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const { renderer } = createRenderer(makeHost())
+    renderer.setAzimuth(350)
+    renderer.stepAzimuth(15, true)
+    vi.advanceTimersByTime(600)
+
+    const angle = renderer.getCameraState().azimuthDegrees
+    const traveled = (angle - 350 + 360) % 360
+    expect(traveled).toBeGreaterThan(30)
+    expect(traveled).toBeLessThan(60)
+    expect(Math.abs(traveled - Math.round(traveled / 15) * 15)).toBeGreaterThan(0.1)
+    vi.advanceTimersByTime(160)
+    const continued = renderer.getCameraState().azimuthDegrees
+    expect(continued - angle).toBeCloseTo(14.4)
+    renderer.releaseOrbit()
+    vi.advanceTimersByTime(500)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(continued)
+  })
+
+  it('reverses a continuing orbit from the visible angle and stops on interruption', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const { renderer } = createRenderer(makeHost())
+    renderer.setAzimuth(350)
+    renderer.stepAzimuth(15, true)
+    vi.advanceTimersByTime(500)
+    const visible = renderer.getCameraState().azimuthDegrees
+
+    renderer.stepAzimuth(-15, true)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(visible)
+    vi.advanceTimersByTime(100)
+    expect(renderer.getCameraState().azimuthDegrees).toBeLessThan(visible)
+
+    renderer.stopOrbit()
+    const interrupted = renderer.getCameraState().azimuthDegrees
+    vi.advanceTimersByTime(500)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(interrupted)
+  })
+
+  it('allows a deliberate held orbit to continue with reduced motion enabled', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }))
+    const { renderer } = createRenderer(makeHost())
+    renderer.setAzimuth(10)
+    renderer.stepAzimuth(15, true)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(25)
+    vi.advanceTimersByTime(80)
+    expect(renderer.getCameraState().azimuthDegrees).toBe(25)
+    vi.advanceTimersByTime(420)
+
+    expect(renderer.getCameraState().azimuthDegrees).toBeGreaterThan(25)
+    renderer.releaseOrbit()
+  })
+
+  it('accumulates rapid physical orbit taps before the first animation frame', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const { renderer } = createRenderer(makeHost())
+    renderer.setAzimuth(350)
+
+    renderer.stepAzimuth(15, true)
+    renderer.releaseOrbit()
+    renderer.stepAzimuth(15, true)
+    renderer.releaseOrbit()
+    vi.advanceTimersByTime(200)
+
+    expect(renderer.getCameraState().azimuthDegrees).toBe(20)
+  })
+
+  it.each([1, 2])('reverses a held orbit immediately after %i pending right taps', (taps) => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const { renderer } = createRenderer(makeHost())
+    renderer.setAzimuth(90)
+    for (let i = 0; i < taps; i++) {
+      renderer.stepAzimuth(15, true)
+      renderer.releaseOrbit()
+    }
+    renderer.stepAzimuth(-15, true)
+    vi.advanceTimersByTime(64)
+    expect(renderer.getCameraState().azimuthDegrees).toBeLessThan(90)
+    vi.advanceTimersByTime(560)
+    renderer.releaseOrbit()
+    expect(renderer.getCameraState().azimuthDegrees).toBeLessThan(60)
+  })
+
   it('uses the selected azimuth for picking and restores the north-up angle after top view', () => {
     const host = makeHost(1024, 563)
     const { renderer } = createRenderer(host)
@@ -767,6 +872,102 @@ describe('SpatialRenderer ground appearance', () => {
 })
 
 describe('SpatialRenderer scene previews', () => {
+  it('filters placed items and fences across sync while preserving support visibility', () => {
+    const document = scene([
+      item('clear-support', 595, 10, 10),
+      item('table', 7, 14, 10),
+    ], [edge('fence', 20, 20)])
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.setSupportsVisible(false)
+    renderer.setHiddenIds(new Set(['clear-support', 'fence']))
+    renderer.sync(document, fixtures, 'clear-support')
+
+    const access = sceneAccess(renderer)
+    const clearSupport = access.items.get('clear-support')!.group
+    const table = access.items.get('table')!.group
+    expect(clearSupport.visible).toBe(false)
+    expect(table.visible).toBe(true)
+    expect(access.selection.visible).toBe(false)
+    expect(clearSupport.parent).not.toBeNull()
+
+    const updated = scene([
+      item('clear-support', 595, 10, 10),
+      item('table', 7, 14, 10),
+    ], [edge('fence', 21, 20)])
+    renderer.sync(updated, fixtures, 'clear-support')
+    const updatedFence = access.edges.children.find((child) => child.userData.instanceId === 'fence')
+    expect(access.items.get('clear-support')!.group).toBe(clearSupport)
+    expect(updatedFence?.visible).toBe(false)
+
+    renderer.setSupportsVisible(true)
+    expect(clearSupport.visible).toBe(false)
+    renderer.setHiddenIds(new Set(['fence']))
+    expect(clearSupport.visible).toBe(true)
+    expect(access.selection.visible).toBe(true)
+    expect(updatedFence?.visible).toBe(false)
+
+    renderer.setHiddenIds(new Set())
+    expect(updatedFence?.visible).toBe(true)
+  })
+
+  it('hides scene preview ghosts by ID while keeping new previews and restoring on clear', () => {
+    const base = scene([
+      item('clear-support', 595, 10, 10),
+      item('table', 7, 14, 10),
+    ], [edge('fence', 20, 20)])
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync(base, fixtures, 'clear-support')
+    renderer.setSupportsVisible(false)
+    renderer.setHiddenIds(new Set(['clear-support', 'fence']))
+
+    const proposed = scene([
+      item('clear-support', 595, 12, 10),
+      item('new-item', 7, 22, 22),
+    ])
+    renderer.showScenePreview(proposed, ['clear-support', 'new-item', 'fence'], true)
+    const access = sceneAccess(renderer)
+    expect(previewObject(renderer, 'clear-support').visible).toBe(false)
+    expect(previewObject(renderer, 'new-item').visible).toBe(true)
+    expect(access.preview.children.find((child) => child.userData.instanceId === 'fence')?.visible).toBe(false)
+
+    renderer.setHiddenIds(new Set(['clear-support', 'fence', 'new-item']))
+    expect(previewObject(renderer, 'new-item').visible).toBe(false)
+    renderer.setHiddenIds(new Set(['clear-support', 'fence']))
+    expect(previewObject(renderer, 'new-item').visible).toBe(true)
+
+    renderer.showScenePreview(null)
+    expect(access.preview.children).toHaveLength(0)
+    expect(access.items.get('clear-support')!.group.visible).toBe(false)
+    expect(access.edges.children.find((child) => child.userData.instanceId === 'fence')?.visible).toBe(false)
+    renderer.setSupportsVisible(true)
+    expect(access.items.get('clear-support')!.group.visible).toBe(false)
+    renderer.setHiddenIds(new Set())
+    expect(access.items.get('clear-support')!.group.visible).toBe(true)
+    expect(access.edges.children.find((child) => child.userData.instanceId === 'fence')?.visible).toBe(true)
+  })
+
+  it('does not return hidden item or fence geometry from ray picking and restores both', () => {
+    const host = makeHost()
+    const { renderer } = createRenderer(host)
+    renderer.sync(scene([item('house', 136, 44, 44, { system: true })]), fixtures, null)
+    renderer.setCameraState({ target: [0, 0, 0], view: 'top', pixelsPerCell: 24 })
+    expect(renderer.hit(640, 360)?.id).toBe('house')
+    renderer.setHiddenIds(new Set(['house']))
+    expect(renderer.hit(640, 360)?.id).not.toBe('house')
+    renderer.setHiddenIds(new Set())
+    expect(renderer.hit(640, 360)?.id).toBe('house')
+
+    renderer.sync(scene([], [edge('fence', 50, 50)]), fixtures, null)
+    renderer.setCameraState({ target: [0.125, 0, 0], view: 'top', pixelsPerCell: 24 })
+    expect(renderer.hit(640, 360)?.id).toBe('fence')
+    renderer.setHiddenIds(new Set(['fence']))
+    expect(renderer.hit(640, 360)?.id).not.toBe('fence')
+    renderer.setHiddenIds(new Set())
+    expect(renderer.hit(640, 360)?.id).toBe('fence')
+  })
+
   it('applies approximate clear support translucency per instance and preserves support visibility', async () => {
     const source = new THREE.Group()
     const sourceMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', opacity: 1, transparent: false })

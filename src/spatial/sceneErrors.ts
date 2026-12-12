@@ -1,11 +1,14 @@
 import type { SpatialValidationIssue } from './scene'
 
+const HOUSE_UNDERLAY_GUIDANCE = '住宅占地内不能铺设道路、地毯或色块。请移开住宅或地面铺装。'
+
 const ISSUE_GUIDANCE: Record<string, string> = {
   unsupported: '该物品不能直接放在户外地面，请选择有效承托物，或改放其他物品。',
   'not-a-put-target': '该物品不能叠放在其他家具上。请改为地面放置，或选择允许叠放的物品。',
   'not-a-put-base': '目标家具没有可用承托面。请选择带有效承托格的家具。',
   'unsupported-relation': '该物品没有完全落在有效承托格上。请调整位置或旋转，或选择地面。',
   'underlay-support': '地面铺设物品必须直接放在地面，请选择地面目的地。',
+  'house-underlay-overlap': HOUSE_UNDERLAY_GUIDANCE,
   'site-height-limit': '叠放后的家具超出户外场地 Y=0–14 的可用高度，请降低叠放层数或改为地面放置。',
   'shared-support-removal': '该承托物还支撑着跨越多个承托面的物品。请先移动或删除跨越物品，再移除承托物。',
   'invalid-edge-fixture': '该物品不是可用于户外围栏的已知围栏，请重新选择围栏目录项。',
@@ -37,6 +40,9 @@ export function spatialErrorMessage(error: string | SpatialValidationIssue): str
   }
   if (/missing support|references missing support/.test(message)) {
     return '承托物已不存在，请重新选择承托物或改为地面放置。'
+  }
+  if (/house.*overlaps underlay|house-underlay-overlap/.test(message)) {
+    return HOUSE_UNDERLAY_GUIDANCE
   }
   if (/put target|put base|support surface|support mask|supported under every|cannot rest on|unsupported|underlay-support/.test(message)) {
     return '承托面不完整或不支持该物品。请将占地完全放在可承托格上，或选择地面。'

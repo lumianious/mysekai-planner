@@ -2,7 +2,7 @@
 
 @theme {
   /* ----- Fonts (Phase 7) ----- */
-  --font-sans: 'Nunito', 'M PLUS Rounded 1c', system-ui, sans-serif;
+  --font-sans: 'Nunito', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'M PLUS Rounded 1c', system-ui, sans-serif;
   --font-display: 'M PLUS Rounded 1c', 'Nunito', system-ui, sans-serif;
 
   /* ----- Color: dominant 60% (panels) ----- */
@@ -83,7 +83,12 @@ body {
   margin: 0;
   background: #fff8e7; /* cream — see UI-SPEC §Color secondary */
   color: #1f3556;       /* --color-ink */
-  font-family: 'Nunito', 'M PLUS Rounded 1c', system-ui, sans-serif;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
+}
+
+:lang(ja) {
+  font-family: 'Nunito', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', 'M PLUS Rounded 1c', sans-serif;
 }

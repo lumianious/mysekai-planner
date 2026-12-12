@@ -30,7 +30,6 @@
   overflow: hidden;
   background: #d8ecf8;
   color: var(--ms-ink);
-  font-family: 'Nunito', 'M PLUS Rounded 1c', system-ui, sans-serif;
 }
 
 /* ==================== FULL-BLEED CANVAS ==================== */
@@ -908,7 +907,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 3px 2px;
+  padding: 2px 0;
   border: 0;
   border-radius: 11px;
   background: transparent;
@@ -947,18 +946,18 @@
 }
 
 .workspace-genre-rail-btn-label {
-  max-width: 44px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
   color: var(--ms-ink-2);
 }
 
 .workspace-genre-rail-btn.is-active .workspace-genre-rail-btn-label {
-  font-weight: 900;
+  font-weight: 700;
   color: var(--ms-sky-ink);
 }
 
@@ -1008,8 +1007,8 @@
 
 .workspace-catalog-heading {
   margin: 0;
-  font-size: 14px;
-  font-weight: 900;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--ms-ink);
 }
 
@@ -1019,7 +1018,7 @@
   background: var(--ms-butter);
   color: var(--ms-butter-ink);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1041,8 +1040,8 @@
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.72);
   color: var(--ms-ink-2);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
@@ -1074,6 +1073,10 @@
 .workspace-catalog-search {
   flex: 0 0 auto;
   padding: 4px 12px 8px;
+}
+
+.workspace-catalog-search input::placeholder {
+  color: #627995;
 }
 
 .workspace-category-strip {
@@ -1109,8 +1112,8 @@
   border-radius: 999px;
   background: #f4eedc;
   color: var(--ms-ink-2);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
@@ -1274,8 +1277,8 @@
   position: absolute;
   padding: 2px 5px;
   border-radius: 6px;
-  font-size: 9px;
-  font-weight: 800;
+  font-size: 10px;
+  font-weight: 600;
   line-height: 1.1;
   pointer-events: none;
 }
@@ -1318,8 +1321,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ms-ink);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -1347,22 +1350,28 @@
   max-width: 240px;
   gap: 3px;
   padding: 8px 11px;
-  border: 1px solid var(--ms-edge);
+  border: 1px solid var(--color-panel-edge);
   border-radius: 12px;
   background: #ffffff;
-  color: var(--ms-ink);
-  box-shadow: var(--ms-shadow-panel);
-  font-size: 11px;
-  font-weight: 700;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.workspace-catalog-tooltip strong {
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .workspace-grid-count {
   margin: 4px 0 0;
   padding: 4px;
-  color: var(--ms-muted);
+  color: var(--ms-ink-2);
   text-align: center;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 500;
 }
 
 /* ==================== BOTTOM-CENTER FLOATING DOCK (TOOL PILL + HOTBAR) ==================== */

@@ -35,6 +35,8 @@ import {
 const GRASS_TEXTURE_URL = new URL('../assets/grass-texture.png', import.meta.url).href
 const GRASS_TEXTURE_CELLS = 16
 const BOARD_PADDING = 0.94
+const ORBIT_STEP_DURATION_MS = 160
+const ORBIT_SPEED = 90 // degrees per second
 
 type RoadConnectionKey = 'R' | 'L' | 'U' | 'D' | 'RU' | 'LU' | 'RD' | 'LD'
 type RoadConnections = Record<RoadConnectionKey, boolean>
@@ -618,10 +620,11 @@ export class SpatialRenderer {
   private edgeRetrySignature = ''
   private view: ViewMode = 'top'
   private azimuthDegrees = DEFAULT_CAMERA_AZIMUTH_DEGREES
-  private orbitStep: { target: number; frame: number } | null = null
+  private orbitStep: { target: number; frame: number; tapDeadline?: number } | null = null
   private pixelsPerCell = 24
   private target = new THREE.Vector3()
   private supportsVisible = true
+  private hiddenIds = new Set<string>()
   private selectedId: string | null = null
   private cameraInitialized = false
   private fullBoard = false
@@ -714,7 +717,6 @@ export class SpatialRenderer {
         (item.y + d / 2 - document.gridSize.depth / 2) * WORLD_UNIT,
       )
       entry.group.rotation.y = -item.rotation * Math.PI / 180
-      entry.group.visible = !this.previewIds.has(item.id) && (this.supportsVisible || !isClearSupportFixture(item.fixtureId))
     }
     this.updateRoadConnections(document)
     const edgeRetrySignature = Object.values(document.placedEdges)
@@ -729,7 +731,7 @@ export class SpatialRenderer {
     const selected = selectedId ? document.placedItems[selectedId] : null
     if (selected) this.addFootprint(this.selection, selected, heights[selected.id] ?? 0, SELECTION_COLOR)
     else if (selectedId && document.placedEdges[selectedId]) this.addPreviewEdge(this.selection, document.placedEdges[selectedId], SELECTION_COLOR)
-    this.selection.visible = !this.selectedId || !this.previewIds.has(this.selectedId)
+    this.applyVisibility()
     const shouldRestoreOrInitialize = cameraNeedsInitialization || systemDesignChanged
     if (shouldRestoreOrInitialize) {
       this.stopOrbit()
@@ -766,23 +768,50 @@ export class SpatialRenderer {
     this.applyAzimuth(azimuthDegrees)
   }
 
-  stepAzimuth(delta: number): void {
+  stepAzimuth(delta: number, held = false): void {
+    if (!Number.isFinite(delta) || delta === 0) return
     const start = this.azimuthDegrees
-    // Repeated presses build on the destination, even halfway through a turn.
-    const target = normalizeCameraAzimuth((this.orbitStep?.target ?? start) + delta)
+    // Accumulate quick taps, but always start a held turn in the requested direction.
+    const pending = this.orbitStep?.tapDeadline === undefined ? this.orbitStep?.target : undefined
+    const target = normalizeCameraAzimuth((pending ?? start) + delta)
     this.stopOrbit()
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
       this.applyAzimuth(target)
-      return
+      if (!held) return
     }
+
     const arc = normalizeCameraAzimuth(target - start + 180) - 180
+    // The ramp's final slope is 1.5. Match it to the ongoing turn for a seamless first step.
+    const duration = held ? 1.5 * Math.abs(delta) * 1000 / ORBIT_SPEED : ORBIT_STEP_DURATION_MS
     const began = performance.now()
+    const motion = { target, frame: 0, tapDeadline: held ? began + duration : undefined }
     const tick = (now: number) => {
-      const t = Math.max(0, Math.min(1, (now - began) / 160))
-      this.orbitStep = t < 1 ? { target, frame: requestAnimationFrame(tick) } : null
-      this.applyAzimuth(t < 1 ? start + arc * (1 - (1 - t) ** 2) : target)
+      const elapsed = Math.max(0, now - began)
+      const t = Math.min(1, elapsed / duration)
+      if (!held && t === 1) {
+        this.orbitStep = null
+        this.applyAzimuth(target)
+        return
+      }
+      motion.frame = requestAnimationFrame(tick)
+      if (held) {
+        const firstStep = reduced ? target : start + delta * t * t * (1.5 - 0.5 * t)
+        const continued = Math.max(0, elapsed - duration) * ORBIT_SPEED / 1000
+        this.applyAzimuth(firstStep + Math.sign(delta) * continued)
+      } else {
+        this.applyAzimuth(start + arc * (1 - (1 - t) ** 2))
+      }
     }
-    this.orbitStep = { target, frame: requestAnimationFrame(tick) }
+    this.orbitStep = motion
+    motion.frame = requestAnimationFrame(tick)
+  }
+
+  releaseOrbit(): void {
+    const motion = this.orbitStep
+    if (motion?.tapDeadline === undefined) return
+    this.stopOrbit()
+    if (performance.now() < motion.tapDeadline) this.stepAzimuth(motion.target - this.azimuthDegrees)
   }
 
   stopOrbit(): void {
@@ -803,6 +832,13 @@ export class SpatialRenderer {
   setSupportsVisible(visible: boolean): void {
     if (this.supportsVisible === visible) return
     this.supportsVisible = visible
+    this.updateSupportVisibility()
+  }
+
+  setHiddenIds(ids: ReadonlySet<string>): void {
+    const next = new Set(ids)
+    if (next.size === this.hiddenIds.size && [...next].every((id) => this.hiddenIds.has(id))) return
+    this.hiddenIds = next
     this.updateSupportVisibility()
   }
 
@@ -998,11 +1034,12 @@ export class SpatialRenderer {
         group.position.set((item.x + w / 2 - document.gridSize.width / 2) * WORLD_UNIT, height, (item.y + d / 2 - document.gridSize.depth / 2) * WORLD_UNIT)
         group.rotation.y = -item.rotation * Math.PI / 180
         this.preview.add(group)
-        this.addFootprint(this.preview, item, height, color, { showDirection: Boolean(proposed) })
+        this.addFootprint(this.preview, item, height, color, { showDirection: Boolean(proposed), instanceId: id })
       }
       const edge = document.placedEdges[id] ?? this.document.placedEdges[id]
       if (edge) this.addPreviewEdge(this.preview, edge, document.placedEdges[id] && valid ? PREVIEW_VALID_COLOR : PREVIEW_INVALID_COLOR)
     }
+    this.applyVisibility()
     this.render()
   }
 
@@ -1035,6 +1072,7 @@ export class SpatialRenderer {
     if (!this.document) return
     const horizontal = edge.orientation === 'h'
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(horizontal ? WORLD_UNIT : 0.025, 0.22, horizontal ? 0.025 : WORLD_UNIT), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7, depthTest: false }))
+    mesh.userData.instanceId = edge.id
     mesh.position.set((edge.x + (horizontal ? 0.5 : 0) - this.document.gridSize.width / 2) * WORLD_UNIT, 0.11, (edge.y + (horizontal ? 0 : 0.5) - this.document.gridSize.depth / 2) * WORLD_UNIT)
     group.add(mesh)
   }
@@ -1374,13 +1412,24 @@ export class SpatialRenderer {
   }
 
   private updateSupportVisibility(): void {
+    this.applyVisibility()
+    this.render()
+  }
+
+  private applyVisibility(): void {
     for (const [id, { group }] of this.items) {
       const item = this.document?.placedItems[id]
-      group.visible = !this.previewIds.has(id) && (this.supportsVisible || !item || !isClearSupportFixture(item.fixtureId))
+      group.visible = !this.hiddenIds.has(id) && !this.previewIds.has(id) && (this.supportsVisible || !item || !isClearSupportFixture(item.fixtureId))
     }
-    for (const edge of this.edges.children) edge.visible = !this.previewIds.has(edge.userData.instanceId)
-    this.selection.visible = !this.selectedId || !this.previewIds.has(this.selectedId)
-    this.render()
+    for (const edge of this.edges.children) {
+      const id = edge.userData.instanceId
+      edge.visible = !this.hiddenIds.has(id) && !this.previewIds.has(id)
+    }
+    this.selection.visible = !this.selectedId || (!this.hiddenIds.has(this.selectedId) && !this.previewIds.has(this.selectedId))
+    for (const object of this.preview.children) {
+      const id = object.userData.instanceId
+      if (typeof id === 'string') object.visible = !this.hiddenIds.has(id)
+    }
   }
 
   private notifyCameraChange(): void {
@@ -1394,7 +1443,7 @@ export class SpatialRenderer {
     item: PlacedItem,
     elevation: number,
     color: string,
-    options?: { showDirection?: boolean },
+    options?: { showDirection?: boolean; instanceId?: string },
   ): void {
     if (!this.document) return
     const spec = getSpatialSpec(item.fixtureId)
@@ -1417,6 +1466,7 @@ export class SpatialRenderer {
       elevation + 0.014,
       (item.y + d / 2 - this.document.gridSize.depth / 2) * WORLD_UNIT,
     )
+    if (options?.instanceId) footprint.userData.instanceId = options.instanceId
     footprint.rotation.y = -item.rotation * Math.PI / 180
 
     const makeFlatMesh = (shape: THREE.Shape, hex: string, opacity: number, renderOrder: number) => {

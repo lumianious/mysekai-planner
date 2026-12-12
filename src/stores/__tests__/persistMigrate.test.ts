@@ -308,6 +308,29 @@ describe('persist v5 migration', () => {
     expect(status.useSaveStatus.getState().recovery).toBeNull()
   })
 
+  it('opens an old paved house with a warning and lets the user fix it without losing the plaza', async () => {
+    const base = { x: 10, y: 10, rotation: 0, layer: 'ground', isSystem: false }
+    const placedItems = {
+      house: { ...base, id: 'house', fixtureId: 1016, isSystem: true, layer: 'furniture' },
+      paving: { ...base, id: 'paving', fixtureId: 1155 },
+      road: { ...base, id: 'road', fixtureId: 741, x: 14 },
+    }
+    const state = {
+      placedItems, placedEdges: {}, areaLevel: 1, gridSize: { width: 36, depth: 36 },
+      isEditorReady: true, inventory: {}, catalogCollapsed: false, catalogTop: 76,
+      costPanelOpen: false, floatbarX: 0.5, activeCategory: 'all',
+    }
+    const { useEditorStore } = await loadStoreWithSeed(state, 5)
+    expect(useEditorStore.getState().sceneError).toContain('住宅')
+    expect(useEditorStore.getState().placedItems).toEqual(placedItems)
+    expect(localStorage.getItem(DESIGN_STORAGE_KEY)).toBe(JSON.stringify({ state, version: 5 }))
+    useEditorStore.getState().moveItem('house', 23, 10)
+    expect(useEditorStore.getState().sceneError).toBeNull()
+    expect(useEditorStore.getState().placedItems).toEqual({
+      ...placedItems, house: { ...placedItems.house, x: 23 },
+    })
+  })
+
   it('quarantines illegal saved item geometry without rewriting the original payload', async () => {
     const invalidItem = {
       id: 'outside', fixtureId: 7, x: 35, y: 5, rotation: 0,

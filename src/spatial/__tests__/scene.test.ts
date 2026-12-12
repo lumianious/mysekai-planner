@@ -316,6 +316,122 @@ describe('catalogue-wide 7.1.1 spatial rules', () => {
     }
   })
 
+  it.each([136, 1016, 1470])('rejects road and rug overlap with house style %i in either placement order', (houseFixtureId) => {
+    for (const underlayFixtureId of [111, 1155]) {
+      const underlayFirst = place(emptyScene(), {
+        type: 'place', id: 'paving', fixtureId: underlayFixtureId, x: 10, y: 10, rotation: 0,
+      })
+      const houseAfterPaving = executeSpatialCommand(underlayFirst, {
+        type: 'place', id: 'house', fixtureId: houseFixtureId, x: 8, y: 8, rotation: 0, isSystem: true,
+      })
+      expect(houseAfterPaving.ok).toBe(false)
+      if (!houseAfterPaving.ok) {
+        expect(houseAfterPaving.issue?.code).toBe('house-underlay-overlap')
+        expect(spatialErrorMessage(houseAfterPaving.issue ?? houseAfterPaving.error)).toBe(
+          '住宅占地内不能铺设道路、地毯或色块。请移开住宅或地面铺装。',
+        )
+        expect(spatialErrorMessage('House house overlaps underlay paving')).toBe(
+          '住宅占地内不能铺设道路、地毯或色块。请移开住宅或地面铺装。',
+        )
+      }
+
+      const houseFirst = place(emptyScene(), {
+        type: 'place', id: 'house', fixtureId: houseFixtureId, x: 8, y: 8, rotation: 0, isSystem: true,
+      })
+      const pavingAfterHouse = executeSpatialCommand(houseFirst, {
+        type: 'place', id: 'paving', fixtureId: underlayFixtureId, x: 10, y: 10, rotation: 0,
+      })
+      expect(pavingAfterHouse.ok).toBe(false)
+      if (!pavingAfterHouse.ok) expect(pavingAfterHouse.issue?.code).toBe('house-underlay-overlap')
+    }
+  })
+
+  it('rejects house moves and rotations into paving, but allows edge touching', () => {
+    const edgeTouching: SceneDocument = {
+      ...emptyScene(),
+      placedItems: {
+        house: {
+          id: 'house', fixtureId: 1016, x: 8, y: 8,
+          rotation: 0, supportId: null, layer: 'furniture', isSystem: true,
+        },
+        road: {
+          id: 'road', fixtureId: 111, x: 20, y: 8,
+          rotation: 0, supportId: null, layer: 'ground', isSystem: false,
+        },
+      },
+    }
+    expect(validateSpatialScene(edgeTouching).valid).toBe(true)
+
+    const movedIntoRoad = executeSpatialCommand(edgeTouching, { type: 'move', id: 'house', x: 9, y: 8 })
+    expect(movedIntoRoad.ok).toBe(false)
+    if (!movedIntoRoad.ok) expect(movedIntoRoad.issue?.code).toBe('house-underlay-overlap')
+
+    const rotatedIntoRoad = executeSpatialCommand(edgeTouching, { type: 'rotate', id: 'house', direction: 'cw' })
+    expect(rotatedIntoRoad.ok).toBe(false)
+    if (!rotatedIntoRoad.ok) expect(rotatedIntoRoad.issue?.code).toBe('house-underlay-overlap')
+  })
+
+  it('allows ordinary furniture and gates to cover paving', () => {
+    for (const [fixtureId, isSystem] of [[7, false], [900002, true]] as const) {
+      const document: SceneDocument = {
+        ...emptyScene(),
+        placedItems: {
+          item: {
+            id: 'item', fixtureId, x: 10, y: 10,
+            rotation: 0, supportId: null, layer: 'furniture', isSystem,
+          },
+          road: {
+            id: 'road', fixtureId: 111, x: 10, y: 10,
+            rotation: 0, supportId: null, layer: 'ground', isSystem: false,
+          },
+        },
+      }
+      expect(validateSpatialScene(document).valid).toBe(true)
+    }
+  })
+
+  it('allows strict removal of overlapping paving from an existing scene only when no other validation errors remain', () => {
+    const existing: SceneDocument = {
+      ...emptyScene(),
+      placedItems: {
+        house: {
+          id: 'house', fixtureId: 1016, x: 8, y: 8,
+          rotation: 0, supportId: null, layer: 'furniture', isSystem: true,
+        },
+        rugA: {
+          id: 'rugA', fixtureId: 1155, x: 8, y: 8,
+          rotation: 0, supportId: null, layer: 'ground', isSystem: false,
+        },
+        rugB: {
+          id: 'rugB', fixtureId: 1155, x: 12, y: 8,
+          rotation: 0, supportId: null, layer: 'ground', isSystem: false,
+        },
+      },
+    }
+    expect(validateSceneDocument(existing).valid).toBe(false)
+
+    const removedOne = executeSpatialCommand(existing, { type: 'remove', id: 'rugA' })
+    expect(removedOne.ok).toBe(true)
+    if (removedOne.ok) {
+      expect(validateSpatialScene(removedOne.document).errors.map((error) => error.code)).toContain('house-underlay-overlap')
+      expect(validateSceneDocument(removedOne.document, existing)).toEqual({ valid: true })
+    }
+
+    const alsoOutOfBounds: SceneDocument = {
+      ...existing,
+      placedItems: {
+        ...existing.placedItems,
+        outside: { ...existing.placedItems.rugA, id: 'outside', x: existing.gridSize.width },
+      },
+    }
+    const remaining = { ...alsoOutOfBounds.placedItems }
+    delete remaining.rugA
+    expect(validateSceneDocument({ ...alsoOutOfBounds, placedItems: remaining }, alsoOutOfBounds)).toMatchObject({
+      valid: false,
+      issue: { code: 'out-of-bounds' },
+    })
+  })
+
   it('allows moving, rotating, and swapping system house and gate styles while blocking removal and overwrite', () => {
     const start: SceneDocument = {
       ...emptyScene(),

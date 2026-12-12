@@ -3,7 +3,7 @@
 // OUTPUT: 将键盘事件绑定到容器元素，调用 store 动作
 // POS: src/hooks/useKeyboard.ts — 编辑器全局键盘事件处理
 
-import { useEffect, useCallback } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { toast } from 'sonner'
 import { useEditorStore, getHoveredFixtureId } from '../stores/editorStore'
 import { endCatalogDrag, getActiveCatalogDrag, rotateCatalogDrag } from '../utils/catalogDrag'
@@ -16,9 +16,18 @@ interface UseKeyboardOptions {
   onCancel?: () => void
   onRotate?: (direction: 'cw' | 'ccw') => void
   onOrbit?: (direction: 'left' | 'right') => void
+  onOrbitEnd?: (cancelled: boolean) => void
+  onPan?: (dx: number, dy: number) => void
   onDelete?: () => void
   // D-30: 用于在 1-9 激活热栏时解析 fixture，以便 activateHotbar 路由到 brush/stamp
   fixtureMap?: Map<number, Fixture>
+}
+
+const PAN_SPEED = 450 // 屏幕像素 / 秒
+const PAN_KEYS = new Set(['w', 'a', 's', 'd'])
+
+function isEditing(target: EventTarget | null) {
+  return target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')
 }
 
 export function useKeyboard({
@@ -28,12 +37,30 @@ export function useKeyboard({
   onCancel,
   onRotate,
   onOrbit,
+  onOrbitEnd,
+  onPan,
   onDelete,
   fixtureMap,
 }: UseKeyboardOptions) {
-  // 键盘事件处理器 — 使用 getState() 避免选择器导致的频繁重渲染
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
+  const orbitKey = useRef<string | null>(null)
+  const endOrbit = useEffectEvent((key?: string) => {
+    if (!orbitKey.current || (key !== undefined && key !== orbitKey.current)) return
+    orbitKey.current = null
+    onOrbitEnd?.(key === undefined)
+  })
+
+  const pan = useEffectEvent((keys: Set<string>, elapsed: number) => {
+    const dx = Number(keys.has('a')) - Number(keys.has('d'))
+    const dy = Number(keys.has('w')) - Number(keys.has('s'))
+    const length = Math.hypot(dx, dy)
+    if (!length || elapsed <= 0) return
+    const distance = PAN_SPEED * elapsed / (1000 * length)
+    onPan?.(dx * distance, dy * distance)
+  })
+
+  // 镜头移动会触发重渲染。事件读取最新回调，按键状态和动画保留到松键。
+  const onKeyDown = useEffectEvent(
+    (e: KeyboardEvent, startPan: (key: string) => void) => {
       const catalogDragActive = getActiveCatalogDrag() !== null
       if (catalogDragActive) {
         if (e.key === 'Escape') {
@@ -49,30 +76,38 @@ export function useKeyboard({
       }
 
       const target = e.target
-      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
-
-      if (
-        onOrbit &&
-        !catalogDragActive &&
-        !e.isComposing &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        !e.shiftKey
-      ) {
-        const key = e.key.toLowerCase()
-        if (key === 'q' || key === 'e') {
-          e.preventDefault()
-          onOrbit(key === 'q' ? 'left' : 'right')
-          return
-        }
-      }
+      if (isEditing(target)) return
 
       const state = useEditorStore.getState()
+      const key = e.key.toLowerCase()
+      const cameraShortcut = !catalogDragActive && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey
+      if (cameraShortcut && onPan && PAN_KEYS.has(key)) {
+        e.preventDefault()
+        if (!e.repeat) startPan(key)
+        return
+      }
+      if (cameraShortcut && key === 'h') {
+        e.preventDefault()
+        if (state.toolMode !== 'pan') {
+          onCancel?.()
+          state.setToolMode('pan')
+        }
+        return
+      }
+      if (cameraShortcut && onOrbit && (key === 'q' || key === 'e')) {
+        e.preventDefault()
+        if (!e.repeat && orbitKey.current !== key) {
+          orbitKey.current = key
+          onOrbit(key === 'q' ? 'left' : 'right')
+        }
+        return
+      }
+      if (state.toolMode === 'pan' && !cameraShortcut && (key === 'v' || key === 'escape')) return
+
       const { undo, redo } = useEditorStore.temporal.getState()
 
       // 全局快捷键（放置/画刷仅通过目录或快捷栏 1-9 进入，不使用 B/P 切换）
-      switch (e.key.toLowerCase()) {
+      switch (key) {
         case 'v':
           onCancel?.()
           state.setToolMode('select')
@@ -88,7 +123,7 @@ export function useKeyboard({
         case 'escape':
           onCancel?.()
           state.setSelectedItem(null)
-          if (state.toolMode === 'stamp' || state.toolMode === 'brush') {
+          if (state.toolMode === 'stamp' || state.toolMode === 'brush' || state.toolMode === 'pan') {
             state.setActiveFixture(null)
             state.setToolMode('select')
           }
@@ -195,7 +230,6 @@ export function useKeyboard({
         return
       }
     },
-    [onNudge, onCycleSelection, onCancel, onRotate, onOrbit, onDelete, fixtureMap, containerRef],
   )
 
   useEffect(() => {
@@ -205,8 +239,46 @@ export function useKeyboard({
     container.tabIndex = -1
     container.style.outline = 'none'
 
+    const held = new Set<string>()
+    let frame: number | null = null
+    let lastTime = 0
+    function stopPan() {
+      if (frame !== null) cancelAnimationFrame(frame)
+      frame = null
+      held.clear()
+    }
+    function tick(now: number) {
+      if (getActiveCatalogDrag()) return stopPan()
+      pan(held, Math.min(50, now - lastTime))
+      lastTime = now
+      frame = requestAnimationFrame(tick)
+    }
+    function startPan(key: string) {
+      held.add(key)
+      if (frame !== null) return
+      lastTime = performance.now()
+      pan(held, 16) // 轻按不足一帧也有反馈
+      frame = requestAnimationFrame(tick)
+    }
+    const handleKeyDown = (e: KeyboardEvent) => onKeyDown(e, startPan)
+    const handleKeyUp = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase()
+      if (held.delete(key) && !held.size) stopPan()
+      endOrbit(key)
+    }
+    const stopNavigation = () => {
+      stopPan()
+      endOrbit()
+    }
+    const handleFocusIn = (e: FocusEvent) => {
+      if (isEditing(e.target)) stopNavigation()
+    }
+
     // 绑定到 window 使得悬停目录时也能接收键盘事件（1-9 热栏分配）
     window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('keyup', handleKeyUp)
+    window.addEventListener('focusin', handleFocusIn)
+    window.addEventListener('blur', stopNavigation)
 
     // 点击容器时获取焦点
     const handleClick = () => container.focus()
@@ -214,7 +286,11 @@ export function useKeyboard({
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('keyup', handleKeyUp)
+      window.removeEventListener('focusin', handleFocusIn)
+      window.removeEventListener('blur', stopNavigation)
       container.removeEventListener('click', handleClick)
+      stopNavigation()
     }
-  }, [containerRef, handleKeyDown])
+  }, [containerRef])
 }
