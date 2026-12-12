@@ -115,8 +115,9 @@ Ctrl+Z / Ctrl+Shift+Z for undo / redo. Right-button or Alt-drag pans the camera.
 In **斜视**, drag the angle beside the view buttons to orbit at fixed pitch.
 Double-click the angle to face front. Press **Q** or **E** or use the chevrons
 to turn 15° at a time. **Shift + left-drag** rotates the camera anywhere on the
-canvas, including over furniture. In selection mode you can also drag the blue
-background outside the field with a mouse or finger. **视图设置 → 水平视角**
+canvas, including over furniture. In selection mode, left-drag empty ground or
+the blue background to pan. On a touchscreen, drag the blue background with
+one finger to orbit. **视图设置 → 水平视角**
 keeps the precise slider, **正面** and **恢复默认** presets.
 **俯视** stays north-up. **全场** keeps the field in view through turns and
 resizes until you pan or zoom. View controls also offer pointer-anchored zoom,

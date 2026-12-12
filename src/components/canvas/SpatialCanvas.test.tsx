@@ -126,7 +126,22 @@ describe('Phase 2A touch navigation', () => {
 })
 
 describe('Phase 2A camera controls', () => {
-  it('orbits from the sky or with Shift over an active stamp and leaves the field editable', () => {
+  it.each([
+    ['blue background', -2],
+    ['empty field', 2],
+  ] as const)('pans on a plain left drag over the %s in angled view', (_, x) => {
+    render(<SpatialCanvas fixtureMap={fixtureMap} />)
+    const stage = screen.getByLabelText('规划画布')
+    act(() => renderer.cameraChange?.({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 30 }))
+    renderer.hit.mockReturnValue({ x, y: 6, id: null })
+    pointer(stage, 'pointerdown', 1, 120, 20, 'mouse')
+    pointer(stage, 'pointermove', 1, 60, 35, 'mouse')
+    pointer(stage, 'pointerup', 1, 60, 35, 'mouse')
+    expect(renderer.setAzimuth).not.toHaveBeenCalled()
+    expect(renderer.pan).toHaveBeenCalledWith(-60, 15)
+  })
+
+  it('orbits with a finger on the background or Shift over an active stamp and leaves the field editable', () => {
     render(<SpatialCanvas fixtureMap={fixtureMap} />)
     const stage = screen.getByLabelText('规划画布')
     act(() => renderer.cameraChange?.({ target: [0, 0, 0], view: 'angled', pixelsPerCell: 24, zoomPercent: 100, azimuthDegrees: 0 }))

@@ -631,7 +631,7 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           if (camera?.view === 'angled' && event.shiftKey) return startOrbit(event)
           const state = useEditorStore.getState(), hit = renderer.hit(event.clientX, event.clientY, state.toolMode === 'brush' ? 0 : undefined)
           if (!hit) return
-          if (camera?.view === 'angled' && state.toolMode === 'select' && !hit.id &&
+          if (event.pointerType === 'touch' && camera?.view === 'angled' && state.toolMode === 'select' && !hit.id &&
             !isInBounds(hit.x, hit.y, 1, 1, gridSize.width, gridSize.depth)) return startOrbit(event)
           const base = sceneDocument(), common = { base, last: hit, fixtureId: state.activeFixtureId, rotation: state.previewRotation, destination: placementDestination, overwrite: state.overwriteEnabled }
           if (state.toolMode === 'select') {
@@ -999,7 +999,8 @@ export function SpatialCanvas({ fixtureMap, selectionDetailsHidden = false }: { 
           </header>
           <p>选择物品后拖动；放置模式点击空位，可连续放置。悬停左侧目录家具并按 1–9 可快速分配到下方快捷栏。</p>
           <p>画刷、围栏转角、擦除和拖动在松开时一起保存；无效操作全部拒绝。Esc、取消、换工具、第二根手指和失去焦点都会取消当前预览，不改变设计或撤销记录。</p>
-          <p>斜视下，横拖工具栏的角度或按 Q / E 环绕查看。双击角度回到正面。选择模式可横拖场外的蓝色背景，也可按住 Shift 在画布任意位置拖动。</p>
+          <p>选择模式下，鼠标左键拖动空地或蓝色背景可平移画面，拖动物品可移动物品。</p>
+          <p>斜视下，按住 Shift 拖动鼠标左键、横拖工具栏的角度或按 Q / E 旋转镜头。双击角度回到正面。触屏上，选择模式下可单指横拖蓝色背景旋转镜头。</p>
           <p>在“视图设置”中选择“全场”，旋转时可保持整个场地可见。</p>
           <p>手机单指编辑，双指平移和缩放。滚轮缩放，右键 / Alt 拖动平移。R 旋转，方向键微调，画布内 Tab 或“同位置物品”切换重叠物品，Ctrl / ⌘ Z 撤销。</p>
           <p>场地占地、承托格、叠放高度和 15 格高度上限按 7.1.1 数据校验。聚焦设计忽略系统物品；聚焦选中包含承托物品。</p>
